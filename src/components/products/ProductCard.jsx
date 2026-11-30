@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, ShoppingBag, Star, Zap, Check, Package } from 'lucide-react';
+import { Heart, ShoppingBag, ShoppingCart, Star, Check, Package } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { getProductPricing } from '../../utils/productPricing';
@@ -190,7 +190,7 @@ export default function ProductCard({ product }) {
                 onClick={handleBuyNow}
                 className="w-full bg-[#171717] hover:bg-black text-[#ffffff] hover:text-[#ffdf9c] font-['Inter'] text-[10px] sm:text-xs font-semibold py-1.5 sm:py-2 px-1 rounded-lg flex items-center justify-center gap-1 transition-all duration-200 cursor-pointer active:scale-95 shadow-2xs hover:shadow-xs"
               >
-                <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#ffdf9c] flex-shrink-0 fill-[#ffdf9c]" />
+                <ShoppingCart className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#ffdf9c] flex-shrink-0" />
                 <span>Buy</span>
               </button>
             </div>

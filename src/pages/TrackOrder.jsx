@@ -14,7 +14,12 @@ import {
   MapPin,
   CreditCard,
   Calendar,
-  Check
+  Check,
+  ShoppingBag,
+  BadgeCheck,
+  Settings,
+  PackageCheck,
+  Home
 } from 'lucide-react';
 import { trackOrderApi } from '../services/api';
 import businessConfig from '../config/businessConfig';
@@ -56,12 +61,13 @@ export default function TrackOrder() {
   };
 
   const steps = [
-    { title: 'Order Placed', desc: 'Order successfully placed.' },
-    { title: 'Confirmed', desc: 'Order verified & accepted.' },
-    { title: 'Processing', desc: 'Products prepared & packaged.' },
-    { title: 'Shipped', desc: 'Dispatched to delivery partner.' },
-    { title: 'Out for Delivery', desc: 'Courier out for delivery.' },
-    { title: 'Delivered', desc: 'Successfully delivered.' }
+    { title: 'Order Placed', desc: 'Order successfully placed.', icon: ShoppingBag },
+    { title: 'Confirmed', desc: 'Order verified & accepted.', icon: BadgeCheck },
+    { title: 'Processing', desc: 'Preparing goods.', icon: Settings },
+    { title: 'Packed', desc: 'Products securely packed.', icon: PackageCheck },
+    { title: 'Shipped', desc: 'Dispatched to delivery partner.', icon: Truck },
+    { title: 'Out for Delivery', desc: 'Courier out for delivery.', icon: MapPin },
+    { title: 'Delivered', desc: 'Successfully delivered.', icon: Home }
   ];
 
   const currentIdx = order ? steps.findIndex(s => s.title === order.orderStatus) : 0;
@@ -210,31 +216,58 @@ export default function TrackOrder() {
                 </div>
               ) : (
                 <>
-                  {/* Desktop Horizontal Stepper (hidden on mobile) */}
-                  <div className="hidden sm:grid grid-cols-6 gap-2 text-center text-xs pt-3">
-                    {steps.map((st, i) => {
-                      const isDone = currentIdx !== -1 && i <= currentIdx;
+                  {/* Desktop Horizontal Stepper with Connectors (hidden on mobile) */}
+                  <div className="hidden sm:flex items-start justify-between relative pt-3">
+                    {steps.map((st, i, arr) => {
+                      const isDone = currentIdx !== -1 && i < currentIdx;
                       const isCurrent = i === currentIdx;
+                      const isCompletedOrCurrent = currentIdx !== -1 && i <= currentIdx;
                       const hist = order.statusHistory?.find(h => h.status === st.title);
+                      const StepIcon = st.icon;
 
                       return (
-                        <div key={st.title} className="flex flex-col items-center">
+                        <div key={st.title} className="flex-1 relative flex flex-col items-center text-center">
+                          {/* Connector line to next step */}
+                          {i < arr.length - 1 && (
+                            <div
+                              className={`absolute top-5 left-1/2 w-full h-[2px] z-0 transition-colors duration-300 ${
+                                currentIdx > i
+                                  ? 'bg-emerald-600'
+                                  : currentIdx === i
+                                    ? 'bg-gradient-to-r from-amber-400 to-neutral-200'
+                                    : 'bg-neutral-200'
+                              }`}
+                            />
+                          )}
+
+                          {/* Circular Status Container */}
                           <div
-                            className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs mb-1.5 transition-all ${
+                            className={`relative z-10 w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 ${
                               isDone
-                                ? 'bg-emerald-600 text-white shadow-xs'
-                                : 'bg-neutral-200 text-neutral-400'
-                            } ${isCurrent ? 'ring-3 ring-[#ffdf9c]' : ''}`}
+                                ? 'bg-emerald-600 text-white shadow-sm ring-4 ring-emerald-50'
+                                : isCurrent
+                                  ? 'bg-white text-amber-600 border-2 border-amber-400 ring-4 ring-amber-100 shadow-sm'
+                                  : 'bg-neutral-100 text-neutral-400 border border-neutral-300'
+                            }`}
                           >
-                            {isDone ? <CheckCircle2 className="w-5 h-5 text-white" /> : i + 1}
+                            <StepIcon className="w-5 h-5 transition-transform" />
                           </div>
-                          <span className={`text-xs font-bold leading-tight ${isDone ? 'text-black' : 'text-neutral-400'}`}>
+
+                          <span
+                            className={`text-xs font-bold leading-tight mt-2 ${
+                              isDone
+                                ? 'text-emerald-800'
+                                : isCurrent
+                                  ? 'text-amber-800 font-extrabold'
+                                  : 'text-neutral-400'
+                            }`}
+                          >
                             {st.title}
                           </span>
                           <span className="text-[10px] text-neutral-500 mt-0.5 leading-snug">
                             {st.desc}
                           </span>
-                          {hist?.updatedAt && isDone && (
+                          {hist?.updatedAt && isCompletedOrCurrent && (
                             <span className="text-[9px] text-neutral-400 mt-1 font-mono">
                               {new Date(hist.updatedAt).toLocaleDateString('en-IN', {
                                 month: 'short',
@@ -247,30 +280,57 @@ export default function TrackOrder() {
                     })}
                   </div>
 
-                  {/* Mobile Vertical Stepper (hidden on desktop) */}
-                  <div className="sm:hidden space-y-4 pt-1">
-                    {steps.map((st, i) => {
-                      const isDone = currentIdx !== -1 && i <= currentIdx;
+                  {/* Mobile Vertical Stepper with Connectors (hidden on desktop) */}
+                  <div className="sm:hidden space-y-3 pt-1">
+                    {steps.map((st, i, arr) => {
+                      const isDone = currentIdx !== -1 && i < currentIdx;
                       const isCurrent = i === currentIdx;
+                      const isCompletedOrCurrent = currentIdx !== -1 && i <= currentIdx;
                       const hist = order.statusHistory?.find(h => h.status === st.title);
+                      const StepIcon = st.icon;
 
                       return (
-                        <div key={st.title} className="flex items-start gap-3">
+                        <div key={st.title} className="relative flex items-start gap-3">
+                          {/* Vertical Connector Line */}
+                          {i < arr.length - 1 && (
+                            <div
+                              className={`absolute left-4 top-8 bottom-0 w-[2px] -mb-3 transition-colors ${
+                                currentIdx > i
+                                  ? 'bg-emerald-600'
+                                  : currentIdx === i
+                                    ? 'bg-gradient-to-b from-amber-400 to-neutral-200'
+                                    : 'bg-neutral-200'
+                              }`}
+                            />
+                          )}
+
+                          {/* Icon Circle */}
                           <div
-                            className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5 ${
+                            className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-all ${
                               isDone
-                                ? 'bg-emerald-600 text-white'
-                                : 'bg-neutral-100 text-neutral-400 border border-neutral-300'
-                            } ${isCurrent ? 'ring-2 ring-[#ffdf9c]' : ''}`}
+                                ? 'bg-emerald-600 text-white shadow-xs'
+                                : isCurrent
+                                  ? 'bg-white text-amber-600 border-2 border-amber-400 ring-3 ring-amber-100 shadow-xs'
+                                  : 'bg-neutral-100 text-neutral-400 border border-neutral-300'
+                            }`}
                           >
-                            {isDone ? <CheckCircle2 className="w-4 h-4 text-white" /> : i + 1}
+                            <StepIcon className="w-4 h-4" />
                           </div>
-                          <div className="flex-1">
+
+                          <div className="flex-1 pb-1">
                             <div className="flex items-center justify-between">
-                              <span className={`text-xs font-bold ${isDone ? 'text-black' : 'text-neutral-400'}`}>
+                              <span
+                                className={`text-xs font-bold ${
+                                  isDone
+                                    ? 'text-emerald-800'
+                                    : isCurrent
+                                      ? 'text-amber-800'
+                                      : 'text-neutral-400'
+                                }`}
+                              >
                                 {st.title}
                               </span>
-                              {hist?.updatedAt && isDone && (
+                              {hist?.updatedAt && isCompletedOrCurrent && (
                                 <span className="text-[10px] text-neutral-400 font-mono">
                                   {new Date(hist.updatedAt).toLocaleDateString('en-IN', {
                                     month: 'short',

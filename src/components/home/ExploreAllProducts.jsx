@@ -1,9 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import ProductCard from '../products/ProductCard';
+import ProductCardSkeleton from '../products/ProductCardSkeleton';
 import { limitExploreProducts } from '../../utils/exploreProductSelection';
 
-export default function ExploreAllProducts({ products = [], categories = [] }) {
+export default function ExploreAllProducts({ products = [], categories = [], loading = false }) {
   // selectedCategory stores the selected category slug or 'All'
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -165,11 +166,18 @@ export default function ExploreAllProducts({ products = [], categories = [] }) {
 
         {/* Results Count Summary */}
         <div className="flex items-center justify-between text-xs text-neutral-500 font-['Inter'] mb-4 sm:mb-5">
-          <span>
-            Showing <strong className="text-black font-semibold">{filteredProducts.length}</strong> items
-            {selectedCategory !== 'All' && <span> in <strong className="text-black font-semibold">{activeCategoryObj.name}</strong></span>}
-          </span>
-          {(searchQuery || selectedCategory !== 'All') && (
+          {loading ? (
+            <div className="flex items-center gap-2">
+              <span className="inline-block w-20 h-3 bg-neutral-200 rounded animate-pulse" />
+              <span className="text-[11px] text-neutral-400 font-medium">(Loading catalog...)</span>
+            </div>
+          ) : (
+            <span>
+              Showing <strong className="text-black font-semibold">{filteredProducts.length}</strong> items
+              {selectedCategory !== 'All' && <span> in <strong className="text-black font-semibold">{activeCategoryObj.name}</strong></span>}
+            </span>
+          )}
+          {!loading && (searchQuery || selectedCategory !== 'All') && (
             <button
               onClick={() => {
                 setSelectedCategory('All');
@@ -182,8 +190,14 @@ export default function ExploreAllProducts({ products = [], categories = [] }) {
           )}
         </div>
 
-        {/* Responsive Product Grid: 2 cols on mobile, 3 on tablet, 4 on desktop */}
-        {filteredProducts.length > 0 ? (
+        {/* Responsive Product Grid: Show 8 skeletons while loading, matching 4 per row on desktop */}
+        {loading ? (
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+            {[0, 1, 2, 3, 4, 5, 6, 7].map(idx => (
+              <ProductCardSkeleton key={idx} />
+            ))}
+          </div>
+        ) : filteredProducts.length > 0 ? (
           <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
             {filteredProducts.map(product => (
               <ProductCard key={product.id || product._id || product.sku} product={product} />

@@ -12,6 +12,7 @@ import { fetchCategories, fetchProducts, fetchFeaturedProducts } from '../servic
 import CategoryCard from '../components/home/CategoryCard';
 import CategorySkeletonCard from '../components/home/CategorySkeletonCard';
 import ProductCard from '../components/products/ProductCard';
+import ProductCardSkeleton from '../components/products/ProductCardSkeleton';
 import ExploreAllProducts from '../components/home/ExploreAllProducts';
 import PromotionalBanner from '../components/home/PromotionalBanner';
 import CustomerReviews from '../components/home/CustomerReviews';
@@ -26,6 +27,7 @@ export default function Home() {
   const [allProducts, setAllProducts] = useState([]);
   const [featuredProducts, setFeaturedProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [bestSellersLoading, setBestSellersLoading] = useState(false);
   const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
@@ -39,16 +41,32 @@ export default function Home() {
         const productList = Array.isArray(prodsData)
           ? prodsData
           : (prodsData?.products || []);
-        const featuredList = Array.isArray(featured)
+        const rawFeaturedList = Array.isArray(featured)
           ? featured
-          : (featured?.products || productList.slice(0, 8));
+          : (featured?.products || []);
+        // Only include products that strictly have isBestSeller === true
+        const bestSellerList = rawFeaturedList.filter(p => p.isBestSeller === true);
 
         setCategories(Array.isArray(cats) ? cats : (cats?.categories || []));
         setAllProducts(productList);
-        setFeaturedProducts(featuredList.length > 0 ? featuredList : productList.slice(0, 8));
+
+        if (bestSellerList.length > 0) {
+          // Products are confirmed to exist. Set confirmed products and trigger card loading state briefly
+          setFeaturedProducts(bestSellerList);
+          setBestSellersLoading(true);
+          // Allow skeleton placeholders for confirmed products to show smoothly before final card reveal
+          setTimeout(() => {
+            setBestSellersLoading(false);
+          }, 300);
+        } else {
+          setFeaturedProducts([]);
+          setBestSellersLoading(false);
+        }
       } catch (err) {
         setLoadError(err.message || 'Store data is currently unavailable.');
         console.error('Error loading home data:', err);
+        setFeaturedProducts([]);
+        setBestSellersLoading(false);
       } finally {
         setLoading(false);
       }
@@ -313,55 +331,68 @@ export default function Home() {
 
       {/* =========================================================================
           SECTION 3: CUSTOMER BEST SELLERS
+          Render ONLY when Best Seller products are confirmed to exist.
+          Never display initial skeleton cards, section heading, or container
+          when 0 eligible products exist.
           ========================================================================= */}
-      <section className="py-8 sm:py-16 bg-[#ffffff] border-y border-[#e2e3e1]">
-        <div className="site-container">
-          <ScrollReveal direction="up" duration={600} distance={20}>
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 sm:mb-8 gap-2 sm:gap-3">
-              <div>
-                <span className="font-['Inter'] text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-amber-700 block mb-1">
-                  Highest Rated &amp; Frequently Bought
-                </span>
-                <h2 className="font-['Manrope'] font-bold text-xl sm:text-3xl lg:text-4xl text-black tracking-tight">
-                  Customer Best Sellers
-                </h2>
-                <p className="font-['Inter'] text-xs sm:text-sm text-neutral-600 mt-1 max-w-xl">
-                  Popular products customers choose for stone care, polishing and installation.
-                </p>
+      {featuredProducts.length > 0 && (
+        <section className="py-8 sm:py-16 bg-[#ffffff] border-y border-[#e2e3e1]">
+          <div className="site-container">
+            <ScrollReveal direction="up" duration={600} distance={20}>
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 sm:mb-8 gap-2 sm:gap-3">
+                <div>
+                  <span className="font-['Inter'] text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-amber-700 block mb-1">
+                    Highest Rated &amp; Frequently Bought
+                  </span>
+                  <h2 className="font-['Manrope'] font-bold text-xl sm:text-3xl lg:text-4xl text-black tracking-tight">
+                    Customer Best Sellers
+                  </h2>
+                  <p className="font-['Inter'] text-xs sm:text-sm text-neutral-600 mt-1 max-w-xl">
+                    Popular products customers choose for stone care, polishing and installation.
+                  </p>
+                </div>
+                <Link
+                  to="/products"
+                  className="text-xs font-semibold text-black hover:text-amber-700 inline-flex items-center gap-1 uppercase tracking-wider font-['Inter'] transition-colors group self-start sm:self-auto"
+                >
+                  <span>View All Products</span>
+                  <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </Link>
               </div>
-              <Link
-                to="/products"
-                className="text-xs font-semibold text-black hover:text-amber-700 inline-flex items-center gap-1 uppercase tracking-wider font-['Inter'] transition-colors group self-start sm:self-auto"
-              >
-                <span>View All Products</span>
-                <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
-            </div>
-          </ScrollReveal>
+            </ScrollReveal>
 
-          {/* Staggered Product Cards Grid: 2 cols on mobile, 4 cols on desktop */}
-          <StaggerContainer
-            staggerDelay={70}
-            className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5"
-          >
-            {featuredProducts.slice(0, 8).map(product => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </StaggerContainer>
-
-          <ScrollReveal direction="up" delay={200} duration={600} distance={15}>
-            <div className="mt-8 sm:mt-10 text-center">
-              <Link
-                to="/products"
-                className="inline-flex items-center gap-2 bg-black hover:bg-neutral-800 text-[#ffdf9c] font-['Inter'] font-semibold text-xs sm:text-sm px-6 py-3 sm:py-3.5 rounded-xl shadow-sm hover:shadow-md transition-all active:scale-[0.99]"
+            {/* Product Cards Grid: Show skeletons only for confirmed products while data/images finalize, otherwise render actual cards */}
+            {bestSellersLoading ? (
+              <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+                {featuredProducts.slice(0, 8).map((_, idx) => (
+                  <ProductCardSkeleton key={idx} />
+                ))}
+              </div>
+            ) : (
+              <StaggerContainer
+                staggerDelay={70}
+                className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5"
               >
-                <span>Explore Complete Catalog</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </ScrollReveal>
-        </div>
-      </section>
+                {featuredProducts.slice(0, 8).map(product => (
+                  <ProductCard key={product.id || product._id} product={product} />
+                ))}
+              </StaggerContainer>
+            )}
+
+            <ScrollReveal direction="up" delay={200} duration={600} distance={15}>
+              <div className="mt-8 sm:mt-10 text-center">
+                <Link
+                  to="/products"
+                  className="inline-flex items-center gap-2 bg-black hover:bg-neutral-800 text-[#ffdf9c] font-['Inter'] font-semibold text-xs sm:text-sm px-6 py-3 sm:py-3.5 rounded-xl shadow-sm hover:shadow-md transition-all active:scale-[0.99]"
+                >
+                  <span>Explore Complete Catalog</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </ScrollReveal>
+          </div>
+        </section>
+      )}
 
       {/* =========================================================================
           SECTION 4: TWO PROMOTIONAL CATEGORY CARDS
@@ -427,7 +458,7 @@ export default function Home() {
       {/* =========================================================================
           SECTION 5: EXPLORE ALL PRODUCTS (ON HOMEPAGE)
           ========================================================================= */}
-      <ExploreAllProducts products={allProducts} categories={categories} />
+      <ExploreAllProducts products={allProducts} categories={categories} loading={loading} />
 
       {/* =========================================================================
           SECTION 6: NEW PROMOTIONAL BANNER (BEFORE CUSTOMER REVIEWS)

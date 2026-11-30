@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import {
   Star,
   ShoppingBag,
-  Zap,
+  ShoppingCart,
   Heart,
   Truck,
   ShieldCheck,
@@ -11,6 +11,7 @@ import {
   Plus,
   Minus,
   CheckCircle2,
+  ChevronLeft,
   ChevronRight,
   Info,
   Clock,
@@ -38,17 +39,20 @@ export default function ProductDetail() {
   const [quantity, setQuantity] = useState(1);
   const [addedNotice, setAddedNotice] = useState(false);
   const [activeTab, setActiveTab] = useState('description');
+  const [selectedImage, setSelectedImage] = useState('');
 
   useEffect(() => {
     let active = true;
     setProduct(null);
     setRelatedProducts([]);
+    setSelectedImage('');
     setLoading(true);
     setLoadError('');
     fetchProductById(id)
       .then(async found => {
         if (!active) return;
         setProduct(found);
+        setSelectedImage(found.primaryImage || found.image || (Array.isArray(found.productImages) ? found.productImages[0] : ''));
         window.scrollTo(0, 0);
         const related = await fetchProducts({ category: found.category, limit: 5 });
         if (active) {
@@ -143,37 +147,127 @@ export default function ProductDetail() {
 
           {/* Left Column: Product Image Gallery */}
           <div className="lg:col-span-6 space-y-4">
-            <div className="relative aspect-square w-full rounded-2xl bg-neutral-50 border border-neutral-200 p-6 sm:p-8 flex items-center justify-center overflow-hidden">
-              {product.image ? (
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  className="w-full h-full max-h-[300px] sm:max-h-[380px] object-contain transition-transform duration-300 hover:scale-105"
-                  onError={(e) => {
-                    e.target.style.display = 'none';
-                    e.target.parentElement.innerHTML = '<span class=\"flex items-center justify-center w-full h-full\"><svg class=\"w-16 h-16 text-neutral-300\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"m7.5 4.27 9 5.15\"/><path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\"/><path d=\"m3.3 7 8.7 5 8.7-5\"/><path d=\"M12 22V12\"/></svg></span>';
-                  }}
-                />
-              ) : (
-                <Package className="w-16 h-16 text-neutral-300" aria-label="No product image" />
-              )}
-              {discountPercent > 0 && (
-                <span className="absolute top-3.5 left-3.5 bg-amber-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-md shadow-xs">
-                  {discountPercent}% OFF
-                </span>
-              )}
-              <button
-                onClick={() => toggleWishlist(product)}
-                className={`absolute top-3.5 right-3.5 p-2.5 rounded-full border shadow-xs transition-colors cursor-pointer ${isWishlisted
-                  ? 'bg-rose-50 text-rose-600 border-rose-200'
-                  : 'bg-white text-neutral-500 border-neutral-200 hover:text-black'
-                  }`}
-                title="Wishlist"
-                aria-label="Save to Wishlist"
-              >
-                <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-rose-600' : ''}`} />
-              </button>
-            </div>
+            {(() => {
+              const galleryImages = Array.from(
+                new Set([
+                  product.primaryImage,
+                  product.image,
+                  ...(Array.isArray(product.additionalImages) ? product.additionalImages : []),
+                  ...(Array.isArray(product.productImages) ? product.productImages : [])
+                ].filter(Boolean))
+              );
+
+              const currentImg = selectedImage || product.image || galleryImages[0] || '';
+              const currentIndex = galleryImages.indexOf(currentImg);
+
+              const handlePrevImage = e => {
+                e.stopPropagation();
+                if (galleryImages.length <= 1) return;
+                const nextIndex = currentIndex <= 0 ? galleryImages.length - 1 : currentIndex - 1;
+                setSelectedImage(galleryImages[nextIndex]);
+              };
+
+              const handleNextImage = e => {
+                e.stopPropagation();
+                if (galleryImages.length <= 1) return;
+                const nextIndex = currentIndex >= galleryImages.length - 1 ? 0 : currentIndex + 1;
+                setSelectedImage(galleryImages[nextIndex]);
+              };
+
+              return (
+                <>
+                  {/* Primary Main Display Image */}
+                  <div className="relative aspect-square w-full rounded-2xl bg-neutral-50 border border-neutral-200 p-6 sm:p-8 flex items-center justify-center overflow-hidden group">
+                    {currentImg ? (
+                      <img
+                        key={currentImg}
+                        src={currentImg}
+                        alt={product.name}
+                        className="w-full h-full max-h-[300px] sm:max-h-[380px] object-contain transition-all duration-300 hover:scale-105"
+                        onError={(e) => {
+                          e.target.style.display = 'none';
+                          e.target.parentElement.innerHTML = '<span class=\"flex items-center justify-center w-full h-full\"><svg class=\"w-16 h-16 text-neutral-300\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"m7.5 4.27 9 5.15\"/><path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\"/><path d=\"m3.3 7 8.7 5 8.7-5\"/><path d=\"M12 22V12\"/></svg></span>';
+                        }}
+                      />
+                    ) : (
+                      <Package className="w-16 h-16 text-neutral-300" aria-label="No product image" />
+                    )}
+
+                    {/* Left Navigation Arrow */}
+                    {galleryImages.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={handlePrevImage}
+                        aria-label="Previous product image"
+                        className="absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/95 hover:bg-white text-neutral-800 hover:text-black border border-neutral-200 shadow-md flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer z-10"
+                      >
+                        <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]" />
+                      </button>
+                    )}
+
+                    {/* Right Navigation Arrow */}
+                    {galleryImages.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={handleNextImage}
+                        aria-label="Next product image"
+                        className="absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/95 hover:bg-white text-neutral-800 hover:text-black border border-neutral-200 shadow-md flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer z-10"
+                      >
+                        <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]" />
+                      </button>
+                    )}
+
+                    {discountPercent > 0 && (
+                      <span className="absolute top-3.5 left-3.5 bg-amber-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-md shadow-xs z-10">
+                        {discountPercent}% OFF
+                      </span>
+                    )}
+
+                    <button
+                      onClick={() => toggleWishlist(product)}
+                      className={`absolute top-3.5 right-3.5 p-2.5 rounded-full border shadow-xs transition-colors cursor-pointer z-10 ${isWishlisted
+                        ? 'bg-rose-50 text-rose-600 border-rose-200'
+                        : 'bg-white text-neutral-500 border-neutral-200 hover:text-black'
+                        }`}
+                      title="Wishlist"
+                      aria-label="Save to Wishlist"
+                    >
+                      <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-rose-600' : ''}`} />
+                    </button>
+                  </div>
+
+                  {/* Additional Images Thumbnail Gallery (displayed below main image if multiple images exist) */}
+                  {galleryImages.length > 1 && (
+                    <div className="pt-1">
+                      <div className="flex items-center gap-2.5 overflow-x-auto pb-2 scrollbar-thin">
+                        {galleryImages.map((imgSrc, idx) => {
+                          const isSelected = currentImg === imgSrc;
+                          return (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() => setSelectedImage(imgSrc)}
+                              className={`relative w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 rounded-xl bg-neutral-50 p-1.5 overflow-hidden transition-all duration-200 cursor-pointer ${
+                                isSelected
+                                  ? 'border-2 border-[#D4AF37] ring-2 ring-[#D4AF37]/30 shadow-xs'
+                                  : 'border border-neutral-200 hover:border-neutral-400 opacity-75 hover:opacity-100'
+                              }`}
+                              aria-label={`View product image ${idx + 1}`}
+                            >
+                              <img
+                                src={imgSrc}
+                                alt={`${product.name} view ${idx + 1}`}
+                                className="w-full h-full object-contain"
+                              />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </>
+              );
+            })()}
 
             {/* Trust Badges Bar beneath image */}
             <div className="grid grid-cols-3 gap-2 sm:gap-3 pt-2">
@@ -346,7 +440,7 @@ export default function ProductDetail() {
                         onClick={handleBuyNow}
                         className="w-full bg-black hover:bg-neutral-900 text-[#ffdf9c] font-bold text-xs sm:text-sm py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98 shadow-md"
                       >
-                        <Zap className="w-4 h-4 fill-[#ffdf9c]" />
+                        <ShoppingCart className="w-4 h-4 text-[#ffdf9c]" />
                         <span>Buy Now</span>
                       </button>
                     </div>
@@ -422,53 +516,189 @@ export default function ProductDetail() {
           </div>
 
           <div className="pt-5 text-xs sm:text-sm text-neutral-600 leading-relaxed font-['Inter']">
+            {/* Tab 1: Full Description (Product Overview + Key Features) */}
             {activeTab === 'description' && (
-              <div className="space-y-3">
-                <p className="whitespace-pre-line">{product.description || product.shortDescription || 'No detailed product description is available.'}</p>
-              </div>
-            )}
-            {activeTab === 'applications' && (
-              <div className="space-y-3">
-                <p className="whitespace-pre-line">{product.applications || 'No application details specified.'}</p>
-              </div>
-            )}
-            {activeTab === 'features' && (
-              <div className="space-y-2">
-                {Array.isArray(product.features) && product.features.length > 0 ? (
-                  <ul className="space-y-1.5">
-                    {product.features.map((feat, i) => (
-                      <li key={i} className="flex items-start gap-2">
-                        <Check className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p>No specific features listed for this product.</p>
+              <div className="space-y-5">
+                <div>
+                  <h4 className="font-['Manrope'] font-bold text-sm sm:text-base text-black mb-2">
+                    Product Overview
+                  </h4>
+                  <p className="whitespace-pre-line text-neutral-700 leading-relaxed">
+                    {product.productOverview || product.description || product.shortDescription || 'No detailed product overview is available.'}
+                  </p>
+                </div>
+
+                {((Array.isArray(product.keyFeatures) && product.keyFeatures.length > 0) ||
+                  (Array.isArray(product.features) && product.features.length > 0)) && (
+                  <div className="pt-2 border-t border-neutral-100">
+                    <h5 className="font-['Manrope'] font-bold text-xs uppercase tracking-wider text-black mb-2.5">
+                      Key Highlights
+                    </h5>
+                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-neutral-700">
+                      {(product.keyFeatures?.length ? product.keyFeatures : product.features).map((feat, i) => (
+                        <li key={i} className="flex items-start gap-2">
+                          <Check className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
+                          <span>{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
               </div>
             )}
+
+            {/* Tab 2: Applications & Uses */}
+            {activeTab === 'applications' && (
+              <div className="space-y-4">
+                <div>
+                  <h4 className="font-['Manrope'] font-bold text-sm sm:text-base text-black mb-1.5">
+                    Suitable Applications &amp; Uses
+                  </h4>
+                  <p className="whitespace-pre-line text-neutral-700 leading-relaxed">
+                    {product.applicationsInfo?.description || product.applications || 'No application details specified.'}
+                  </p>
+                </div>
+
+                {Array.isArray(product.applicationsInfo?.uses) && product.applicationsInfo.uses.length > 0 && (
+                  <div className="pt-2">
+                    <h5 className="font-['Manrope'] font-bold text-xs uppercase tracking-wider text-black mb-2">
+                      Recommended Substrates &amp; Areas
+                    </h5>
+                    <ul className="space-y-1.5">
+                      {product.applicationsInfo.uses.map((useItem, i) => (
+                        <li key={i} className="flex items-start gap-2 text-neutral-700">
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-600 mt-1.5 flex-shrink-0" />
+                          <span>{useItem}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {product.applicationsInfo?.instructions && (
+                  <div className="p-3.5 rounded-xl bg-neutral-50 border border-neutral-200 mt-3">
+                    <h5 className="font-['Manrope'] font-bold text-xs uppercase tracking-wider text-black mb-1">
+                      Usage &amp; Application Guidelines
+                    </h5>
+                    <p className="whitespace-pre-line text-neutral-700 text-xs sm:text-[13px] leading-relaxed">
+                      {product.applicationsInfo.instructions}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Tab 3: Product Features */}
+            {activeTab === 'features' && (
+              <div className="space-y-3">
+                <h4 className="font-['Manrope'] font-bold text-sm sm:text-base text-black mb-2">
+                  Comprehensive Feature List
+                </h4>
+                {((Array.isArray(product.features) && product.features.length > 0) ||
+                  (Array.isArray(product.keyFeatures) && product.keyFeatures.length > 0)) ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {(product.features?.length ? product.features : product.keyFeatures).map((feat, i) => (
+                      <div key={i} className="flex items-start gap-2.5 p-2.5 rounded-lg bg-neutral-50 border border-neutral-100">
+                        <Check className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
+                        <span className="text-neutral-800 font-medium">{feat}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-neutral-500 italic">No specific features listed for this product.</p>
+                )}
+              </div>
+            )}
+
+            {/* Tab 4: Technical Specifications */}
             {activeTab === 'specs' && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl">
-                <div className="flex justify-between py-2 border-b border-neutral-100">
-                  <span className="text-neutral-500">Brand:</span>
-                  <span className="font-semibold text-black">{product.brand || 'Not specified'}</span>
-                </div>
-                <div className="flex justify-between py-2 border-b border-neutral-100">
-                  <span className="text-neutral-500">Category:</span>
-                  <span className="font-semibold text-black">{product.categoryName || product.category}</span>
-                </div>
-                <div className="flex justify-between py-2 border-b border-neutral-100">
-                  <span className="text-neutral-500">Packaging:</span>
-                  <span className="font-semibold text-black">{product.size || product.variants?.map(variant => variant.size || variant.name).filter(Boolean).join(', ') || 'Not specified'}</span>
+              <div className="space-y-4 max-w-2xl">
+                <h4 className="font-['Manrope'] font-bold text-sm sm:text-base text-black mb-2">
+                  Technical Specifications &amp; Attributes
+                </h4>
+                <div className="border border-neutral-200 rounded-xl overflow-hidden shadow-2xs">
+                  <table className="w-full text-left text-xs sm:text-[13px]">
+                    <tbody className="divide-y divide-neutral-100">
+                      <tr className="bg-neutral-50/50">
+                        <td className="py-2.5 px-4 font-medium text-neutral-500 w-1/3">Brand</td>
+                        <td className="py-2.5 px-4 font-semibold text-black">{product.brand || 'NS Stone Chemicals'}</td>
+                      </tr>
+                      <tr>
+                        <td className="py-2.5 px-4 font-medium text-neutral-500">Category</td>
+                        <td className="py-2.5 px-4 font-semibold text-black">{product.categoryName || product.category}</td>
+                      </tr>
+                      {product.sku && (
+                        <tr className="bg-neutral-50/50">
+                          <td className="py-2.5 px-4 font-medium text-neutral-500">SKU / Code</td>
+                          <td className="py-2.5 px-4 font-mono font-semibold text-black">{product.sku}</td>
+                        </tr>
+                      )}
+                      {(product.size || product.variants?.length > 0) && (
+                        <tr>
+                          <td className="py-2.5 px-4 font-medium text-neutral-500">Available Packaging</td>
+                          <td className="py-2.5 px-4 font-semibold text-black">
+                            {product.size || product.variants?.map(v => v.size || v.name).filter(Boolean).join(', ')}
+                          </td>
+                        </tr>
+                      )}
+                      {/* Dynamic Technical Specification Rows */}
+                      {Array.isArray(product.technicalSpecifications) && product.technicalSpecifications.length > 0 && (
+                        product.technicalSpecifications.map((spec, sIdx) => (
+                          <tr key={sIdx} className={sIdx % 2 === 0 ? 'bg-neutral-50/50' : ''}>
+                            <td className="py-2.5 px-4 font-medium text-neutral-500">{spec.name}</td>
+                            <td className="py-2.5 px-4 font-semibold text-black">{spec.value}</td>
+                          </tr>
+                        ))
+                      )}
+                      {/* Fallback to legacy specifications map if present and technicalSpecifications is empty */}
+                      {(!product.technicalSpecifications || product.technicalSpecifications.length === 0) &&
+                        product.specifications &&
+                        typeof product.specifications === 'object' &&
+                        Object.entries(product.specifications).map(([key, val], idx) => (
+                          <tr key={idx} className={idx % 2 === 0 ? 'bg-neutral-50/50' : ''}>
+                            <td className="py-2.5 px-4 font-medium text-neutral-500">{key}</td>
+                            <td className="py-2.5 px-4 font-semibold text-black">{String(val)}</td>
+                          </tr>
+                        ))
+                      }
+                    </tbody>
+                  </table>
                 </div>
               </div>
             )}
+
+            {/* Tab 5: Shipping & Returns */}
             {activeTab === 'shipping' && (
-              <div className="space-y-2">
-                <p>• Dispatched within 24–48 hours from our central warehouse.</p>
-                <p>• Fast delivery across India via tracked courier partners (Delhivery, BlueDart, DTDC).</p>
-                <p>• 7-Day return policy on unopened, intact containers with original seal.</p>
+              <div className="space-y-4 max-w-2xl">
+                <h4 className="font-['Manrope'] font-bold text-sm sm:text-base text-black mb-2">
+                  Shipping, Delivery &amp; Returns Policy
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-[13px]">
+                  <div className="p-3.5 rounded-xl bg-neutral-50 border border-neutral-200 space-y-1">
+                    <span className="font-bold text-black block">Dispatch &amp; Handling</span>
+                    <p className="text-neutral-600">
+                      {product.shippingReturns?.shipping || 'Orders verified and dispatched within 24–48 hours from authorized regional hub.'}
+                    </p>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-neutral-50 border border-neutral-200 space-y-1">
+                    <span className="font-bold text-black block">Delivery Coverage</span>
+                    <p className="text-neutral-600">
+                      {product.shippingReturns?.delivery || 'Doorstep delivery across India in 2–5 business days via tracked surface courier.'}
+                    </p>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-neutral-50 border border-neutral-200 space-y-1">
+                    <span className="font-bold text-black block">Return Policy</span>
+                    <p className="text-neutral-600">
+                      {product.shippingReturns?.returns || '7-Day return policy on unopened, intact containers with original manufacturer seal.'}
+                    </p>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-neutral-50 border border-neutral-200 space-y-1">
+                    <span className="font-bold text-black block">Quality &amp; Authenticity</span>
+                    <p className="text-neutral-600">
+                      {product.shippingReturns?.warranty || '100% Genuine, authentic materials directly sourced from verified manufacturers.'}
+                    </p>
+                  </div>
+                </div>
               </div>
             )}
           </div>

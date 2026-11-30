@@ -5,12 +5,14 @@ import {
   Package,
   Truck,
   ArrowRight,
-  Printer,
   Copy,
-  Check
+  Check,
+  MapPin,
+  ShoppingBag,
+  Download,
+  Printer
 } from 'lucide-react';
 import { fetchOrderById } from '../services/api';
-import businessConfig from '../config/businessConfig';
 
 export default function OrderSuccess() {
   const { orderId } = useParams();
@@ -30,134 +32,246 @@ export default function OrderSuccess() {
 
   const handleCopyOrder = () => {
     const num = order?.orderNumber || orderId;
+    if (!num) return;
     navigator.clipboard.writeText(num);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const handlePrintInvoice = () => {
+    window.print();
+  };
+
   return (
-    <div className="bg-[#f9f9f7] min-h-screen py-10 sm:py-16">
-      <div className="site-container max-w-3xl mx-auto">
+    <div className="bg-[#f9f9f7] min-h-screen py-8 sm:py-12 md:py-16 font-['Manrope',sans-serif]">
+      {/* Centered Main Content Container - max-width: 1100px */}
+      <div className="w-[92%] max-w-[1100px] mx-auto space-y-6 sm:space-y-8">
         
-        {/* Success Banner */}
-        <div className="bg-white rounded-2xl p-6 sm:p-10 border border-[#e2e3e1] shadow-2xs text-center space-y-4 mb-8">
-          <div className="w-16 h-16 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto">
-            <CheckCircle2 className="w-10 h-10" />
+        {/* =========================================================================
+            1. ORDER CONFIRMATION CARD
+            ========================================================================= */}
+        <div className="bg-white rounded-[24px] p-8 sm:p-12 border border-[#e2e3e1] shadow-2xs text-center space-y-4">
+          
+          {/* Subtle green success icon container */}
+          <div className="w-16 h-16 sm:w-[72px] sm:h-[72px] bg-emerald-50 border border-emerald-200/80 text-emerald-600 rounded-full flex items-center justify-center mx-auto shadow-2xs">
+            <CheckCircle2 className="w-9 h-9 sm:w-10 sm:h-10 text-emerald-600" />
           </div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full inline-block">
-            Order Confirmed &amp; Processing
-          </span>
-          <h1 className="font-['Manrope'] font-bold text-2xl sm:text-3xl text-black">
+
+          {/* Compact Status Badge */}
+          <div>
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-50/90 border border-emerald-200/70 px-3.5 py-1 rounded-full inline-block">
+              Order Confirmed &amp; Processing
+            </span>
+          </div>
+
+          {/* Heading */}
+          <h1 className="font-['Manrope'] font-bold text-[28px] sm:text-[30px] text-[#111111] tracking-[-0.6px] leading-tight">
             Thank You for Your Order!
           </h1>
-          <p className="font-['Inter'] text-xs sm:text-sm text-neutral-600 max-w-lg mx-auto leading-relaxed">
-            We have received your order. Our warehouse team is preparing your package with genuine materials and careful packing for secure transit.
+
+          {/* Description */}
+          <p className="font-normal text-[14px] text-neutral-500 max-w-xl mx-auto leading-relaxed">
+            Your order has been successfully received. Our team is preparing your items for delivery.
           </p>
 
-          {/* Order Details Badge */}
-          <div className="flex items-center justify-center gap-3 pt-2">
-            <div className="bg-neutral-100 border border-neutral-300 px-4 py-2 rounded-lg font-mono text-xs sm:text-sm font-bold text-neutral-900 flex items-center gap-2">
-              <span>Order ID: {order?.orderNumber || orderId}</span>
+          {/* Order ID Box with Copy Action */}
+          <div className="flex items-center justify-center pt-1">
+            <div className="bg-[#f8f8f7] border border-[#e2e3e1] px-4 py-2 rounded-xl text-xs sm:text-[13px] font-medium text-neutral-800 inline-flex items-center gap-2 shadow-2xs">
+              <span className="text-neutral-500 font-normal">Order ID:</span>
+              <span className="font-mono font-semibold text-black tracking-wide">
+                {order?.orderNumber || orderId}
+              </span>
               <button
                 onClick={handleCopyOrder}
-                className="text-neutral-500 hover:text-black cursor-pointer"
-                title="Copy order number"
+                className="text-neutral-400 hover:text-black transition-colors cursor-pointer p-0.5"
+                title="Copy Order ID"
+                aria-label="Copy Order ID"
               >
-                {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+                {copied ? (
+                  <Check className="w-4 h-4 text-emerald-600" />
+                ) : (
+                  <Copy className="w-4 h-4" />
+                )}
               </button>
             </div>
           </div>
         </div>
 
-        {/* Order Details Summary */}
-        {order && (
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-[#e2e3e1] shadow-2xs space-y-6 mb-8">
-            <h3 className="font-['Manrope'] font-bold text-base sm:text-lg text-black border-b border-neutral-100 pb-3 flex items-center justify-between">
-              <span>Order Summary</span>
-              <span className="text-xs font-normal text-neutral-500">
-                Payment: <strong className="text-black">{order.paymentMethod} ({order.paymentStatus || 'Completed'})</strong>
-              </span>
-            </h3>
+        {/* =========================================================================
+            2. ORDER SUMMARY CARD
+            ========================================================================= */}
+        {order ? (
+          <div className="bg-white rounded-[24px] p-6 sm:p-10 border border-[#e2e3e1] shadow-2xs space-y-6">
+            
+            {/* Header: Title on Left, Payment info on Right */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-neutral-100">
+              <h2 className="font-['Manrope'] text-[20px] font-[650] text-[#1e293b]">
+                Order Summary
+              </h2>
+              <div className="flex items-center gap-2 text-[13px] text-neutral-500">
+                <span>Payment:</span>
+                <span className="font-medium text-neutral-800">
+                  {order.paymentMethod || 'COD'}
+                </span>
+                <span className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full border ${
+                  order.paymentStatus === 'Paid' || order.paymentStatus === 'Completed'
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : 'bg-amber-50 text-amber-700 border-amber-200'
+                }`}>
+                  {order.paymentStatus || 'Pending'}
+                </span>
+              </div>
+            </div>
 
-            {/* Products List */}
+            {/* Product Rows */}
             <div className="divide-y divide-neutral-100">
               {order.orderItems?.map((item, idx) => (
-                <div key={idx} className="py-3 flex items-center justify-between text-xs sm:text-sm">
-                  <div className="flex items-center gap-3">
-                    <img src={item.image} alt={item.name} className="w-12 h-12 object-contain rounded border border-neutral-200 p-1" />
-                    <div>
-                      <p className="font-semibold text-black line-clamp-1">{item.name}</p>
-                      <p className="text-[11px] text-neutral-500">Quantity: {item.quantity}</p>
+                <div key={idx} className="py-4 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="w-16 h-16 rounded-xl bg-[#fbfbfa] border border-neutral-200/90 p-1 flex-shrink-0 flex items-center justify-center overflow-hidden">
+                      {item.image ? (
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          className="w-full h-full object-contain"
+                        />
+                      ) : (
+                        <Package className="w-6 h-6 text-neutral-300" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-['Manrope'] text-[15px] font-[600] text-[#111111] truncate">
+                        {item.name}
+                      </p>
+                      <p className="text-[13px] font-[400] text-neutral-500 mt-0.5">
+                        Quantity: {item.quantity}
+                        {item.size ? ` • Size: ${item.size}` : ''}
+                      </p>
                     </div>
                   </div>
-                  <span className="font-bold text-black">₹{(item.price * item.quantity).toLocaleString('en-IN')}</span>
+                  <span className="font-['Manrope'] text-[15px] font-[650] text-[#111111] whitespace-nowrap">
+                    ₹{((item.price || 0) * (item.quantity || 1)).toLocaleString('en-IN')}
+                  </span>
                 </div>
               ))}
             </div>
 
-            {/* Price Calculations */}
-            <div className="pt-3 border-t border-neutral-100 space-y-1.5 text-xs text-neutral-600">
-              <div className="flex justify-between">
-                <span>Subtotal:</span>
-                <span className="font-semibold text-black">₹{(order.itemsPrice || 0).toLocaleString('en-IN')}</span>
-              </div>
-              {order.discountAmount > 0 && (
-                <div className="flex justify-between text-emerald-700">
-                  <span>Discount:</span>
-                  <span className="font-semibold">-₹{order.discountAmount.toLocaleString('en-IN')}</span>
-                </div>
-              )}
-              <div className="flex justify-between">
-                <span>Shipping:</span>
-                <span className="font-semibold text-black">
-                  {order.shippingPrice === 0 ? <strong className="text-emerald-700">FREE</strong> : `₹${order.shippingPrice}`}
+            {/* Price Summary Breakdown */}
+            <div className="pt-3 border-t border-neutral-100 space-y-2 text-[13px]">
+              <div className="flex justify-between items-center text-neutral-600">
+                <span className="font-[400]">Subtotal:</span>
+                <span className="font-[500] text-[14px] text-neutral-900">
+                  ₹{(order.itemsPrice || 0).toLocaleString('en-IN')}
                 </span>
               </div>
-              <div className="flex justify-between pt-2 border-t border-neutral-200 text-base font-bold text-black font-['Manrope']">
-                <span>Total Amount:</span>
-                <span>₹{(order.totalPrice || 0).toLocaleString('en-IN')}</span>
+
+              {order.discountAmount > 0 && (
+                <div className="flex justify-between items-center text-emerald-700">
+                  <span className="font-[400]">Discount:</span>
+                  <span className="font-[500] text-[14px]">
+                    -₹{order.discountAmount.toLocaleString('en-IN')}
+                  </span>
+                </div>
+              )}
+
+              <div className="flex justify-between items-center text-neutral-600">
+                <span className="font-[400]">Shipping Charges:</span>
+                <span className="font-[500] text-[14px] text-neutral-900">
+                  {order.shippingPrice === 0 ? (
+                    <span className="text-emerald-700 font-semibold">FREE</span>
+                  ) : (
+                    `₹${order.shippingPrice}`
+                  )}
+                </span>
+              </div>
+
+              {order.taxPrice > 0 && (
+                <div className="flex justify-between items-center text-neutral-600">
+                  <span className="font-[400]">GST / Tax:</span>
+                  <span className="font-[500] text-[14px] text-neutral-900">
+                    ₹{order.taxPrice.toLocaleString('en-IN')}
+                  </span>
+                </div>
+              )}
+
+              {/* Grand Total with gold accent and subtle top border */}
+              <div className="flex justify-between items-center pt-3 border-t border-neutral-200">
+                <span className="font-['Manrope'] text-[17px] font-[700] text-neutral-900">
+                  Total Amount:
+                </span>
+                <span className="font-['Manrope'] text-[17px] sm:text-[18px] font-[700] text-[#b8862d]">
+                  ₹{(order.totalPrice || 0).toLocaleString('en-IN')}
+                </span>
               </div>
             </div>
 
-            {/* Delivery Address */}
+            {/* Shipping Destination Compact Information Panel */}
             {order.shippingAddress && (
-              <div className="pt-4 border-t border-neutral-100 text-xs text-neutral-600 bg-neutral-50 p-4 rounded-xl">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 block mb-1">
-                  Shipping Destination
-                </span>
-                <p className="font-bold text-black">{order.shippingAddress.fullName} ({order.shippingAddress.phone})</p>
-                <p>{order.shippingAddress.house}, {order.shippingAddress.street}</p>
-                <p>{order.shippingAddress.city}, {order.shippingAddress.state} - {order.shippingAddress.pincode}</p>
+              <div className="bg-[#f8f8f7] border border-[#e2e3e1] p-4 sm:p-5 rounded-[12px] space-y-1.5 text-[13px]">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-neutral-500 mb-1">
+                  <MapPin className="w-3.5 h-3.5 text-neutral-500" />
+                  <span>SHIPPING ADDRESS</span>
+                </div>
+                <p className="font-medium text-[14px] text-neutral-900">
+                  {order.shippingAddress.fullName || order.customerName}{' '}
+                  <span className="text-neutral-500 font-normal">
+                    ({order.shippingAddress.phone || order.phone})
+                  </span>
+                </p>
+                <p className="font-normal text-neutral-600 leading-relaxed">
+                  {order.shippingAddress.house ? `${order.shippingAddress.house}, ` : ''}
+                  {order.shippingAddress.street}
+                </p>
+                <p className="font-normal text-neutral-600 leading-relaxed">
+                  {order.shippingAddress.city}, {order.shippingAddress.state} -{' '}
+                  {order.shippingAddress.pincode}
+                </p>
+                {order.shippingAddress.landmark && (
+                  <p className="text-[12px] text-neutral-400">
+                    Landmark: {order.shippingAddress.landmark}
+                  </p>
+                )}
               </div>
             )}
           </div>
-        )}
+        ) : loading ? (
+          <div className="bg-white rounded-[24px] p-8 border border-[#e2e3e1] text-center text-neutral-400 text-sm animate-pulse">
+            Loading order details...
+          </div>
+        ) : null}
 
-        {/* CTA Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+        {/* =========================================================================
+            3. E-COMMERCE POST-PURCHASE ACTIONS
+            ========================================================================= */}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 pt-2">
+          
+          {/* Track Your Order */}
           <Link
-            to="/account?tab=orders"
-            className="w-full sm:w-auto bg-black text-[#ffdf9c] font-semibold text-xs sm:text-sm px-6 py-3.5 rounded-xl hover:bg-neutral-800 transition-colors inline-flex items-center justify-center gap-2 shadow-xs"
+            to={order?.orderNumber ? `/track-order?orderId=${order.orderNumber}` : '/track-order'}
+            className="w-full sm:w-auto h-[46px] px-6 bg-slate-900 hover:bg-black text-[#ffdf9c] font-['Manrope'] font-semibold text-[13px] rounded-xl transition-all shadow-xs inline-flex items-center justify-center gap-2 active:scale-[0.99] cursor-pointer"
           >
-            <Package className="w-4 h-4" />
-            <span>View My Orders</span>
+            <Truck className="w-4 h-4 text-[#ffdf9c]" />
+            <span>Track Your Order</span>
           </Link>
 
+          {/* Continue Shopping */}
           <Link
             to="/products"
-            className="w-full sm:w-auto bg-white text-neutral-800 border border-neutral-300 font-semibold text-xs sm:text-sm px-6 py-3.5 rounded-xl hover:bg-neutral-50 transition-colors inline-flex items-center justify-center gap-2"
+            className="w-full sm:w-auto h-[46px] px-6 bg-white hover:bg-neutral-50 text-neutral-800 border border-neutral-300 font-['Manrope'] font-semibold text-[13px] rounded-xl transition-all inline-flex items-center justify-center gap-2 active:scale-[0.99] cursor-pointer"
           >
+            <ShoppingBag className="w-4 h-4 text-neutral-700" />
             <span>Continue Shopping</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-4 h-4 text-neutral-500" />
           </Link>
 
-          <Link
-            to="/track-order"
-            className="w-full sm:w-auto bg-neutral-100 text-neutral-700 font-semibold text-xs sm:text-sm px-6 py-3.5 rounded-xl hover:bg-neutral-200 transition-colors inline-flex items-center justify-center gap-2"
+          {/* Download / Print Invoice */}
+          <button
+            onClick={handlePrintInvoice}
+            className="w-full sm:w-auto h-[46px] px-6 bg-white hover:bg-neutral-50 text-neutral-800 border border-neutral-300 font-['Manrope'] font-semibold text-[13px] rounded-xl transition-all inline-flex items-center justify-center gap-2 active:scale-[0.99] cursor-pointer"
           >
-            <Truck className="w-4 h-4 text-neutral-600" />
-            <span>Live Tracking</span>
-          </Link>
+            <Download className="w-4 h-4 text-neutral-700" />
+            <span>Download Invoice</span>
+          </button>
         </div>
 
       </div>

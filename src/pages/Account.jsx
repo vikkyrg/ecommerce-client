@@ -29,7 +29,9 @@ import {
   RefreshCw,
   ExternalLink,
   MessageCircle,
-  X
+  X,
+  BadgeCheck,
+  PackageCheck
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useWishlist } from '../context/WishlistContext';
@@ -1002,62 +1004,174 @@ export default function Account() {
                           </p>
                         </div>
                       ) : (
-                        <div className="grid grid-cols-2 sm:grid-cols-6 gap-3 text-center text-xs pt-2">
-                          {[
-                            { name: 'Order Placed', desc: 'Order received' },
-                            { name: 'Confirmed', desc: 'Order verified' },
-                            { name: 'Processing', desc: 'Preparing goods' },
-                            { name: 'Shipped', desc: 'Dispatched to courier' },
-                            { name: 'Out for Delivery', desc: 'Arriving today' },
-                            { name: 'Delivered', desc: 'Successfully delivered' }
-                          ].map((stepObj, idx) => {
-                            const steps = [
-                              'Order Placed',
-                              'Confirmed',
-                              'Processing',
-                              'Shipped',
-                              'Out for Delivery',
-                              'Delivered'
-                            ];
-                            const currentIdx = steps.indexOf(selectedOrder.orderStatus || 'Order Placed');
-                            const isDone = currentIdx >= idx;
-                            const isCurrent = currentIdx === idx;
+                        <div className="pt-2">
+                          {/* Desktop Horizontal Stepper with Connectors */}
+                          <div className="hidden sm:flex items-start justify-between relative">
+                            {[
+                              { name: 'Order Placed', desc: 'Order received', icon: ShoppingBag },
+                              { name: 'Confirmed', desc: 'Order verified', icon: BadgeCheck },
+                              { name: 'Processing', desc: 'Preparing goods', icon: Settings },
+                              { name: 'Packed', desc: 'Items packed', icon: PackageCheck },
+                              { name: 'Shipped', desc: 'Dispatched to courier', icon: Truck },
+                              { name: 'Out for Delivery', desc: 'Arriving today', icon: MapPin },
+                              { name: 'Delivered', desc: 'Successfully delivered', icon: Home }
+                            ].map((stepObj, idx, arr) => {
+                              const steps = [
+                                'Order Placed',
+                                'Confirmed',
+                                'Processing',
+                                'Packed',
+                                'Shipped',
+                                'Out for Delivery',
+                                'Delivered'
+                              ];
+                              const currentIdx = steps.indexOf(selectedOrder.orderStatus || 'Order Placed');
+                              const isDone = currentIdx > idx;
+                              const isCurrent = currentIdx === idx;
+                              const isCompletedOrCurrent = currentIdx >= idx;
+                              const StepIcon = stepObj.icon;
+                              const historyMatch = selectedOrder.statusHistory?.find(h => h.status === stepObj.name);
 
-                            // Look up timestamp from statusHistory if available
-                            const historyMatch = selectedOrder.statusHistory?.find(h => h.status === stepObj.name);
+                              return (
+                                <div key={stepObj.name} className="flex-1 relative flex flex-col items-center text-center">
+                                  {/* Connector Line to next step */}
+                                  {idx < arr.length - 1 && (
+                                    <div
+                                      className={`absolute top-5 left-1/2 w-full h-[2px] z-0 transition-colors duration-300 ${
+                                        currentIdx > idx
+                                          ? 'bg-emerald-600'
+                                          : currentIdx === idx
+                                            ? 'bg-gradient-to-r from-amber-400 to-neutral-200'
+                                            : 'bg-neutral-200'
+                                      }`}
+                                    />
+                                  )}
 
-                            return (
-                              <div key={stepObj.name} className="flex flex-col items-center">
-                                <div
-                                  className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs mb-1.5 transition-all ${
-                                    isDone
-                                      ? 'bg-emerald-600 text-white shadow-xs'
-                                      : 'bg-neutral-200 text-neutral-400'
-                                  } ${isCurrent ? 'ring-3 ring-amber-400' : ''}`}
-                                >
-                                  {isDone ? <CheckCircle2 className="w-5 h-5 text-white" /> : idx + 1}
-                                </div>
-                                <span
-                                  className={`text-xs font-bold leading-tight ${
-                                    isDone ? 'text-black' : 'text-neutral-400'
-                                  }`}
-                                >
-                                  {stepObj.name}
-                                </span>
-                                <span className="text-[10px] text-neutral-500 mt-0.5 leading-snug hidden sm:block">
-                                  {stepObj.desc}
-                                </span>
-                                {historyMatch?.updatedAt && isDone && (
-                                  <span className="text-[9px] text-neutral-400 mt-1 font-mono">
-                                    {new Date(historyMatch.updatedAt).toLocaleDateString('en-IN', {
-                                      month: 'short',
-                                      day: 'numeric'
-                                    })}
+                                  {/* Circular Status Container */}
+                                  <div
+                                    className={`relative z-10 w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 ${
+                                      isDone
+                                        ? 'bg-emerald-600 text-white shadow-sm ring-4 ring-emerald-50'
+                                        : isCurrent
+                                          ? 'bg-white text-amber-600 border-2 border-amber-400 ring-4 ring-amber-100 shadow-sm'
+                                          : 'bg-neutral-100 text-neutral-400 border border-neutral-300'
+                                    }`}
+                                  >
+                                    <StepIcon className="w-5 h-5 transition-transform" />
+                                  </div>
+
+                                  <span
+                                    className={`text-xs font-bold leading-tight mt-2 ${
+                                      isDone
+                                        ? 'text-emerald-800'
+                                        : isCurrent
+                                          ? 'text-amber-800 font-extrabold'
+                                          : 'text-neutral-400'
+                                    }`}
+                                  >
+                                    {stepObj.name}
                                   </span>
-                                )}
-                              </div>
-                            );
-                          })}
+                                  <span className="text-[10px] text-neutral-500 mt-0.5 leading-snug">
+                                    {stepObj.desc}
+                                  </span>
+                                  {historyMatch?.updatedAt && isCompletedOrCurrent && (
+                                    <span className="text-[9px] text-neutral-400 mt-1 font-mono">
+                                      {new Date(historyMatch.updatedAt).toLocaleDateString('en-IN', {
+                                        month: 'short',
+                                        day: 'numeric'
+                                      })}
+                                    </span>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+
+                          {/* Mobile Vertical Stepper with Connectors */}
+                          <div className="sm:hidden space-y-3 pt-1">
+                            {[
+                              { name: 'Order Placed', desc: 'Order received', icon: ShoppingBag },
+                              { name: 'Confirmed', desc: 'Order verified', icon: BadgeCheck },
+                              { name: 'Processing', desc: 'Preparing goods', icon: Settings },
+                              { name: 'Packed', desc: 'Items packed', icon: PackageCheck },
+                              { name: 'Shipped', desc: 'Dispatched to courier', icon: Truck },
+                              { name: 'Out for Delivery', desc: 'Arriving today', icon: MapPin },
+                              { name: 'Delivered', desc: 'Successfully delivered', icon: Home }
+                            ].map((stepObj, idx, arr) => {
+                              const steps = [
+                                'Order Placed',
+                                'Confirmed',
+                                'Processing',
+                                'Packed',
+                                'Shipped',
+                                'Out for Delivery',
+                                'Delivered'
+                              ];
+                              const currentIdx = steps.indexOf(selectedOrder.orderStatus || 'Order Placed');
+                              const isDone = currentIdx > idx;
+                              const isCurrent = currentIdx === idx;
+                              const isCompletedOrCurrent = currentIdx >= idx;
+                              const StepIcon = stepObj.icon;
+                              const historyMatch = selectedOrder.statusHistory?.find(h => h.status === stepObj.name);
+
+                              return (
+                                <div key={stepObj.name} className="relative flex items-start gap-3">
+                                  {/* Vertical Connector Line */}
+                                  {idx < arr.length - 1 && (
+                                    <div
+                                      className={`absolute left-4 top-8 bottom-0 w-[2px] -mb-3 transition-colors ${
+                                        currentIdx > idx
+                                          ? 'bg-emerald-600'
+                                          : currentIdx === idx
+                                            ? 'bg-gradient-to-b from-amber-400 to-neutral-200'
+                                            : 'bg-neutral-200'
+                                      }`}
+                                    />
+                                  )}
+
+                                  {/* Icon circle */}
+                                  <div
+                                    className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-all ${
+                                      isDone
+                                        ? 'bg-emerald-600 text-white shadow-xs'
+                                        : isCurrent
+                                          ? 'bg-white text-amber-600 border-2 border-amber-400 ring-3 ring-amber-100 shadow-xs'
+                                          : 'bg-neutral-100 text-neutral-400 border border-neutral-300'
+                                    }`}
+                                  >
+                                    <StepIcon className="w-4 h-4" />
+                                  </div>
+
+                                  <div className="flex-1 pb-1">
+                                    <div className="flex items-center justify-between">
+                                      <span
+                                        className={`text-xs font-bold ${
+                                          isDone
+                                            ? 'text-emerald-800'
+                                            : isCurrent
+                                              ? 'text-amber-800'
+                                              : 'text-neutral-400'
+                                        }`}
+                                      >
+                                        {stepObj.name}
+                                      </span>
+                                      {historyMatch?.updatedAt && isCompletedOrCurrent && (
+                                        <span className="text-[10px] text-neutral-400 font-mono">
+                                          {new Date(historyMatch.updatedAt).toLocaleDateString('en-IN', {
+                                            month: 'short',
+                                            day: 'numeric'
+                                          })}
+                                        </span>
+                                      )}
+                                    </div>
+                                    <span className="text-[10.5px] text-neutral-500 leading-snug">
+                                      {stepObj.desc}
+                                    </span>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
                         </div>
                       )}
 
@@ -1193,6 +1307,7 @@ export default function Account() {
                         'Order Placed',
                         'Confirmed',
                         'Processing',
+                        'Packed',
                         'Shipped',
                         'Out for Delivery',
                         'Delivered',
