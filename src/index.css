@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  --color-surface: #f9f9f7;
-  --color-surface-container-low: #f4f4f2;
-  --color-surface-container: #eeeeec;
-  --color-surface-container-high: #e8e8e6;
-  --color-surface-container-highest: #e2e3e1;
+  --color-surface: #ffffff;
+  --color-surface-container-low: #ffffff;
+  --color-surface-container: #ffffff;
+  --color-surface-container-high: #f9fafb;
+  --color-surface-container-highest: #f3f4f6;
   --color-surface-container-lowest: #ffffff;
-  --color-surface-bright: #f9f9f7;
-  --color-surface-dim: #dadad8;
-  --color-surface-variant: #e2e3e1;
+  --color-surface-bright: #ffffff;
+  --color-surface-dim: #f3f4f6;
+  --color-surface-variant: #e5e7eb;
   
   --color-primary: #000000;
   --color-primary-container: #171717;
@@ -38,12 +38,12 @@
   --color-on-tertiary-fixed: #251a00;
   --color-on-tertiary-fixed-variant: #5b4300;
   
-  --color-background: #f9f9f7;
-  --color-on-background: #1a1c1b;
-  --color-on-surface: #1a1c1b;
-  --color-on-surface-variant: #444748;
-  --color-outline: #747878;
-  --color-outline-variant: #c4c7c7;
+  --color-background: #ffffff;
+  --color-on-background: #111111;
+  --color-on-surface: #111111;
+  --color-on-surface-variant: #666666;
+  --color-outline: #888888;
+  --color-outline-variant: #e5e7eb;
   --color-error: #ba1a1a;
   
   --font-headline: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -54,12 +54,28 @@
   --font-technical: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
   --text-heading-main: #111111;
-  --text-heading-section: #171717;
-  --text-body-primary: #1a1c1b;
-  --text-body-description: #555555;
-  --text-body-muted: #777777;
+  --text-heading-section: #111111;
+  --text-body-primary: #111111;
+  --text-body-description: #666666;
+  --text-body-muted: #888888;
   --text-price-main: #111111;
   --text-price-discount: #b91c1c;
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background-color: #eeeeee;
+  background-image: linear-gradient(90deg, #eeeeee 0%, #f6f6f6 50%, #eeeeee 100%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s infinite linear;
 }
 
 @layer base {
@@ -72,7 +88,7 @@
   body {
     font-family: var(--font-body);
     color: var(--text-body-primary);
-    background-color: #f9f9f7;
+    background-color: #ffffff;
     overflow-x: hidden;
     min-height: 100vh;
     letter-spacing: -0.011em;

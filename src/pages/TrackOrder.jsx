@@ -93,7 +93,7 @@ export default function TrackOrder() {
   };
 
   return (
-    <div className="bg-[#f9f9f7] min-h-[calc(100vh-220px)] py-10 sm:py-14 md:py-16">
+    <div className="bg-white min-h-[calc(100vh-220px)] py-10 sm:py-14 md:py-16">
       {/* Centered Main Page Container (bounded max-w around 950px - 1000px) */}
       <div className="w-[94%] max-w-[960px] mx-auto space-y-6 sm:space-y-8">
         

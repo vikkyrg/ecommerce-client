@@ -99,9 +99,11 @@ export default function CartDrawer({ onProceedCheckout }) {
                 </button>
               </div>
             ) : (
-              cartItems.map(item => (
+              cartItems.map(item => {
+                const itemKey = item.cartKey || `${item.id}::${item.size || ''}`;
+                return (
                 <div
-                  key={item.id}
+                  key={itemKey}
                   className="flex gap-2.5 sm:gap-3 p-2 sm:p-3 bg-[#fafaf9] rounded-xl border border-neutral-200/90 shadow-2xs hover:border-neutral-300 transition-colors"
                 >
                   {/* Product Image (approx 65-75px square) */}
@@ -121,7 +123,7 @@ export default function CartDrawer({ onProceedCheckout }) {
                           {item.name}
                         </h4>
                         <button
-                          onClick={() => removeFromCart(item.id)}
+                          onClick={() => removeFromCart(itemKey)}
                           className="text-neutral-400 hover:text-rose-600 p-0.5 rounded cursor-pointer transition-colors flex-shrink-0 ml-1"
                           title="Remove item"
                           aria-label="Remove item"
@@ -138,7 +140,7 @@ export default function CartDrawer({ onProceedCheckout }) {
                       {/* Quantity Controls */}
                       <div className="flex items-center border border-neutral-300 rounded-md bg-white shadow-2xs">
                         <button
-                          onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                          onClick={() => updateQuantity(itemKey, item.quantity - 1)}
                           className="px-1.5 py-0.5 text-neutral-600 hover:text-black hover:bg-neutral-100 rounded-l-md cursor-pointer transition-colors"
                           aria-label="Decrease quantity"
                         >
@@ -148,7 +150,7 @@ export default function CartDrawer({ onProceedCheckout }) {
                           {item.quantity}
                         </span>
                         <button
-                          onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                          onClick={() => updateQuantity(itemKey, item.quantity + 1)}
                           disabled={!Number.isSafeInteger(item.stock) || item.quantity >= item.stock}
                           className="px-1.5 py-0.5 text-neutral-600 hover:text-black hover:bg-neutral-100 rounded-r-md cursor-pointer transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                           aria-label="Increase quantity"
@@ -164,7 +166,8 @@ export default function CartDrawer({ onProceedCheckout }) {
                     </div>
                   </div>
                 </div>
-              ))
+                );
+              })
             )}
           </div>
 

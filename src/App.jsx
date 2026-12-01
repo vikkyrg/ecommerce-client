@@ -36,6 +36,8 @@ import {
 import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { LocationProvider } from './context/LocationContext';
+import LocationModal from './components/layout/LocationModal';
 
 function ProtectedAdminRoute({ children }) {
   const { user, isAdmin, loading } = useAuth();
@@ -59,8 +61,9 @@ export default function App() {
 
   return (
     <AuthProvider>
-      <CartProvider>
-        <WishlistProvider>
+      <LocationProvider>
+        <CartProvider>
+          <WishlistProvider>
           <Router>
             <ScrollToTop />
             <div className="flex flex-col min-h-screen bg-[#f9f9f7] font-['Inter'] text-[#1a1c1b]">
@@ -149,10 +152,12 @@ export default function App() {
                 isOpen={accountModalOpen}
                 onClose={() => setAccountModalOpen(false)}
               />
+              <LocationModal />
             </div>
           </Router>
         </WishlistProvider>
       </CartProvider>
+      </LocationProvider>
     </AuthProvider>
   );
 }

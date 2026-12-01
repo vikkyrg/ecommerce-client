@@ -5,7 +5,7 @@ import businessConfig from '../config/businessConfig';
 
 export default function About() {
   return (
-    <div className="bg-[#f9f9f7] min-h-screen py-10 sm:py-16">
+    <div className="bg-white min-h-screen py-10 sm:py-16">
       <div className="site-container max-w-4xl mx-auto space-y-12">
         
         {/* Header Hero */}

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { fetchProducts, fetchProductsByCategory, fetchCategories, fetchBrands } from '../services/api';
 import ProductCard from '../components/products/ProductCard';
+import ProductGridSkeleton from '../components/products/ProductGridSkeleton';
 import StaggerContainer from '../components/common/StaggerContainer';
 import ScrollReveal from '../components/common/ScrollReveal';
 
@@ -162,7 +163,7 @@ export default function Products() {
     (inStockParam ? 1 : 0);
 
   return (
-    <div className="bg-[#f9f9f7] min-h-screen py-4 sm:py-8">
+    <div className="bg-white min-h-screen py-4 sm:py-8">
       <div className="site-container">
         
         {/* Breadcrumb Navigation */}
@@ -357,8 +358,18 @@ export default function Products() {
           {/* Main Product Grid (9 cols on lg, full width on mobile) */}
           <main className="lg:col-span-9">
             {loading ? (
-              <div className="py-20 text-center font-['Inter'] text-xs text-neutral-500">
-                Loading products...
+              <ProductGridSkeleton count={8} />
+            ) : loadError ? (
+              <div className="bg-white rounded-2xl border border-red-200 p-10 sm:p-14 text-center space-y-3">
+                <h3 className="font-['Manrope'] font-bold text-lg text-black">Unable to Load Products</h3>
+                <p className="text-xs text-neutral-600 max-w-sm mx-auto">{loadError}</p>
+                <button
+                  type="button"
+                  onClick={() => window.location.reload()}
+                  className="mt-3 inline-flex items-center gap-2 bg-black text-white text-xs font-bold px-5 py-2.5 rounded-xl cursor-pointer hover:bg-neutral-800 transition-colors"
+                >
+                  Retry
+                </button>
               </div>
             ) : products.length === 0 ? (
               <div className="bg-white rounded-2xl border border-[#e2e3e1] p-10 sm:p-14 text-center space-y-3">

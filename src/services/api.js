@@ -54,3 +54,6 @@ export const validateCouponApi = (code, cartTotal) =>
 
 export const sendContactMessage = contactData =>
   api.post('/contact', contactData).then(responseData);
+
+export const checkPincodeApi = pincode =>
+  api.get(`/pincodes/check/${encodeURIComponent(pincode)}`).then(responseData);

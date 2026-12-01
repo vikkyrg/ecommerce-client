@@ -61,7 +61,7 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="bg-[#f9f9f7] min-h-[calc(100vh-220px)] py-10 sm:py-16 md:py-20 flex items-center justify-center px-4">
+    <div className="bg-white min-h-[calc(100vh-220px)] py-10 sm:py-16 md:py-20 flex items-center justify-center px-4">
       {/* Centered Login Card with strictly bounded max width (480px - 520px) */}
       <div className="w-[94%] max-w-[500px] bg-white rounded-2xl border border-[#e2e3e1] p-6 sm:p-9 shadow-sm hover:shadow-md transition-shadow">
         

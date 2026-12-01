@@ -49,12 +49,35 @@ export const CartProvider = ({ children }) => {
         const result = resultsById.get(String(item.id));
         if (!result) return item;
         if (result.error) return { ...item, price: null, stock: null };
+        const hasVariant = Boolean(item.variantId || item.variantSku || item.variantName || item.size);
+        const variants = Array.isArray(result.product.variants) ? result.product.variants : [];
+        const matchedVariant = hasVariant && variants.length > 0
+          ? variants.find(v =>
+              (item.variantId && v._id && String(v._id) === String(item.variantId)) ||
+              (item.variantSku && v.sku && v.sku === item.variantSku) ||
+              (item.variantName && v.name && v.name === item.variantName) ||
+              (item.size && (v.size === item.size || v.name === item.size))
+            ) || null
+          : null;
+
+        const effectiveStock = matchedVariant
+          ? matchedVariant.stock
+          : (item.variantId ? 0 : result.product.stock);
+        const effectivePrice = matchedVariant && Number.isFinite(Number(matchedVariant.price)) && Number(matchedVariant.price) > 0
+          ? Number(matchedVariant.price)
+          : result.price;
+
         return {
           ...item,
           ...result.product,
           id: item.id,
           quantity: item.quantity,
-          price: result.price,
+          price: effectivePrice,
+          stock: effectiveStock,
+          size: item.size || matchedVariant?.size || result.product.size || '',
+          variantId: item.variantId || (matchedVariant?._id ? String(matchedVariant._id) : ''),
+          variantName: item.variantName || matchedVariant?.name || '',
+          variantSku: item.variantSku || matchedVariant?.sku || '',
           image: resolveImageUrl(result.product.image)
         };
       }));
@@ -74,17 +97,38 @@ export const CartProvider = ({ children }) => {
 
   useEffect(() => {
     try {
-      localStorage.setItem('ns_stone_cart', JSON.stringify(cartItems));
+      const compactCart = cartItems.map(item => ({
+        id: item.id,
+        name: item.name,
+        slug: item.slug,
+        brand: item.brand,
+        price: item.price,
+        stock: item.stock,
+        quantity: item.quantity,
+        size: item.size,
+        variantId: item.variantId || '',
+        variantName: item.variantName || '',
+        variantSku: item.variantSku || '',
+        cartKey: item.cartKey || getCartKey(item.id, item.size),
+        image: typeof item.image === 'string' && item.image.length < 50000 ? item.image : ''
+      }));
+      localStorage.setItem('ns_stone_cart', JSON.stringify(compactCart));
     } catch (e) {
       console.error('Failed to save cart to localStorage', e);
     }
   }, [cartItems]);
 
+  const getCartKey = (productId, size = '') => `${productId}::${size || ''}`;
+
   const addToCart = (product, quantity = 1) => {
     const id = product.id || product._id || product.slug;
-    const cartProduct = { ...product, id };
+    const variantSize = product.size || '';
+    const cartKey = getCartKey(id, variantSize);
+    const cartProduct = { ...product, id, size: variantSize, cartKey };
     const stock = product.stock;
-    const existingQuantity = cartItems.find(item => item.id === id)?.quantity || 0;
+    const existingQuantity = cartItems
+      .filter(item => item.id === id)
+      .reduce((sum, item) => sum + item.quantity, 0);
     if (!Number.isSafeInteger(stock) || stock < 0) {
       setCartStockMessage(`Stock availability for ${product.name} could not be confirmed. Refresh the product and try again.`);
       setIsCartOpen(true);
@@ -97,10 +141,12 @@ export const CartProvider = ({ children }) => {
     }
     setCartStockMessage('');
     setCartItems(prev => {
-      const existing = prev.find(item => item.id === id);
+      const existing = prev.find(item => (item.cartKey || getCartKey(item.id, item.size)) === cartKey);
       if (existing) {
         return prev.map(item =>
-          item.id === id ? { ...item, ...cartProduct, quantity: item.quantity + quantity } : item
+          (item.cartKey || getCartKey(item.id, item.size)) === cartKey
+            ? { ...item, ...cartProduct, quantity: item.quantity + quantity }
+            : item
         );
       }
       return [...prev, { ...cartProduct, quantity }];
@@ -109,13 +155,17 @@ export const CartProvider = ({ children }) => {
     return true;
   };
 
-  const removeFromCart = productId => {
+  const removeFromCart = targetKey => {
     setCartStockMessage('');
-    setCartItems(prev => prev.filter(item => item.id !== productId));
+    setCartItems(prev =>
+      prev.filter(item => (item.cartKey || getCartKey(item.id, item.size)) !== targetKey && item.id !== targetKey)
+    );
   };
 
-  const updateQuantity = (productId, quantity) => {
-    const item = cartItems.find(cartItem => cartItem.id === productId);
+  const updateQuantity = (targetKey, quantity) => {
+    const item = cartItems.find(
+      cartItem => (cartItem.cartKey || getCartKey(cartItem.id, cartItem.size)) === targetKey || cartItem.id === targetKey
+    );
     if (quantity > 0 && item &&
       (!Number.isSafeInteger(item.stock) || quantity > item.stock)) {
       const availableStock = Number.isSafeInteger(item.stock) ? item.stock : 0;
@@ -125,11 +175,12 @@ export const CartProvider = ({ children }) => {
     setCartStockMessage('');
     setCartItems(prev =>
       prev
-        .map(item => {
-          if (item.id === productId) {
-            return quantity > 0 ? { ...item, quantity } : null;
+        .map(cartItem => {
+          const itemKey = cartItem.cartKey || getCartKey(cartItem.id, cartItem.size);
+          if (itemKey === targetKey || cartItem.id === targetKey) {
+            return quantity > 0 ? { ...cartItem, quantity } : null;
           }
-          return item;
+          return cartItem;
         })
         .filter(Boolean)
     );
@@ -146,6 +197,9 @@ export const CartProvider = ({ children }) => {
     if (message) return message;
     if (!Number.isSafeInteger(item.stock) || item.stock < 0) {
       return `Stock availability for ${item.name} could not be confirmed. Refresh the product before checkout.`;
+    }
+    if (item.stock === 0) {
+      return `${item.name} is Out of Stock.`;
     }
     if (item.quantity > item.stock) {
       return `Only ${item.stock} units are currently available for ${item.name}.`;

@@ -53,7 +53,7 @@ export default function Cart() {
 
   if (cart.length === 0) {
     return (
-      <div className="bg-[#f9f9f7] min-h-[70vh] py-12 sm:py-16 flex items-center">
+      <div className="bg-white min-h-[70vh] py-12 sm:py-16 flex items-center">
         <div className="site-container max-w-xl mx-auto text-center bg-white p-6 sm:p-12 rounded-2xl border border-[#e2e3e1] shadow-2xs">
           <div className="w-14 h-14 sm:w-16 sm:h-16 bg-neutral-100 rounded-full flex items-center justify-center mx-auto mb-4 text-neutral-400">
             <ShoppingBag className="w-7 h-7 sm:w-8 sm:h-8" />
@@ -75,7 +75,7 @@ export default function Cart() {
   }
 
   return (
-    <div className="bg-[#f9f9f7] min-h-screen py-6 sm:py-12">
+    <div className="bg-white min-h-screen py-6 sm:py-12">
       <div className="site-container">
         
         {/* Header */}
@@ -218,7 +218,7 @@ export default function Cart() {
                     value={inputCoupon}
                     onChange={e => setInputCoupon(e.target.value)}
                     placeholder="e.g. STONE10"
-                    className="flex-1 bg-[#f9f9f7] uppercase font-mono px-3 py-2 rounded-xl border border-neutral-300 text-xs focus:outline-none focus:border-black"
+                    className="flex-1 bg-white uppercase font-mono px-3 py-2 rounded-xl border border-neutral-300 text-xs focus:outline-none focus:border-black"
                   />
                   <button
                     type="submit"

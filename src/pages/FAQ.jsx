@@ -44,7 +44,7 @@ export default function FAQ() {
   ];
 
   return (
-    <div className="bg-[#f9f9f7] min-h-screen py-10 sm:py-16">
+    <div className="bg-white min-h-screen py-10 sm:py-16">
       <div className="site-container max-w-3xl mx-auto space-y-8">
         
         <div className="text-center space-y-2">

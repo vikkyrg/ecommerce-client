@@ -43,7 +43,7 @@ export default function OrderSuccess() {
   };
 
   return (
-    <div className="bg-[#f9f9f7] min-h-screen py-8 sm:py-12 md:py-16 font-['Manrope',sans-serif]">
+    <div className="bg-white min-h-screen py-8 sm:py-12 md:py-16 font-['Manrope',sans-serif]">
       {/* Centered Main Content Container - max-width: 1100px */}
       <div className="w-[92%] max-w-[1100px] mx-auto space-y-6 sm:space-y-8">
         
@@ -76,7 +76,7 @@ export default function OrderSuccess() {
 
           {/* Order ID Box with Copy Action */}
           <div className="flex items-center justify-center pt-1">
-            <div className="bg-[#f8f8f7] border border-[#e2e3e1] px-4 py-2 rounded-xl text-xs sm:text-[13px] font-medium text-neutral-800 inline-flex items-center gap-2 shadow-2xs">
+            <div className="bg-white border border-[#e2e3e1] px-4 py-2 rounded-xl text-xs sm:text-[13px] font-medium text-neutral-800 inline-flex items-center gap-2 shadow-2xs">
               <span className="text-neutral-500 font-normal">Order ID:</span>
               <span className="font-mono font-semibold text-black tracking-wide">
                 {order?.orderNumber || orderId}
@@ -207,7 +207,7 @@ export default function OrderSuccess() {
 
             {/* Shipping Destination Compact Information Panel */}
             {order.shippingAddress && (
-              <div className="bg-[#f8f8f7] border border-[#e2e3e1] p-4 sm:p-5 rounded-[12px] space-y-1.5 text-[13px]">
+              <div className="bg-white border border-[#e2e3e1] p-4 sm:p-5 rounded-[12px] space-y-1.5 text-[13px]">
                 <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-neutral-500 mb-1">
                   <MapPin className="w-3.5 h-3.5 text-neutral-500" />
                   <span>SHIPPING ADDRESS</span>

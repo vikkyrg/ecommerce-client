@@ -11,7 +11,7 @@ export default function WishlistPage() {
 
   if (wishlist.length === 0) {
     return (
-      <div className="bg-[#f9f9f7] min-h-[70vh] py-16 flex items-center">
+      <div className="bg-white min-h-[70vh] py-16 flex items-center">
         <div className="site-container max-w-md mx-auto text-center bg-white p-8 sm:p-12 rounded-2xl border border-[#e2e3e1] shadow-2xs">
           <div className="w-16 h-16 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center mx-auto mb-4">
             <Heart className="w-8 h-8 fill-rose-500" />
@@ -33,7 +33,7 @@ export default function WishlistPage() {
   }
 
   return (
-    <div className="bg-[#f9f9f7] min-h-screen py-8 sm:py-12">
+    <div className="bg-white min-h-screen py-8 sm:py-12">
       <div className="site-container">
         <div className="mb-6 sm:mb-8 flex items-center justify-between">
           <div>

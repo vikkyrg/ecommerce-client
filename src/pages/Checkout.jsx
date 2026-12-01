@@ -11,11 +11,13 @@ import {
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import { useLocationContext } from '../context/LocationContext';
 import { createOrder } from '../services/api';
 
 export default function Checkout() {
   const { cart, cartTotal, couponDiscount, cartStockError, clearCart } = useCart();
   const { user } = useAuth();
+  const { location: deliveryLocation, checkAndSetPincode } = useLocationContext();
   const navigate = useNavigate();
 
   const defaultAddr = user?.addresses?.find(a => a.isDefault) || user?.addresses?.[0];
@@ -28,8 +30,8 @@ export default function Checkout() {
     street: defaultAddr?.street || '',
     area: defaultAddr?.area || '',
     city: defaultAddr?.city || 'Bangalore',
-    state: defaultAddr?.state || 'Karnataka',
-    pincode: defaultAddr?.pincode || '560001',
+    state: defaultAddr?.state || deliveryLocation?.state || 'Karnataka',
+    pincode: defaultAddr?.pincode || deliveryLocation?.pincode || '560001',
     landmark: defaultAddr?.landmark || '',
     addressType: defaultAddr?.addressType || defaultAddr?.type || 'Home',
     paymentMethod: 'UPI'
@@ -37,6 +39,11 @@ export default function Checkout() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const idempotencyKeyRef = React.useRef(
+    typeof crypto !== 'undefined' && crypto.randomUUID
+      ? crypto.randomUUID()
+      : `ord-${Date.now()}-${Math.random().toString(36).slice(2)}`
+  );
 
   const shippingPrice = cartTotal > 1999 || cartTotal === 0 ? 0 : 150;
   const totalPrice = Math.max(0, cartTotal + shippingPrice - couponDiscount);
@@ -46,7 +53,7 @@ export default function Checkout() {
 
   if (!user) {
     return (
-      <div className="bg-[#f9f9f7] min-h-[70vh] flex items-center justify-center py-16 px-4">
+      <div className="bg-white min-h-[70vh] flex items-center justify-center py-16 px-4">
         <div className="bg-white rounded-2xl p-8 sm:p-10 border border-[#e2e3e1] shadow-2xs max-w-md w-full text-center space-y-4">
           <div className="w-14 h-14 bg-amber-50 border border-amber-200 text-amber-700 rounded-full flex items-center justify-center mx-auto">
             <Lock className="w-7 h-7" />
@@ -110,15 +117,28 @@ export default function Checkout() {
 
   const handleSubmitOrder = async e => {
     e.preventDefault();
+    if (isSubmitting) return;
     if (cartStockError) {
       setError(cartStockError);
+      return;
+    }
+    const cleanPincode = String(formData.pincode || '').trim();
+    if (!/^[1-9][0-9]{5}$/.test(cleanPincode)) {
+      setError('Please enter a valid 6-digit Indian pincode.');
       return;
     }
     setIsSubmitting(true);
     setError('');
 
     try {
+      const pinCheck = await checkAndSetPincode(cleanPincode);
+      if (!pinCheck?.serviceable) {
+        setError(pinCheck?.message || 'Currently unavailable at your location.');
+        setIsSubmitting(false);
+        return;
+      }
       const orderPayload = {
+        idempotencyKey: idempotencyKeyRef.current,
         userId: user?._id || user?.id,
         customerName: formData.fullName,
         phone: formData.phone,
@@ -129,7 +149,10 @@ export default function Checkout() {
           image: item.image,
           price: item.price,
           quantity: item.quantity,
-          size: item.size
+          size: item.size,
+          variantId: item.variantId || '',
+          variantName: item.variantName || '',
+          variantSku: item.variantSku || ''
         })),
         shippingAddress: {
           fullName: formData.fullName,
@@ -163,7 +186,7 @@ export default function Checkout() {
   };
 
   return (
-    <div className="bg-[#f9f9f7] min-h-screen py-8 sm:py-12">
+    <div className="bg-white min-h-screen py-8 sm:py-12">
       <div className="site-container">
         
         {/* Breadcrumb */}
@@ -195,7 +218,7 @@ export default function Checkout() {
                     value={formData.fullName}
                     onChange={handleChange}
                     placeholder="Enter your name"
-                    className="w-full bg-[#f9f9f7] text-xs sm:text-sm p-3 rounded-lg border border-neutral-300 focus:outline-none focus:border-black"
+                    className="w-full bg-white text-xs sm:text-sm p-3 rounded-lg border border-neutral-300 focus:outline-none focus:border-black"
                   />
                 </div>
                 <div>
@@ -207,7 +230,7 @@ export default function Checkout() {
                     value={formData.phone}
                     onChange={handleChange}
                     placeholder="+91 98765 43210"
-                    className="w-full bg-[#f9f9f7] text-xs sm:text-sm p-3 rounded-lg border border-neutral-300 focus:outline-none focus:border-black"
+                    className="w-full bg-white text-xs sm:text-sm p-3 rounded-lg border border-neutral-300 focus:outline-none focus:border-black"
                   />
                 </div>
               </div>
@@ -221,7 +244,7 @@ export default function Checkout() {
                   value={formData.email}
                   onChange={handleChange}
                   placeholder="name@example.com"
-                  className="w-full bg-[#f9f9f7] text-xs sm:text-sm p-3 rounded-lg border border-neutral-300 focus:outline-none focus:border-black"
+                  className="w-full bg-white text-xs sm:text-sm p-3 rounded-lg border border-neutral-300 focus:outline-none focus:border-black"
                 />
               </div>
             </div>
@@ -292,7 +315,7 @@ export default function Checkout() {
                     value={formData.house}
                     onChange={handleChange}
                     placeholder="Flat 302, Green residency"
-                    className="w-full bg-[#f9f9f7] text-xs sm:text-sm p-3 rounded-lg border border-neutral-300 focus:outline-none focus:border-black"
+                    className="w-full bg-white text-xs sm:text-sm p-3 rounded-lg border border-neutral-300 focus:outline-none focus:border-black"
                   />
                 </div>
                 <div>
@@ -304,7 +327,7 @@ export default function Checkout() {
                     value={formData.street}
                     onChange={handleChange}
                     placeholder="2nd Main Road, Industrial Layout"
-                    className="w-full bg-[#f9f9f7] text-xs sm:text-sm p-3 rounded-lg border border-neutral-300 focus:outline-none focus:border-black"
+                    className="w-full bg-white text-xs sm:text-sm p-3 rounded-lg border border-neutral-300 focus:outline-none focus:border-black"
                   />
                 </div>
               </div>
@@ -318,7 +341,7 @@ export default function Checkout() {
                     required
                     value={formData.city}
                     onChange={handleChange}
-                    className="w-full bg-[#f9f9f7] text-xs sm:text-sm p-3 rounded-lg border border-neutral-300 focus:outline-none focus:border-black"
+                    className="w-full bg-white text-xs sm:text-sm p-3 rounded-lg border border-neutral-300 focus:outline-none focus:border-black"
                   />
                 </div>
                 <div>
@@ -329,7 +352,7 @@ export default function Checkout() {
                     required
                     value={formData.state}
                     onChange={handleChange}
-                    className="w-full bg-[#f9f9f7] text-xs sm:text-sm p-3 rounded-lg border border-neutral-300 focus:outline-none focus:border-black"
+                    className="w-full bg-white text-xs sm:text-sm p-3 rounded-lg border border-neutral-300 focus:outline-none focus:border-black"
                   />
                 </div>
                 <div className="col-span-2 sm:col-span-1">
@@ -342,7 +365,7 @@ export default function Checkout() {
                     value={formData.pincode}
                     onChange={handleChange}
                     placeholder="560001"
-                    className="w-full bg-[#f9f9f7] text-xs sm:text-sm p-3 rounded-lg border border-neutral-300 focus:outline-none focus:border-black"
+                    className="w-full bg-white text-xs sm:text-sm p-3 rounded-lg border border-neutral-300 focus:outline-none focus:border-black"
                   />
                 </div>
               </div>
@@ -355,7 +378,7 @@ export default function Checkout() {
                   value={formData.landmark}
                   onChange={handleChange}
                   placeholder="Near Metro Station or landmark"
-                  className="w-full bg-[#f9f9f7] text-xs sm:text-sm p-3 rounded-lg border border-neutral-300 focus:outline-none focus:border-black"
+                  className="w-full bg-white text-xs sm:text-sm p-3 rounded-lg border border-neutral-300 focus:outline-none focus:border-black"
                 />
               </div>
             </div>

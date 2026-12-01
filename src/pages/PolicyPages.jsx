@@ -50,7 +50,7 @@ function PolicyHeader({ tag, title, description, lastUpdated = 'November 2026' }
 function PolicyContactBox() {
   return (
     <div className="mt-10 pt-8 border-t border-[#e2e3e1]">
-      <div className="bg-[#fcfcfb] rounded-xl border border-[#e2e3e1] p-5 sm:p-6">
+      <div className="bg-white rounded-xl border border-[#e2e3e1] p-5 sm:p-6">
         <h3 className="font-['Manrope'] font-bold text-sm text-black mb-1">
           Have Questions or Need Assistance?
         </h3>
@@ -106,7 +106,7 @@ function PolicyContactBox() {
 // -------------------------------------------------------------
 export function ShippingPolicy() {
   return (
-    <div className="bg-[#f9f9f7] min-h-screen py-8 sm:py-12">
+    <div className="bg-white min-h-screen py-8 sm:py-12">
       <div className="site-container max-w-4xl mx-auto">
         <div className="bg-white p-6 sm:p-10 rounded-2xl border border-[#e2e3e1] shadow-2xs">
           <PolicyHeader
@@ -149,7 +149,7 @@ export function ShippingPolicy() {
                 <PackageCheck className="w-5 h-5 text-amber-600" />
                 3. Estimated Delivery Timeframes
               </h2>
-              <div className="bg-[#fcfcfb] border border-[#e2e3e1] rounded-xl p-4 overflow-x-auto">
+              <div className="bg-white border border-[#e2e3e1] rounded-xl p-4 overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-[#e2e3e1] text-neutral-500 uppercase tracking-wider text-[10px]">
@@ -239,7 +239,7 @@ export function ShippingPolicy() {
 // -------------------------------------------------------------
 export function ReturnPolicy() {
   return (
-    <div className="bg-[#f9f9f7] min-h-screen py-8 sm:py-12">
+    <div className="bg-white min-h-screen py-8 sm:py-12">
       <div className="site-container max-w-4xl mx-auto">
         <div className="bg-white p-6 sm:p-10 rounded-2xl border border-[#e2e3e1] shadow-2xs">
           <PolicyHeader
@@ -313,17 +313,17 @@ export function ReturnPolicy() {
                 5. Step-by-Step Return Request Procedure
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div className="bg-[#fcfcfb] border border-[#e2e3e1] p-4 rounded-xl">
+                <div className="bg-white border border-[#e2e3e1] p-4 rounded-xl">
                   <span className="w-6 h-6 rounded-full bg-neutral-900 text-white text-[11px] font-bold flex items-center justify-center mb-2">1</span>
                   <h4 className="font-bold text-black text-xs mb-1">Initiate Request</h4>
                   <p className="text-[11px] text-neutral-600">Contact our support team with your Order ID and photo of the sealed item.</p>
                 </div>
-                <div className="bg-[#fcfcfb] border border-[#e2e3e1] p-4 rounded-xl">
+                <div className="bg-white border border-[#e2e3e1] p-4 rounded-xl">
                   <span className="w-6 h-6 rounded-full bg-neutral-900 text-white text-[11px] font-bold flex items-center justify-center mb-2">2</span>
                   <h4 className="font-bold text-black text-xs mb-1">Pickup or Ship</h4>
                   <p className="text-[11px] text-neutral-600">We schedule a reverse courier pickup or provide verified return hub dispatch details.</p>
                 </div>
-                <div className="bg-[#fcfcfb] border border-[#e2e3e1] p-4 rounded-xl">
+                <div className="bg-white border border-[#e2e3e1] p-4 rounded-xl">
                   <span className="w-6 h-6 rounded-full bg-neutral-900 text-white text-[11px] font-bold flex items-center justify-center mb-2">3</span>
                   <h4 className="font-bold text-black text-xs mb-1">Inspection & Refund</h4>
                   <p className="text-[11px] text-neutral-600">Upon warehouse receipt and verification, refund is initiated within 3 business days.</p>
@@ -356,7 +356,7 @@ export function ReturnPolicy() {
 // -------------------------------------------------------------
 export function PrivacyPolicy() {
   return (
-    <div className="bg-[#f9f9f7] min-h-screen py-8 sm:py-12">
+    <div className="bg-white min-h-screen py-8 sm:py-12">
       <div className="site-container max-w-4xl mx-auto">
         <div className="bg-white p-6 sm:p-10 rounded-2xl border border-[#e2e3e1] shadow-2xs">
           <PolicyHeader
@@ -523,7 +523,7 @@ export function PrivacyPolicy() {
 // -------------------------------------------------------------
 export function TermsConditions() {
   return (
-    <div className="bg-[#f9f9f7] min-h-screen py-8 sm:py-12">
+    <div className="bg-white min-h-screen py-8 sm:py-12">
       <div className="site-container max-w-4xl mx-auto">
         <div className="bg-white p-6 sm:p-10 rounded-2xl border border-[#e2e3e1] shadow-2xs">
           <PolicyHeader

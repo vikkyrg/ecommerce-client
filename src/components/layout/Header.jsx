@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, ShoppingBag, Heart, User, Menu, Phone, MessageCircle } from 'lucide-react';
+import { Search, ShoppingBag, Heart, User, Menu, Phone, MessageCircle, MapPin, ChevronDown } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { useAuth } from '../../context/AuthContext';
+import { useLocationContext } from '../../context/LocationContext';
 import businessConfig from '../../config/businessConfig';
 import logoImg from '../../assets/logo.png';
 
@@ -14,6 +15,7 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
   const { cartCount, setIsCartOpen } = useCart();
   const { wishlistCount } = useWishlist();
   const { user, isAuthenticated } = useAuth();
+  const { location, setIsLocationModalOpen } = useLocationContext();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -43,10 +45,10 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
     >
       <div className="w-full max-w-[1320px] mx-auto px-2.5 xs:px-3 sm:px-6 lg:px-8">
         {/* Top Navbar Row */}
-        <div className="flex items-center justify-between h-14 sm:h-16 lg:h-20 gap-1 sm:gap-3 lg:gap-8">
+        <div className="flex items-center justify-between h-14 sm:h-16 lg:h-20 gap-1 sm:gap-2.5 lg:gap-4">
           
           {/* Left: Mobile hamburger menu & Brand */}
-          <div className="flex items-center gap-1 sm:gap-2.5 min-w-0 flex-1">
+          <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
             <button
               onClick={onOpenMobileMenu}
               className="lg:hidden p-1 text-neutral-800 hover:text-black hover:bg-neutral-100 rounded-lg transition-colors cursor-pointer flex-shrink-0"
@@ -55,28 +57,57 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
               <Menu className="w-5 h-5 sm:w-6 sm:h-6" />
             </button>
 
-            <Link to="/" className="flex items-center gap-1.5 sm:gap-2.5 group select-none min-w-0">
+            <Link to="/" className="flex items-center gap-1.5 sm:gap-2.5 group select-none flex-shrink-0">
               <img
                 src={logoImg}
                 alt={businessConfig.companyName}
                 className="h-9 w-9 sm:h-11 sm:w-11 lg:h-14 lg:w-14 object-contain rounded-md transition-transform duration-300 group-hover:scale-105 flex-shrink-0"
               />
-              <div className="flex flex-col justify-center min-w-0">
-                <span className="font-['Manrope'] font-bold text-xs xs:text-sm sm:text-base lg:text-xl tracking-tight text-black leading-tight group-hover:text-amber-900 transition-colors truncate">
+              <div className="flex flex-col justify-center">
+                <span className="font-['Manrope'] font-bold text-xs xs:text-sm sm:text-base lg:text-xl tracking-tight text-black leading-tight group-hover:text-amber-900 transition-colors whitespace-nowrap">
                   {businessConfig.companyName}
                 </span>
                 {/* Always visible tagline, sized responsively */}
-                <span className="font-['Inter'] text-[7px] xs:text-[8px] sm:text-[9px] lg:text-[10px] tracking-wider uppercase text-neutral-500 font-semibold leading-tight truncate block">
+                <span className="font-['Inter'] text-[7px] xs:text-[8px] sm:text-[9px] lg:text-[10px] tracking-wider uppercase text-neutral-500 font-semibold leading-tight whitespace-nowrap block">
                   {businessConfig.tagline}
                 </span>
               </div>
             </Link>
+
+            {/* HomeRun-style Delivery Location Selector */}
+            <button
+              type="button"
+              onClick={() => setIsLocationModalOpen(true)}
+              className="hidden sm:flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-neutral-100 transition-colors text-left cursor-pointer flex-shrink-0 ml-1"
+              title="Change delivery location"
+            >
+              <MapPin className="w-4 h-4 text-emerald-700 flex-shrink-0" />
+              <div className="leading-tight">
+                <span className={`block text-[12px] sm:text-[13px] font-bold ${location?.serviceable !== false ? 'text-emerald-700' : 'text-rose-600'}`}>
+                  {location?.serviceable !== false
+                    ? (location?.estimatedDelivery || 'Delivery in 60 mins')
+                    : 'Currently unavailable'}
+                </span>
+                <span className="flex items-center gap-1 text-[11px] sm:text-[12px] font-medium text-neutral-600">
+                  {location?.pincode ? (
+                    <>
+                      <span>Deliver to {location.city || 'Bengaluru'}</span>
+                      <span className="text-neutral-400">·</span>
+                      <span className="font-semibold text-[#111111]">{location.pincode}</span>
+                    </>
+                  ) : (
+                    <span>Select Location</span>
+                  )}
+                  <ChevronDown className="w-3.5 h-3.5 text-neutral-500" />
+                </span>
+              </div>
+            </button>
           </div>
 
           {/* Middle: Desktop Search Bar (hidden on mobile/tablet) */}
           <form
             onSubmit={handleSearch}
-            className="hidden md:flex flex-1 max-w-lg lg:max-w-xl mx-2 lg:mx-auto relative items-center"
+            className="hidden md:flex flex-1 min-w-[180px] max-w-md lg:max-w-lg mx-1 lg:mx-2 relative items-center"
           >
             <div className="relative w-full flex items-center">
               <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />

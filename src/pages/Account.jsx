@@ -36,6 +36,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useCart } from '../context/CartContext';
+import { useLocationContext } from '../context/LocationContext';
 import { fetchMyOrders, cancelOrderApi } from '../services/api';
 import businessConfig from '../config/businessConfig';
 import ProductCard from '../components/products/ProductCard';
@@ -44,6 +45,7 @@ export default function Account() {
   const { user, logout, updateProfile } = useAuth();
   const { wishlist, removeFromWishlist } = useWishlist();
   const { addToCart } = useCart();
+  const { checkAndSetPincode } = useLocationContext();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -250,6 +252,10 @@ export default function Account() {
     try {
       localStorage.setItem(`ns_stone_addr_${user._id || user.email}`, JSON.stringify(updated));
       await updateProfile({ addresses: updated });
+      const activeDefault = updated.find(a => a.isDefault) || updated[0];
+      if (activeDefault?.pincode) {
+        await checkAndSetPincode(activeDefault.pincode);
+      }
     } catch (e) {
       console.warn('Address sync note:', e);
     }
@@ -289,6 +295,10 @@ export default function Account() {
     try {
       localStorage.setItem(`ns_stone_addr_${user._id || user.email}`, JSON.stringify(updated));
       await updateProfile({ addresses: updated });
+      const newDefault = updated[idx];
+      if (newDefault?.pincode) {
+        await checkAndSetPincode(newDefault.pincode);
+      }
     } catch (e) {}
   };
 
@@ -360,7 +370,7 @@ export default function Account() {
   ];
 
   return (
-    <div className="bg-[#F8F8F7] min-h-screen py-6 sm:py-10 text-[#111111]">
+    <div className="bg-white min-h-screen py-6 sm:py-10 text-[#111111]">
       <div className="site-container max-w-[1320px] mx-auto px-3 sm:px-6 lg:px-8">
         
         {/* TOP PROFILE HEADER CARD - LUXURY RETAIL REFINED */}
@@ -561,7 +571,7 @@ export default function Account() {
                   {/* Total Orders */}
                   <div
                     onClick={() => handleTabChange('orders')}
-                    className="p-4 sm:p-5 rounded-2xl bg-[#F8F8F7] border border-[#E8E5DF] hover:border-[#D4A83F] hover:bg-white transition-all cursor-pointer group shadow-2xs"
+                    className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8E5DF] hover:border-[#D4A83F] hover:bg-white transition-all cursor-pointer group shadow-2xs"
                   >
                     <div className="flex items-center justify-between mb-3">
                       <div className="w-9 h-9 rounded-xl bg-black text-[#D4A83F] flex items-center justify-center group-hover:scale-105 transition-transform">
@@ -583,7 +593,7 @@ export default function Account() {
                       setOrderFilter('Processing');
                       handleTabChange('orders');
                     }}
-                    className="p-4 sm:p-5 rounded-2xl bg-[#F8F8F7] border border-[#E8E5DF] hover:border-[#D4A83F] hover:bg-white transition-all cursor-pointer group shadow-2xs"
+                    className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8E5DF] hover:border-[#D4A83F] hover:bg-white transition-all cursor-pointer group shadow-2xs"
                   >
                     <div className="flex items-center justify-between mb-3">
                       <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-700 flex items-center justify-center group-hover:scale-105 transition-transform">
@@ -605,7 +615,7 @@ export default function Account() {
                       setOrderFilter('Delivered');
                       handleTabChange('orders');
                     }}
-                    className="p-4 sm:p-5 rounded-2xl bg-[#F8F8F7] border border-[#E8E5DF] hover:border-[#D4A83F] hover:bg-white transition-all cursor-pointer group shadow-2xs"
+                    className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8E5DF] hover:border-[#D4A83F] hover:bg-white transition-all cursor-pointer group shadow-2xs"
                   >
                     <div className="flex items-center justify-between mb-3">
                       <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-700 flex items-center justify-center group-hover:scale-105 transition-transform">
@@ -624,7 +634,7 @@ export default function Account() {
                   {/* Wishlist Items */}
                   <div
                     onClick={() => handleTabChange('wishlist')}
-                    className="p-4 sm:p-5 rounded-2xl bg-[#F8F8F7] border border-[#E8E5DF] hover:border-[#D4A83F] hover:bg-white transition-all cursor-pointer group shadow-2xs"
+                    className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8E5DF] hover:border-[#D4A83F] hover:bg-white transition-all cursor-pointer group shadow-2xs"
                   >
                     <div className="flex items-center justify-between mb-3">
                       <div className="w-9 h-9 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center group-hover:scale-105 transition-transform">
@@ -664,7 +674,7 @@ export default function Account() {
                       ))}
                     </div>
                   ) : orders.length === 0 ? (
-                    <div className="p-8 text-center bg-[#F8F8F7] rounded-2xl border border-[#E8E5DF]">
+                    <div className="p-8 text-center bg-white rounded-2xl border border-[#E8E5DF]">
                       <Package className="w-10 h-10 text-neutral-300 mx-auto mb-2.5" />
                       <h4 className="font-['Manrope'] font-bold text-sm text-[#111111]">
                         No orders yet
@@ -685,7 +695,7 @@ export default function Account() {
                       {orders.slice(0, 3).map(order => (
                         <div
                           key={order._id || order.orderNumber}
-                          className="p-4 rounded-2xl border border-[#E8E5DF] hover:border-[#D4A83F]/60 bg-[#F8F8F7] hover:bg-white transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs"
+                          className="p-4 rounded-2xl border border-[#E8E5DF] hover:border-[#D4A83F]/60 bg-white hover:bg-white transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs"
                         >
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-xl bg-white border border-[#E8E5DF] flex items-center justify-center font-bold text-xs">
@@ -736,7 +746,7 @@ export default function Account() {
                 {/* SAVED ADDRESS & WISHLIST QUICK SUMMARY */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                   {/* Default Address Preview */}
-                  <div className="p-4 sm:p-5 rounded-2xl bg-[#F8F8F7] border border-[#E8E5DF]">
+                  <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8E5DF]">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-xs font-bold text-black flex items-center gap-1.5">
                         <MapPin className="w-3.5 h-3.5 text-[#D4A83F]" />
@@ -761,7 +771,7 @@ export default function Account() {
                   </div>
 
                   {/* Wishlist Shortcut */}
-                  <div className="p-4 sm:p-5 rounded-2xl bg-[#F8F8F7] border border-[#E8E5DF] flex flex-col justify-between">
+                  <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8E5DF] flex flex-col justify-between">
                     <div>
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-xs font-bold text-black flex items-center gap-1.5">
@@ -842,7 +852,7 @@ export default function Account() {
                         required
                         value={profileForm.name}
                         onChange={e => setProfileForm({ ...profileForm, name: e.target.value })}
-                        className="w-full bg-[#F8F8F7] text-xs sm:text-sm p-3 rounded-xl border border-[#E8E5DF] focus:border-black focus:bg-white focus:outline-none"
+                        className="w-full bg-white text-xs sm:text-sm p-3 rounded-xl border border-[#E8E5DF] focus:border-black focus:bg-white focus:outline-none"
                       />
                     </div>
 
@@ -874,7 +884,7 @@ export default function Account() {
                           maxLength={10}
                           value={profileForm.phone}
                           onChange={e => setProfileForm({ ...profileForm, phone: e.target.value.replace(/\D/g, '') })}
-                          className="w-full bg-[#F8F8F7] text-xs sm:text-sm p-3 rounded-r-xl border border-[#E8E5DF] focus:border-black focus:bg-white focus:outline-none"
+                          className="w-full bg-white text-xs sm:text-sm p-3 rounded-r-xl border border-[#E8E5DF] focus:border-black focus:bg-white focus:outline-none"
                         />
                       </div>
                     </div>
@@ -905,21 +915,21 @@ export default function Account() {
                   </form>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 text-xs sm:text-sm">
-                    <div className="p-4 rounded-xl bg-[#F8F8F7] border border-[#E8E5DF]">
+                    <div className="p-4 rounded-xl bg-white border border-[#E8E5DF]">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-[#777777] block mb-1">
                         Full Name
                       </span>
                       <span className="font-semibold text-black text-sm">{user.name || '—'}</span>
                     </div>
 
-                    <div className="p-4 rounded-xl bg-[#F8F8F7] border border-[#E8E5DF]">
+                    <div className="p-4 rounded-xl bg-white border border-[#E8E5DF]">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-[#777777] block mb-1">
                         Email Address
                       </span>
                       <span className="font-semibold text-black text-sm">{user.email || '—'}</span>
                     </div>
 
-                    <div className="p-4 rounded-xl bg-[#F8F8F7] border border-[#E8E5DF]">
+                    <div className="p-4 rounded-xl bg-white border border-[#E8E5DF]">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-[#777777] block mb-1">
                         Mobile Number
                       </span>
@@ -928,7 +938,7 @@ export default function Account() {
                       </span>
                     </div>
 
-                    <div className="p-4 rounded-xl bg-[#F8F8F7] border border-[#E8E5DF]">
+                    <div className="p-4 rounded-xl bg-white border border-[#E8E5DF]">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-[#777777] block mb-1">
                         Account Status
                       </span>
@@ -969,7 +979,7 @@ export default function Account() {
                     </div>
 
                     {/* Visual Order Tracking Timeline */}
-                    <div className="p-5 sm:p-6 bg-[#F8F8F7] rounded-2xl border border-[#E8E5DF] space-y-4">
+                    <div className="p-5 sm:p-6 bg-white rounded-2xl border border-[#E8E5DF] space-y-4">
                       <div className="flex items-center justify-between">
                         <h4 className="font-['Manrope'] font-bold text-sm text-black">
                           Order Status &amp; Tracking Timeline
@@ -1194,7 +1204,7 @@ export default function Account() {
 
                     {/* Ordered Products Listing */}
                     <div className="border border-[#E8E5DF] rounded-2xl overflow-hidden">
-                      <div className="bg-[#F8F8F7] px-4 py-3 border-b border-[#E8E5DF] font-bold text-xs text-neutral-700">
+                      <div className="bg-white px-4 py-3 border-b border-[#E8E5DF] font-bold text-xs text-neutral-700">
                         Items in this Order ({selectedOrder.orderItems?.length || 0})
                       </div>
                       <div className="divide-y divide-[#E8E5DF]">
@@ -1234,7 +1244,7 @@ export default function Account() {
                     {/* Summary & Shipping Info */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {/* Shipping Details */}
-                      <div className="p-4 rounded-2xl bg-[#F8F8F7] border border-[#E8E5DF] text-xs">
+                      <div className="p-4 rounded-2xl bg-white border border-[#E8E5DF] text-xs">
                         <h4 className="font-bold text-black mb-2 flex items-center gap-1.5">
                           <MapPin className="w-3.5 h-3.5 text-[#D4A83F]" />
                           Delivery Address
@@ -1249,7 +1259,7 @@ export default function Account() {
                       </div>
 
                       {/* Payment & Price Summary */}
-                      <div className="p-4 rounded-2xl bg-[#F8F8F7] border border-[#E8E5DF] text-xs space-y-2">
+                      <div className="p-4 rounded-2xl bg-white border border-[#E8E5DF] text-xs space-y-2">
                         <h4 className="font-bold text-black mb-1">Payment Summary</h4>
                         <div className="flex justify-between text-[#777777]">
                           <span>Payment Method</span>
@@ -1295,7 +1305,7 @@ export default function Account() {
                           value={orderSearch}
                           onChange={e => setOrderSearch(e.target.value)}
                           placeholder="Search Order ID / Tracking..."
-                          className="w-full bg-[#F8F8F7] text-xs pl-8 pr-3 py-2 rounded-xl border border-[#E8E5DF] focus:border-black focus:outline-none"
+                          className="w-full bg-white text-xs pl-8 pr-3 py-2 rounded-xl border border-[#E8E5DF] focus:border-black focus:outline-none"
                         />
                       </div>
                     </div>
@@ -1319,7 +1329,7 @@ export default function Account() {
                           className={`text-xs px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg font-semibold transition-all cursor-pointer text-center leading-tight flex items-center justify-center ${
                             orderFilter === filter
                               ? 'bg-black text-[#F5D98A] shadow-2xs font-bold'
-                              : 'bg-[#F8F8F7] text-neutral-600 hover:bg-neutral-100 border border-[#E8E5DF]/60'
+                              : 'bg-white text-neutral-600 hover:bg-neutral-100 border border-[#E8E5DF]/60'
                           }`}
                         >
                           {filter}
@@ -1335,7 +1345,7 @@ export default function Account() {
                         ))}
                       </div>
                     ) : filteredOrders.length === 0 ? (
-                      <div className="py-12 text-center bg-[#F8F8F7] rounded-2xl border border-[#E8E5DF]">
+                      <div className="py-12 text-center bg-white rounded-2xl border border-[#E8E5DF]">
                         <Package className="w-12 h-12 text-neutral-300 mx-auto mb-3" />
                         <h4 className="font-['Manrope'] font-bold text-base text-black">
                           No matching orders found
@@ -1355,7 +1365,7 @@ export default function Account() {
                         {filteredOrders.map(order => (
                           <div
                             key={order._id || order.orderNumber}
-                            className="p-5 rounded-2xl border border-[#E8E5DF] bg-[#F8F8F7] hover:bg-white transition-all space-y-4 shadow-2xs"
+                            className="p-5 rounded-2xl border border-[#E8E5DF] bg-white hover:bg-white transition-all space-y-4 shadow-2xs"
                           >
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E8E5DF] pb-3 text-xs">
                               <div>
@@ -1503,7 +1513,7 @@ export default function Account() {
                 </div>
 
                 {addresses.length === 0 ? (
-                  <div className="py-12 text-center bg-[#F8F8F7] rounded-2xl border border-[#E8E5DF]">
+                  <div className="py-12 text-center bg-white rounded-2xl border border-[#E8E5DF]">
                     <MapPin className="w-12 h-12 text-neutral-300 mx-auto mb-3" />
                     <h4 className="font-['Manrope'] font-bold text-base text-black">
                       No saved addresses
@@ -1520,47 +1530,67 @@ export default function Account() {
                     </button>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     {addresses.map((addr, idx) => (
                       <div
                         key={idx}
-                        className={`p-5 rounded-2xl border transition-all relative flex flex-col justify-between ${
+                        className={`p-5 sm:p-6 rounded-2xl border transition-all relative flex flex-col justify-between bg-white shadow-xs hover:shadow-sm ${
                           addr.isDefault
-                            ? 'border-[#D4A83F] bg-amber-50/20 shadow-xs'
-                            : 'border-[#E8E5DF] bg-[#F8F8F7]'
+                            ? 'border-[#D4A83F] ring-1 ring-[#D4A83F]/30'
+                            : 'border-[#E2E3E1] hover:border-neutral-300'
                         }`}
                       >
-                        <div>
-                          <div className="flex items-center justify-between mb-2">
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-neutral-200 text-neutral-800">
-                              {addr.type === 'Home' ? <Home className="w-3 h-3" /> : addr.type === 'Office' ? <Briefcase className="w-3 h-3" /> : <Building className="w-3 h-3" />}
-                              {addr.type}
+                        <div className="space-y-2.5">
+                          <div className="flex items-center justify-between">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-neutral-100 text-neutral-800 border border-neutral-200/80">
+                              {addr.type === 'Home' ? <Home className="w-3.5 h-3.5" /> : addr.type === 'Office' ? <Briefcase className="w-3.5 h-3.5" /> : <Building className="w-3.5 h-3.5" />}
+                              {addr.type || 'Home'}
                             </span>
                             {addr.isDefault && (
-                              <span className="text-[10px] font-bold text-[#D4A83F] bg-[#111111] px-2 py-0.5 rounded-md">
+                              <span className="text-[11px] font-bold text-[#D4A83F] bg-[#111111] px-2.5 py-1 rounded-md shadow-2xs">
                                 Default
                               </span>
                             )}
                           </div>
-                          <h4 className="font-bold text-sm text-black">{addr.fullName}</h4>
-                          <p className="text-xs text-neutral-500 mb-2">{addr.phone}</p>
-                          <p className="text-xs text-neutral-700 leading-relaxed">
-                            {addr.house}, {addr.street}
-                            <br />
-                            {addr.city}, {addr.state} - {addr.pincode}
+
+                          <div>
+                            <h4 className="font-['Manrope'] font-bold text-[18px] sm:text-[19px] text-[#111111] leading-snug">
+                              {addr.fullName}
+                            </h4>
+                            <p className="font-['Inter'] text-[14px] sm:text-[15px] font-medium text-neutral-700 mt-0.5">
+                              {addr.phone}
+                            </p>
+                          </div>
+
+                          <p className="font-['Inter'] text-[15px] text-neutral-600 leading-relaxed">
+                            {addr.house}{addr.house && addr.street ? ', ' : ''}{addr.street}
                           </p>
+
+                          <div className="pt-1 space-y-2">
+                            <p className="font-['Manrope'] text-[15px] font-semibold text-[#171717] uppercase tracking-wide">
+                              {addr.city}{addr.city && addr.state ? ', ' : ''}{addr.state}
+                            </p>
+                            {addr.pincode && (
+                              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#f4f4f2] border border-neutral-200 text-[16px] sm:text-[17px] font-bold font-mono text-[#111111]">
+                                <span className="text-[11px] font-['Inter'] font-semibold text-neutral-500 uppercase tracking-wider">
+                                  PIN CODE:
+                                </span>
+                                <span>{addr.pincode}</span>
+                              </div>
+                            )}
+                          </div>
                         </div>
 
-                        <div className="flex items-center justify-between pt-4 mt-4 border-t border-[#E8E5DF] text-xs">
+                        <div className="flex items-center justify-between pt-4 mt-5 border-t border-neutral-100 text-xs">
                           {!addr.isDefault ? (
                             <button
                               onClick={() => handleSetDefaultAddress(idx)}
-                              className="text-[11px] font-semibold text-neutral-600 hover:text-black hover:underline cursor-pointer"
+                              className="text-xs font-semibold text-neutral-700 hover:text-black hover:underline cursor-pointer"
                             >
                               Set as Default
                             </button>
                           ) : (
-                            <span className="text-[11px] text-neutral-400">Primary delivery address</span>
+                            <span className="text-xs font-medium text-emerald-700">Primary delivery address</span>
                           )}
 
                           <div className="flex items-center gap-2">
@@ -1570,17 +1600,19 @@ export default function Account() {
                                 setAddressFormData(addr);
                                 setAddressModalOpen(true);
                               }}
-                              className="p-1.5 rounded-lg text-neutral-600 hover:text-black hover:bg-neutral-200 transition-colors cursor-pointer"
+                              className="p-2 rounded-lg text-neutral-600 hover:text-black hover:bg-neutral-100 border border-transparent hover:border-neutral-200 transition-colors cursor-pointer"
                               title="Edit address"
+                              aria-label="Edit address"
                             >
-                              <Edit2 className="w-3.5 h-3.5" />
+                              <Edit2 className="w-4 h-4" />
                             </button>
                             <button
                               onClick={() => handleDeleteAddress(idx)}
-                              className="p-1.5 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
+                              className="p-2 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors cursor-pointer"
                               title="Delete address"
+                              aria-label="Delete address"
                             >
-                              <Trash2 className="w-3.5 h-3.5" />
+                              <Trash2 className="w-4 h-4" />
                             </button>
                           </div>
                         </div>
@@ -1614,7 +1646,7 @@ export default function Account() {
                 </div>
 
                 {wishlist.length === 0 ? (
-                  <div className="py-12 text-center bg-[#F8F8F7] rounded-2xl border border-[#E8E5DF]">
+                  <div className="py-12 text-center bg-white rounded-2xl border border-[#E8E5DF]">
                     <Heart className="w-12 h-12 text-neutral-300 mx-auto mb-3" />
                     <h4 className="font-['Manrope'] font-bold text-base text-black">
                       Your wishlist is empty
@@ -1653,7 +1685,7 @@ export default function Account() {
                 </div>
 
                 {/* Verification Status Card */}
-                <div className="p-4 sm:p-5 rounded-2xl bg-[#F8F8F7] border border-[#E8E5DF] space-y-3">
+                <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8E5DF] space-y-3">
                   <h4 className="font-['Manrope'] font-bold text-sm text-black">
                     Verification Status
                   </h4>
@@ -1679,7 +1711,7 @@ export default function Account() {
                 </div>
 
                 {/* Change Password Placeholder notice */}
-                <div className="p-4 sm:p-5 rounded-2xl bg-[#F8F8F7] border border-[#E8E5DF] space-y-4">
+                <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8E5DF] space-y-4">
                   <div>
                     <h4 className="font-['Manrope'] font-bold text-sm text-black">
                       Password &amp; Authentication
@@ -1770,7 +1802,7 @@ export default function Account() {
                     required
                     value={addressFormData.fullName}
                     onChange={e => setAddressFormData({ ...addressFormData, fullName: e.target.value })}
-                    className="w-full bg-[#F8F8F7] text-xs p-2.5 rounded-xl border border-[#E8E5DF] focus:border-black focus:outline-none"
+                    className="w-full bg-white text-xs p-2.5 rounded-xl border border-[#E8E5DF] focus:border-black focus:outline-none"
                     placeholder="Recipient's Name"
                   />
                 </div>
@@ -1784,7 +1816,7 @@ export default function Account() {
                     maxLength={10}
                     value={addressFormData.phone}
                     onChange={e => setAddressFormData({ ...addressFormData, phone: e.target.value.replace(/\D/g, '') })}
-                    className="w-full bg-[#F8F8F7] text-xs p-2.5 rounded-xl border border-[#E8E5DF] focus:border-black focus:outline-none"
+                    className="w-full bg-white text-xs p-2.5 rounded-xl border border-[#E8E5DF] focus:border-black focus:outline-none"
                     placeholder="10-digit mobile"
                   />
                 </div>
@@ -1799,7 +1831,7 @@ export default function Account() {
                   required
                   value={addressFormData.house}
                   onChange={e => setAddressFormData({ ...addressFormData, house: e.target.value })}
-                  className="w-full bg-[#F8F8F7] text-xs p-2.5 rounded-xl border border-[#E8E5DF] focus:border-black focus:outline-none"
+                  className="w-full bg-white text-xs p-2.5 rounded-xl border border-[#E8E5DF] focus:border-black focus:outline-none"
                   placeholder="e.g. Plot No. 42, Marble Yard"
                 />
               </div>
@@ -1813,7 +1845,7 @@ export default function Account() {
                   required
                   value={addressFormData.street}
                   onChange={e => setAddressFormData({ ...addressFormData, street: e.target.value })}
-                  className="w-full bg-[#F8F8F7] text-xs p-2.5 rounded-xl border border-[#E8E5DF] focus:border-black focus:outline-none"
+                  className="w-full bg-white text-xs p-2.5 rounded-xl border border-[#E8E5DF] focus:border-black focus:outline-none"
                   placeholder="e.g. Industrial Area, Ring Road"
                 />
               </div>
@@ -1828,7 +1860,7 @@ export default function Account() {
                     required
                     value={addressFormData.city}
                     onChange={e => setAddressFormData({ ...addressFormData, city: e.target.value })}
-                    className="w-full bg-[#F8F8F7] text-xs p-2.5 rounded-xl border border-[#E8E5DF] focus:border-black focus:outline-none"
+                    className="w-full bg-white text-xs p-2.5 rounded-xl border border-[#E8E5DF] focus:border-black focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1840,7 +1872,7 @@ export default function Account() {
                     required
                     value={addressFormData.state}
                     onChange={e => setAddressFormData({ ...addressFormData, state: e.target.value })}
-                    className="w-full bg-[#F8F8F7] text-xs p-2.5 rounded-xl border border-[#E8E5DF] focus:border-black focus:outline-none"
+                    className="w-full bg-white text-xs p-2.5 rounded-xl border border-[#E8E5DF] focus:border-black focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1853,7 +1885,7 @@ export default function Account() {
                     maxLength={6}
                     value={addressFormData.pincode}
                     onChange={e => setAddressFormData({ ...addressFormData, pincode: e.target.value.replace(/\D/g, '') })}
-                    className="w-full bg-[#F8F8F7] text-xs p-2.5 rounded-xl border border-[#E8E5DF] focus:border-black focus:outline-none"
+                    className="w-full bg-white text-xs p-2.5 rounded-xl border border-[#E8E5DF] focus:border-black focus:outline-none"
                     placeholder="6 digits"
                   />
                 </div>
@@ -1873,7 +1905,7 @@ export default function Account() {
                       className={`text-xs px-3.5 py-1.5 rounded-xl font-semibold border transition-all cursor-pointer ${
                         addressFormData.type === type
                           ? 'bg-black text-[#F5D98A] border-black'
-                          : 'bg-[#F8F8F7] text-neutral-600 border-[#E8E5DF]'
+                          : 'bg-white text-neutral-600 border-[#E8E5DF]'
                       }`}
                     >
                       {type}
@@ -1949,7 +1981,7 @@ export default function Account() {
                   value={cancelReason}
                   onChange={e => setCancelReason(e.target.value)}
                   placeholder="e.g. Ordered by mistake, found another product, delivery timeframe."
-                  className="w-full px-3 py-2 text-xs bg-[#F8F8F7] border border-[#E8E5DF] rounded-xl focus:outline-none focus:border-black resize-none"
+                  className="w-full px-3 py-2 text-xs bg-white border border-[#E8E5DF] rounded-xl focus:outline-none focus:border-black resize-none"
                 />
               </div>
 

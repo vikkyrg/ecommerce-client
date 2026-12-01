@@ -63,7 +63,7 @@ export default function Contact() {
   };
 
   return (
-    <div className="bg-[#f9f9f7] min-h-screen py-8 sm:py-14">
+    <div className="bg-white min-h-screen py-8 sm:py-14">
       <div className="site-container">
         
         {/* Header Title Section */}
@@ -306,7 +306,7 @@ export default function Contact() {
                         value={formData.name}
                         onChange={handleChange}
                         placeholder="e.g. Rajesh Kumar"
-                        className="w-full bg-[#f9f9f7] text-neutral-900 text-xs sm:text-sm rounded-lg px-3.5 py-3 border border-neutral-300 focus:outline-none focus:border-black focus:bg-white transition-all"
+                        className="w-full bg-white text-neutral-900 text-xs sm:text-sm rounded-lg px-3.5 py-3 border border-neutral-300 focus:outline-none focus:border-black focus:bg-white transition-all"
                       />
                     </div>
 
@@ -322,7 +322,7 @@ export default function Contact() {
                         value={formData.email}
                         onChange={handleChange}
                         placeholder="e.g. rajesh@example.com"
-                        className="w-full bg-[#f9f9f7] text-neutral-900 text-xs sm:text-sm rounded-lg px-3.5 py-3 border border-neutral-300 focus:outline-none focus:border-black focus:bg-white transition-all"
+                        className="w-full bg-white text-neutral-900 text-xs sm:text-sm rounded-lg px-3.5 py-3 border border-neutral-300 focus:outline-none focus:border-black focus:bg-white transition-all"
                       />
                     </div>
                   </div>
@@ -340,7 +340,7 @@ export default function Contact() {
                         value={formData.phone}
                         onChange={handleChange}
                         placeholder="+91 98765 43210"
-                        className="w-full bg-[#f9f9f7] text-neutral-900 text-xs sm:text-sm rounded-lg px-3.5 py-3 border border-neutral-300 focus:outline-none focus:border-black focus:bg-white transition-all"
+                        className="w-full bg-white text-neutral-900 text-xs sm:text-sm rounded-lg px-3.5 py-3 border border-neutral-300 focus:outline-none focus:border-black focus:bg-white transition-all"
                       />
                     </div>
 
@@ -356,7 +356,7 @@ export default function Contact() {
                         value={formData.subject}
                         onChange={handleChange}
                         placeholder="e.g. Marble polishing powder query"
-                        className="w-full bg-[#f9f9f7] text-neutral-900 text-xs sm:text-sm rounded-lg px-3.5 py-3 border border-neutral-300 focus:outline-none focus:border-black focus:bg-white transition-all"
+                        className="w-full bg-white text-neutral-900 text-xs sm:text-sm rounded-lg px-3.5 py-3 border border-neutral-300 focus:outline-none focus:border-black focus:bg-white transition-all"
                       />
                     </div>
                   </div>
@@ -373,7 +373,7 @@ export default function Contact() {
                       value={formData.message}
                       onChange={handleChange}
                       placeholder="Please specify which product you are inquiring about, area size, or delivery location..."
-                      className="w-full bg-[#f9f9f7] text-neutral-900 text-xs sm:text-sm rounded-lg p-3.5 border border-neutral-300 focus:outline-none focus:border-black focus:bg-white transition-all resize-y"
+                      className="w-full bg-white text-neutral-900 text-xs sm:text-sm rounded-lg p-3.5 border border-neutral-300 focus:outline-none focus:border-black focus:bg-white transition-all resize-y"
                     />
                   </div>
 
