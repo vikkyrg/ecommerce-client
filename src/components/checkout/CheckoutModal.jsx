@@ -30,6 +30,44 @@ export default function CheckoutModal({ isOpen, onClose, summary }) {
 
   if (!isOpen) return null;
 
+  if (!user) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+        <div className="bg-white rounded-2xl p-6 sm:p-8 max-w-md w-full border border-[#e2e3e1] shadow-2xl text-center space-y-4 relative">
+          <button
+            onClick={onClose}
+            className="absolute top-4 right-4 p-1.5 text-neutral-400 hover:text-black rounded-lg transition-colors cursor-pointer"
+            aria-label="Close"
+          >
+            <X className="w-5 h-5" />
+          </button>
+          <div className="w-12 h-12 bg-amber-50 border border-amber-200 text-amber-700 rounded-full flex items-center justify-center mx-auto">
+            <ShieldCheck className="w-6 h-6" />
+          </div>
+          <h3 className="font-['Manrope'] font-bold text-xl text-black">
+            Sign In Required
+          </h3>
+          <p className="font-['Inter'] text-xs sm:text-sm text-neutral-600 leading-relaxed">
+            Only registered and logged-in users can place an order. Please sign in to complete your purchase.
+          </p>
+          <div className="pt-2 flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                navigate('/login?redirect=/checkout');
+              }}
+              className="w-full bg-black text-[#ffdf9c] font-['Manrope'] font-semibold text-xs sm:text-sm py-3 rounded-xl hover:bg-neutral-800 transition-colors cursor-pointer inline-flex items-center justify-center gap-2"
+            >
+              <span>Sign In to Continue</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const handleChange = e => {
     setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
   };

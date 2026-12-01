@@ -44,6 +44,39 @@ export default function Checkout() {
     item.price === null || item.price === undefined || !Number.isFinite(Number(item.price))
   );
 
+  if (!user) {
+    return (
+      <div className="bg-[#f9f9f7] min-h-[70vh] flex items-center justify-center py-16 px-4">
+        <div className="bg-white rounded-2xl p-8 sm:p-10 border border-[#e2e3e1] shadow-2xs max-w-md w-full text-center space-y-4">
+          <div className="w-14 h-14 bg-amber-50 border border-amber-200 text-amber-700 rounded-full flex items-center justify-center mx-auto">
+            <Lock className="w-7 h-7" />
+          </div>
+          <h2 className="font-['Manrope'] font-bold text-xl sm:text-2xl text-black">
+            Sign In Required
+          </h2>
+          <p className="font-['Inter'] text-xs sm:text-sm text-neutral-600 leading-relaxed">
+            Only registered and logged-in customers can place an order. Please sign in or create an account to continue to checkout.
+          </p>
+          <div className="pt-2 flex flex-col gap-2.5">
+            <Link
+              to="/login?redirect=/checkout"
+              className="w-full bg-black text-[#ffdf9c] font-['Manrope'] font-semibold text-xs sm:text-sm py-3 rounded-xl hover:bg-neutral-800 transition-colors inline-flex items-center justify-center gap-2"
+            >
+              <span>Sign In to Continue</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              to="/cart"
+              className="w-full bg-neutral-100 text-neutral-700 font-['Inter'] font-semibold text-xs py-2.5 rounded-xl hover:bg-neutral-200 transition-colors"
+            >
+              Return to Cart
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (cart.length === 0) {
     return (
       <div className="site-container py-20 text-center">
