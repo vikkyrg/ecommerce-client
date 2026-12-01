@@ -43,7 +43,7 @@ export default function Navbar() {
   const isAllProductsActive = isProductsPage && (!currentCategoryParam || currentCategoryParam === 'All' || currentCategoryParam === 'All Products' || currentCategoryParam === 'All Categories');
 
   return (
-    <nav className="bg-[#f4f4f2] border-b border-[#e2e3e1] text-neutral-700 text-xs sm:text-[13px] font-medium font-['Inter'] relative select-none">
+    <nav className="sticky top-[104px] sm:top-[112px] md:top-16 lg:top-20 z-30 bg-[#f4f4f2] border-b border-[#e2e3e1] text-neutral-700 text-xs sm:text-[13px] font-medium font-['Inter'] select-none shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
       <div className="site-container">
         <div className="flex items-center w-full min-w-0">
           {/* Responsive Horizontal Scrollable Categories Container */}

@@ -52,6 +52,14 @@
   --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-label: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-technical: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  --text-heading-main: #111111;
+  --text-heading-section: #171717;
+  --text-body-primary: #1a1c1b;
+  --text-body-description: #555555;
+  --text-body-muted: #777777;
+  --text-price-main: #111111;
+  --text-price-discount: #b91c1c;
 }
 
 @layer base {
@@ -63,17 +71,103 @@
 
   body {
     font-family: var(--font-body);
-    color: #1a1c1b;
+    color: var(--text-body-primary);
     background-color: #f9f9f7;
     overflow-x: hidden;
     min-height: 100vh;
     letter-spacing: -0.011em;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  h1, h2, h3, h4, h5, h6, .font-headline {
+  h1, .font-headline {
     font-family: var(--font-headline);
+    color: var(--text-heading-main);
+    letter-spacing: -0.025em;
+    font-weight: 800;
+    line-height: 1.15;
+  }
+
+  h2, h3 {
+    font-family: var(--font-headline);
+    color: var(--text-heading-section);
     letter-spacing: -0.02em;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  h4, h5, h6 {
+    font-family: var(--font-headline);
+    color: var(--text-heading-section);
+    letter-spacing: -0.015em;
     font-weight: 600;
+    line-height: 1.3;
+  }
+}
+
+/* Reusable Commercial E-Commerce Typography Tokens */
+@layer components {
+  .text-display {
+    font-family: var(--font-headline);
+    font-weight: 800;
+    color: var(--text-heading-main);
+    letter-spacing: -0.025em;
+    line-height: 1.14;
+  }
+
+  .text-section-title {
+    font-family: var(--font-headline);
+    font-weight: 700;
+    color: var(--text-heading-section);
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .text-product-title {
+    font-family: var(--font-headline);
+    font-weight: 600;
+    color: var(--text-heading-section);
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+  }
+
+  .text-price {
+    font-family: var(--font-headline);
+    font-weight: 700;
+    color: var(--text-price-main);
+    letter-spacing: -0.02em;
+  }
+
+  .text-discount-price {
+    font-family: var(--font-body);
+    font-weight: 600;
+    color: var(--text-price-discount);
+  }
+
+  .text-description {
+    font-family: var(--font-body);
+    font-weight: 400;
+    color: var(--text-body-description);
+    line-height: 1.55;
+  }
+
+  .text-muted-meta {
+    font-family: var(--font-body);
+    font-weight: 400;
+    color: var(--text-body-muted);
+  }
+
+  .text-nav-link {
+    font-family: var(--font-body);
+    font-weight: 500;
+    color: var(--text-heading-section);
+  }
+
+  .text-btn-label {
+    font-family: var(--font-headline);
+    font-weight: 600;
+    letter-spacing: -0.005em;
   }
 }
 

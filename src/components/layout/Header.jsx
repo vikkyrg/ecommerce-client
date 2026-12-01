@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Search, ShoppingBag, Heart, User, Menu, Phone, MessageCircle } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
+import { useAuth } from '../../context/AuthContext';
 import businessConfig from '../../config/businessConfig';
 import logoImg from '../../assets/logo.png';
 
@@ -12,6 +13,7 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
   const navigate = useNavigate();
   const { cartCount, setIsCartOpen } = useCart();
   const { wishlistCount } = useWishlist();
+  const { user, isAuthenticated } = useAuth();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -112,19 +114,32 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
             <button
               onClick={onOpenAccountModal}
               className="p-1 sm:px-2.5 sm:py-1.5 rounded-lg hover:bg-neutral-100 cursor-pointer text-neutral-700 transition-colors flex items-center gap-1.5 flex-shrink-0"
-              title="My Account"
-              aria-label="My Account"
+              title={isAuthenticated && user?.name ? `My Account (${user.name})` : 'My Account'}
+              aria-label={isAuthenticated && user?.name ? `My Account (${user.name})` : 'My Account'}
             >
               <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-neutral-100 flex items-center justify-center text-neutral-800 border border-neutral-200 flex-shrink-0">
                 <User className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </div>
-              <div className="text-left hidden xl:block">
-                <span className="text-[9px] uppercase font-bold text-neutral-400 block leading-tight">
-                  Account
-                </span>
-                <span className="text-xs font-bold text-black block leading-tight">
-                  Sign In
-                </span>
+              <div className="text-left hidden xl:block max-w-[130px]">
+                {isAuthenticated && user ? (
+                  <>
+                    <span className="text-[9px] uppercase font-bold text-neutral-400 block leading-tight">
+                      Account
+                    </span>
+                    <span className="text-xs font-bold text-black block leading-tight truncate">
+                      {user.name || user.fullName || user.email?.split('@')[0]}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="text-[9px] uppercase font-bold text-neutral-400 block leading-tight">
+                      Account
+                    </span>
+                    <span className="text-xs font-bold text-black block leading-tight">
+                      Sign In
+                    </span>
+                  </>
+                )}
               </div>
             </button>
 
