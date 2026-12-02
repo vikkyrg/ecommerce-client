@@ -373,58 +373,66 @@ export default function Account() {
     <div className="bg-white min-h-screen py-6 sm:py-10 text-[#111111]">
       <div className="site-container max-w-[1320px] mx-auto px-3 sm:px-6 lg:px-8">
         
-        {/* TOP PROFILE HEADER CARD - LUXURY RETAIL REFINED */}
-        <div className="bg-[#191919] text-white rounded-2xl border border-[#353535] p-5 sm:p-6 mb-6 sm:mb-8 shadow-xs">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+        {/* TOP PROFILE HEADER CARD */}
+        <div className="bg-white text-[#222222] rounded-[14px] border border-[#E5E7EB] px-4 py-4 sm:px-6 sm:py-5 mb-6 sm:mb-7">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             {/* Avatar & User Details */}
             <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
-              {/* Refined Avatar with restrained gold border */}
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-[#222222] border border-[#D4AF55]/60 flex items-center justify-center font-['Manrope'] font-bold text-lg sm:text-xl text-[#D4AF55] flex-shrink-0 select-none">
+              <div className="w-[54px] h-[54px] rounded-[12px] bg-[#EAF6E9] border border-[#278A24]/30 text-[#278A24] flex items-center justify-center font-sans font-bold text-xl flex-shrink-0 select-none">
                 {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
               </div>
 
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h1 className="font-['Manrope'] font-bold text-base sm:text-lg text-white tracking-tight truncate">
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <h1 className="font-sans font-bold text-[19px] text-[#222222] leading-tight truncate">
                     {user.name || 'Valued Customer'}
                   </h1>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-md bg-[#30291A] text-[#D4AF55] border border-[#D4AF55]/30">
-                    <CheckCircle2 className="w-3 h-3 text-[#D4AF55]" />
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#EAF6E9] text-[#278A24] border border-[#CDE8CA]">
+                    <CheckCircle2 className="w-3 h-3 text-[#278A24]" />
                     Verified Customer
                   </span>
                 </div>
-                <div className="flex items-center gap-3 text-xs text-[#B8B8B8] mt-1 flex-wrap">
-                  <span className="flex items-center gap-1.5 truncate">
-                    <Mail className="w-3.5 h-3.5 text-[#B8B8B8]" />
-                    {user.email}
-                  </span>
+                <div className="flex items-center gap-2.5 text-[13px] text-[#666666] mt-1 flex-wrap">
+                  <a
+                    href={`mailto:${user.email}`}
+                    className="flex items-center gap-1.5 truncate hover:text-[#278A24] hover:underline transition-colors"
+                  >
+                    <Mail className="w-3.5 h-3.5 text-[#777777] shrink-0" />
+                    <span className="truncate">{user.email}</span>
+                  </a>
                   {user.phone && (
-                    <span className="flex items-center gap-1.5">
-                      <Phone className="w-3.5 h-3.5 text-[#B8B8B8]" />
-                      +91 {user.phone.replace(/^91/, '')}
-                    </span>
+                    <>
+                      <span className="text-[#D1D5DB] hidden sm:inline">|</span>
+                      <a
+                        href={`tel:+91${user.phone.replace(/^91/, '')}`}
+                        className="flex items-center gap-1.5 hover:text-[#278A24] hover:underline transition-colors"
+                      >
+                        <Phone className="w-3.5 h-3.5 text-[#777777] shrink-0" />
+                        +91 {user.phone.replace(/^91/, '')}
+                      </a>
+                    </>
                   )}
                 </div>
               </div>
             </div>
 
-            {/* Action Buttons: Restrained, subtle border, hover gold/red */}
+            {/* Action Buttons */}
             <div className="flex items-center gap-2.5 flex-wrap self-start md:self-center">
               <a
                 href={businessConfig.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#B8B8B8] hover:text-[#D4AF55] bg-transparent hover:bg-white/[0.03] border border-[#353535] hover:border-[#D4AF55]/60 px-3.5 py-2 rounded-xl transition-all cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 h-[38px] px-3.5 rounded-[8px] text-[13px] font-semibold text-[#176B20] bg-white hover:bg-[#EAF6E9] border border-[#278A24] transition-colors cursor-pointer"
                 title="Contact Customer Support"
               >
-                <MessageCircle className="w-3.5 h-3.5" />
+                <MessageCircle className="w-4 h-4 text-[#278A24]" />
                 <span>Need Help?</span>
               </a>
 
               {user.role === 'admin' && (
                 <Link
                   to="/admin/dashboard"
-                  className="inline-flex items-center text-xs font-semibold text-[#D4AF55] bg-[#30291A] hover:bg-[#3d3320] border border-[#D4AF55]/40 px-3.5 py-2 rounded-xl transition-colors"
+                  className="inline-flex items-center justify-center h-[38px] px-3.5 rounded-[8px] text-[13px] font-semibold text-[#278A24] bg-[#EAF6E9] hover:bg-[#d7eed5] border border-[#CDE8CA] transition-colors"
                 >
                   Admin Panel
                 </Link>
@@ -435,10 +443,10 @@ export default function Account() {
                   logout();
                   navigate('/');
                 }}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#B8B8B8] hover:text-rose-400 bg-transparent hover:bg-rose-500/5 border border-[#353535] hover:border-rose-500/40 px-3.5 py-2 rounded-xl transition-all cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 h-[38px] px-3.5 rounded-[8px] text-[13px] font-semibold text-[#DC3545] bg-white hover:bg-red-50 border border-[#FCA5A5] transition-colors cursor-pointer"
                 title="Sign out of account"
               >
-                <LogOut className="w-3.5 h-3.5" />
+                <LogOut className="w-4 h-4 text-[#DC3545]" />
                 <span>Sign Out</span>
               </button>
             </div>
@@ -461,7 +469,7 @@ export default function Account() {
                     onClick={() => handleTabChange(item.id)}
                     className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                       isActive
-                        ? 'bg-[#111111] text-[#F5D98A] shadow-xs'
+                        ? 'bg-[#EAF6E9] text-[#278A24] border-l-4 border-[#278A24] shadow-xs'
                         : 'bg-white text-neutral-700 border border-[#E8E5DF] hover:bg-neutral-50'
                     }`}
                   >
@@ -469,7 +477,7 @@ export default function Account() {
                     <span>{item.label}</span>
                     {item.count !== null && item.count > 0 && (
                       <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                        isActive ? 'bg-[#D4A83F] text-black' : 'bg-neutral-100 text-neutral-700'
+                        isActive ? 'bg-[#278A24] text-white' : 'bg-neutral-100 text-neutral-700'
                       }`}>
                         {item.count}
                       </span>
@@ -494,12 +502,12 @@ export default function Account() {
                     onClick={() => handleTabChange(item.id)}
                     className={`w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                       isActive
-                        ? 'bg-[#111111] text-[#F5D98A] shadow-xs'
+                        ? 'bg-[#EAF6E9] text-[#278A24] border-l-4 border-[#278A24] shadow-xs'
                         : 'text-neutral-700 hover:bg-neutral-50 hover:text-black'
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <Icon className={`w-4 h-4 ${isActive ? 'text-[#D4A83F]' : 'text-neutral-500'}`} />
+                      <Icon className={`w-4 h-4 ${isActive ? 'text-[#278A24]' : 'text-neutral-500'}`} />
                       <span>{item.label}</span>
                     </div>
 
@@ -507,13 +515,13 @@ export default function Account() {
                       {item.count !== null && item.count > 0 && (
                         <span
                           className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
-                            isActive ? 'bg-[#D4A83F] text-black' : 'bg-neutral-100 text-neutral-600'
+                            isActive ? 'bg-[#278A24] text-white' : 'bg-neutral-100 text-neutral-600'
                           }`}
                         >
                           {item.count}
                         </span>
                       )}
-                      <ChevronRight className={`w-3.5 h-3.5 ${isActive ? 'text-[#F5D98A]' : 'text-neutral-300'}`} />
+                      <ChevronRight className={`w-3.5 h-3.5 ${isActive ? 'text-[#278A24]' : 'text-neutral-300'}`} />
                     </div>
                   </button>
                 );
@@ -534,16 +542,16 @@ export default function Account() {
             </div>
 
             {/* Support Callout Widget */}
-            <div className="hidden lg:block bg-gradient-to-br from-[#1A1A1A] to-[#111111] text-white rounded-2xl p-4 mt-5 border border-neutral-800 text-xs">
-              <h4 className="font-['Manrope'] font-bold text-white mb-1">Stone Care Expert Support</h4>
-              <p className="text-neutral-400 text-[11px] mb-3 leading-relaxed">
+            <div className="hidden lg:block bg-[#EAF6E9] rounded-2xl p-4 mt-5 border border-[#278A24]/20 text-xs">
+              <h4 className="font-sans font-bold text-[#176B20] mb-1">Stone Care Expert Support</h4>
+              <p className="text-[#555555] text-[12px] mb-3 leading-relaxed">
                 Need chemical recommendations for Italian marble, granite or quartz?
               </p>
               <a
                 href={businessConfig.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 bg-[#D4A83F] hover:bg-[#c29631] text-black font-bold px-3 py-1.5 rounded-lg text-[11px] transition-colors"
+                className="inline-flex items-center gap-1.5 bg-[#278A24] hover:bg-[#176B20] text-white font-semibold px-3.5 py-2 rounded-lg text-[12px] transition-colors"
               >
                 <MessageCircle className="w-3.5 h-3.5" />
                 <span>Chat with Specialist</span>
@@ -571,10 +579,10 @@ export default function Account() {
                   {/* Total Orders */}
                   <div
                     onClick={() => handleTabChange('orders')}
-                    className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8E5DF] hover:border-[#D4A83F] hover:bg-white transition-all cursor-pointer group shadow-2xs"
+                    className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8E5DF] hover:border-[#278A24] hover:bg-white transition-all cursor-pointer group shadow-2xs"
                   >
                     <div className="flex items-center justify-between mb-3">
-                      <div className="w-9 h-9 rounded-xl bg-black text-[#D4A83F] flex items-center justify-center group-hover:scale-105 transition-transform">
+                      <div className="w-9 h-9 rounded-xl bg-[#EAF6E9] text-[#278A24] flex items-center justify-center group-hover:scale-105 transition-transform">
                         <Package className="w-4 h-4" />
                       </div>
                       <span className="text-[10px] font-bold uppercase tracking-wider text-[#777777]">
@@ -593,7 +601,7 @@ export default function Account() {
                       setOrderFilter('Processing');
                       handleTabChange('orders');
                     }}
-                    className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8E5DF] hover:border-[#D4A83F] hover:bg-white transition-all cursor-pointer group shadow-2xs"
+                    className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8E5DF] hover:border-[#278A24] hover:bg-white transition-all cursor-pointer group shadow-2xs"
                   >
                     <div className="flex items-center justify-between mb-3">
                       <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-700 flex items-center justify-center group-hover:scale-105 transition-transform">
@@ -615,7 +623,7 @@ export default function Account() {
                       setOrderFilter('Delivered');
                       handleTabChange('orders');
                     }}
-                    className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8E5DF] hover:border-[#D4A83F] hover:bg-white transition-all cursor-pointer group shadow-2xs"
+                    className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8E5DF] hover:border-[#278A24] hover:bg-white transition-all cursor-pointer group shadow-2xs"
                   >
                     <div className="flex items-center justify-between mb-3">
                       <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-700 flex items-center justify-center group-hover:scale-105 transition-transform">
@@ -634,7 +642,7 @@ export default function Account() {
                   {/* Wishlist Items */}
                   <div
                     onClick={() => handleTabChange('wishlist')}
-                    className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8E5DF] hover:border-[#D4A83F] hover:bg-white transition-all cursor-pointer group shadow-2xs"
+                    className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8E5DF] hover:border-[#278A24] hover:bg-white transition-all cursor-pointer group shadow-2xs"
                   >
                     <div className="flex items-center justify-between mb-3">
                       <div className="w-9 h-9 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center group-hover:scale-105 transition-transform">
@@ -660,7 +668,7 @@ export default function Account() {
                     {orders.length > 0 && (
                       <button
                         onClick={() => handleTabChange('orders')}
-                        className="text-xs font-semibold text-[#D4A83F] hover:text-black hover:underline cursor-pointer flex items-center gap-1"
+                        className="text-xs font-semibold text-[#278A24] hover:text-black hover:underline cursor-pointer flex items-center gap-1"
                       >
                         View All Orders <ArrowRight className="w-3.5 h-3.5" />
                       </button>
@@ -684,7 +692,7 @@ export default function Account() {
                       </p>
                       <Link
                         to="/products"
-                        className="inline-flex items-center gap-2 bg-[#111111] text-[#F5D98A] text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-neutral-800 transition-colors shadow-2xs"
+                        className="inline-flex items-center gap-2 bg-[#EAF6E9] text-[#278A24] border-l-4 border-[#278A24] text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-[#176B20] transition-colors shadow-2xs"
                       >
                         <ShoppingBag className="w-3.5 h-3.5" />
                         <span>Start Shopping</span>
@@ -695,7 +703,7 @@ export default function Account() {
                       {orders.slice(0, 3).map(order => (
                         <div
                           key={order._id || order.orderNumber}
-                          className="p-4 rounded-2xl border border-[#E8E5DF] hover:border-[#D4A83F]/60 bg-white hover:bg-white transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs"
+                          className="p-4 rounded-2xl border border-[#E8E5DF] hover:border-[#278A24]/50 bg-white hover:bg-white transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs"
                         >
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-xl bg-white border border-[#E8E5DF] flex items-center justify-center font-bold text-xs">
@@ -732,7 +740,7 @@ export default function Account() {
                                 p.set('orderId', order.orderNumber || order._id);
                                 setSearchParams(p);
                               }}
-                              className="bg-black text-[#F5D98A] text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-neutral-800 cursor-pointer"
+                              className="bg-[#278A24] text-white text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-[#176B20] cursor-pointer"
                             >
                               Details
                             </button>
@@ -749,12 +757,12 @@ export default function Account() {
                   <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8E5DF]">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-xs font-bold text-black flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-[#D4A83F]" />
+                        <MapPin className="w-3.5 h-3.5 text-[#278A24]" />
                         Primary Delivery Address
                       </span>
                       <button
                         onClick={() => handleTabChange('addresses')}
-                        className="text-[11px] font-semibold text-[#D4A83F] hover:underline cursor-pointer"
+                        className="text-[11px] font-semibold text-[#278A24] hover:underline cursor-pointer"
                       >
                         Manage
                       </button>
@@ -780,7 +788,7 @@ export default function Account() {
                         </span>
                         <button
                           onClick={() => handleTabChange('wishlist')}
-                          className="text-[11px] font-semibold text-[#D4A83F] hover:underline cursor-pointer"
+                          className="text-[11px] font-semibold text-[#278A24] hover:underline cursor-pointer"
                         >
                           View All
                         </button>
@@ -793,7 +801,7 @@ export default function Account() {
                     </div>
                     <Link
                       to="/products"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-black hover:text-[#D4A83F] mt-3"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-black hover:text-[#278A24] mt-3"
                     >
                       <span>Explore Catalog</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -818,7 +826,7 @@ export default function Account() {
                   {!isEditingProfile && (
                     <button
                       onClick={() => setIsEditingProfile(true)}
-                      className="inline-flex items-center gap-1.5 bg-[#111111] text-[#F5D98A] text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-neutral-800 transition-colors cursor-pointer self-start sm:self-auto"
+                      className="inline-flex items-center gap-1.5 bg-[#EAF6E9] text-[#278A24] border-l-4 border-[#278A24] text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-[#176B20] transition-colors cursor-pointer self-start sm:self-auto"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                       <span>Edit Profile</span>
@@ -893,7 +901,7 @@ export default function Account() {
                       <button
                         type="submit"
                         disabled={profileSaving}
-                        className="bg-black hover:bg-neutral-800 text-[#F5D98A] font-bold text-xs px-5 py-2.5 rounded-xl transition-colors cursor-pointer disabled:opacity-60"
+                        className="bg-[#278A24] hover:bg-[#176B20] text-white font-bold text-xs px-5 py-2.5 rounded-xl transition-colors cursor-pointer disabled:opacity-60"
                       >
                         {profileSaving ? 'Saving...' : 'Save Changes'}
                       </button>
@@ -965,7 +973,7 @@ export default function Account() {
                             p.delete('orderId');
                             setSearchParams(p);
                           }}
-                          className="text-xs font-semibold text-[#D4A83F] hover:underline cursor-pointer flex items-center gap-1 mb-1"
+                          className="text-xs font-semibold text-[#278A24] hover:underline cursor-pointer flex items-center gap-1 mb-1"
                         >
                           ← Back to All Orders
                         </button>
@@ -1194,7 +1202,7 @@ export default function Account() {
                             href={`/track-order?orderId=${selectedOrder.orderNumber}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-[#D4A83F] font-bold hover:underline"
+                            className="text-[#278A24] font-bold hover:underline"
                           >
                             Live Tracking Page →
                           </a>
@@ -1246,7 +1254,7 @@ export default function Account() {
                       {/* Shipping Details */}
                       <div className="p-4 rounded-2xl bg-white border border-[#E8E5DF] text-xs">
                         <h4 className="font-bold text-black mb-2 flex items-center gap-1.5">
-                          <MapPin className="w-3.5 h-3.5 text-[#D4A83F]" />
+                          <MapPin className="w-3.5 h-3.5 text-[#278A24]" />
                           Delivery Address
                         </h4>
                         <p className="font-semibold text-black">{selectedOrder.customerName || selectedOrder.shippingAddress?.fullName}</p>
@@ -1279,7 +1287,7 @@ export default function Account() {
                         </div>
                         <div className="pt-2 border-t border-[#E8E5DF] flex justify-between font-bold text-sm text-black">
                           <span>Grand Total</span>
-                          <span className="text-[#D4A83F]">₹{selectedOrder.totalPrice?.toLocaleString('en-IN')}</span>
+                          <span className="text-[#278A24]">₹{selectedOrder.totalPrice?.toLocaleString('en-IN')}</span>
                         </div>
                       </div>
                     </div>
@@ -1328,7 +1336,7 @@ export default function Account() {
                           onClick={() => setOrderFilter(filter)}
                           className={`text-xs px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg font-semibold transition-all cursor-pointer text-center leading-tight flex items-center justify-center ${
                             orderFilter === filter
-                              ? 'bg-black text-[#F5D98A] shadow-2xs font-bold'
+                              ? 'bg-[#278A24] text-white shadow-2xs font-bold'
                               : 'bg-white text-neutral-600 hover:bg-neutral-100 border border-[#E8E5DF]/60'
                           }`}
                         >
@@ -1355,7 +1363,7 @@ export default function Account() {
                         </p>
                         <Link
                           to="/products"
-                          className="inline-flex items-center gap-2 bg-black text-[#F5D98A] text-xs font-bold px-5 py-2.5 rounded-xl hover:bg-neutral-800 transition-colors"
+                          className="inline-flex items-center gap-2 bg-[#278A24] text-white text-xs font-bold px-5 py-2.5 rounded-xl hover:bg-[#176B20] transition-colors"
                         >
                           Browse Products
                         </Link>
@@ -1462,7 +1470,7 @@ export default function Account() {
                                     p.set('orderId', order.orderNumber || order._id);
                                     setSearchParams(p);
                                   }}
-                                  className="bg-black hover:bg-neutral-800 text-[#F5D98A] text-xs font-bold px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer"
+                                  className="bg-[#278A24] hover:bg-[#176B20] text-white text-xs font-bold px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer"
                                 >
                                   View Details
                                 </button>
@@ -1505,7 +1513,7 @@ export default function Account() {
                       });
                       setAddressModalOpen(true);
                     }}
-                    className="inline-flex items-center gap-1.5 bg-black text-[#F5D98A] text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-neutral-800 transition-colors cursor-pointer self-start sm:self-auto"
+                    className="inline-flex items-center gap-1.5 bg-[#278A24] text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-[#176B20] transition-colors cursor-pointer self-start sm:self-auto"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add New Address</span>
@@ -1523,7 +1531,7 @@ export default function Account() {
                     </p>
                     <button
                       onClick={() => setAddressModalOpen(true)}
-                      className="inline-flex items-center gap-2 bg-black text-[#F5D98A] text-xs font-bold px-5 py-2.5 rounded-xl hover:bg-neutral-800 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-2 bg-[#278A24] text-white text-xs font-bold px-5 py-2.5 rounded-xl hover:bg-[#176B20] transition-colors cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Add First Address</span>
@@ -1536,7 +1544,7 @@ export default function Account() {
                         key={idx}
                         className={`p-5 sm:p-6 rounded-2xl border transition-all relative flex flex-col justify-between bg-white shadow-xs hover:shadow-sm ${
                           addr.isDefault
-                            ? 'border-[#D4A83F] ring-1 ring-[#D4A83F]/30'
+                            ? 'border-[#278A24] ring-1 ring-[#278A24]/20'
                             : 'border-[#E2E3E1] hover:border-neutral-300'
                         }`}
                       >
@@ -1547,7 +1555,8 @@ export default function Account() {
                               {addr.type || 'Home'}
                             </span>
                             {addr.isDefault && (
-                              <span className="text-[11px] font-bold text-[#D4A83F] bg-[#111111] px-2.5 py-1 rounded-md shadow-2xs">
+                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#278A24] bg-[#EAF6E9] border border-[#CDE8CA] px-2.5 py-1 rounded-full">
+                                <CheckCircle2 className="w-3 h-3 text-[#278A24]" />
                                 Default
                               </span>
                             )}
@@ -1638,7 +1647,7 @@ export default function Account() {
                   {wishlist.length > 0 && (
                     <Link
                       to="/products"
-                      className="text-xs font-semibold text-[#D4A83F] hover:underline"
+                      className="text-xs font-semibold text-[#278A24] hover:underline"
                     >
                       Continue Shopping →
                     </Link>
@@ -1656,7 +1665,7 @@ export default function Account() {
                     </p>
                     <Link
                       to="/products"
-                      className="inline-flex items-center gap-2 bg-black text-[#F5D98A] text-xs font-bold px-5 py-2.5 rounded-xl hover:bg-neutral-800 transition-colors"
+                      className="inline-flex items-center gap-2 bg-[#278A24] text-white text-xs font-bold px-5 py-2.5 rounded-xl hover:bg-[#176B20] transition-colors"
                     >
                       <ShoppingBag className="w-3.5 h-3.5" />
                       <span>Explore Catalog</span>
@@ -1726,7 +1735,7 @@ export default function Account() {
                       href={`https://wa.me/919738893424?text=${encodeURIComponent(`Hi NS Stone Chemicals, I want to update my account password for ${user.email}`)}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 bg-black text-[#F5D98A] text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-neutral-800 transition-colors"
+                      className="inline-flex items-center gap-2 bg-[#278A24] text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-[#176B20] transition-colors"
                     >
                       <ShieldCheck className="w-3.5 h-3.5" />
                       <span>Request Password Reset Link</span>
@@ -1904,7 +1913,7 @@ export default function Account() {
                       onClick={() => setAddressFormData({ ...addressFormData, type })}
                       className={`text-xs px-3.5 py-1.5 rounded-xl font-semibold border transition-all cursor-pointer ${
                         addressFormData.type === type
-                          ? 'bg-black text-[#F5D98A] border-black'
+                          ? 'bg-[#278A24] text-white border-[#278A24]'
                           : 'bg-white text-neutral-600 border-[#E8E5DF]'
                       }`}
                     >
@@ -1938,7 +1947,7 @@ export default function Account() {
                 <button
                   type="submit"
                   disabled={addressSaving}
-                  className="px-5 py-2 rounded-xl bg-black hover:bg-neutral-800 text-[#F5D98A] text-xs font-bold transition-colors cursor-pointer disabled:opacity-60"
+                  className="px-5 py-2 rounded-xl bg-[#278A24] hover:bg-[#176B20] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-60"
                 >
                   {addressSaving ? 'Saving...' : 'Save Address'}
                 </button>
@@ -1954,7 +1963,7 @@ export default function Account() {
       {cancelModalOrder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs">
           <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-neutral-200 animate-in fade-in zoom-in-95 duration-200">
-            <div className="px-5 py-4 bg-slate-900 text-white flex items-center justify-between border-b border-neutral-800 flex-shrink-0">
+            <div className="px-5 py-4 bg-[#EAF6E9] text-[#176B20] flex items-center justify-between border-b border-neutral-800 flex-shrink-0">
               <h3 className="font-bold text-sm font-['Manrope'] text-white">
                 Cancel Order {cancelModalOrder.orderNumber}
               </h3>

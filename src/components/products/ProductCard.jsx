@@ -40,16 +40,16 @@ export default function ProductCard({ product }) {
   };
 
   return (
-    <div className="group relative bg-[#ffffff] rounded-xl border border-[#e2e3e1] shadow-2xs hover:shadow-lg hover:border-neutral-400 transition-all duration-350 ease-out flex flex-col h-full overflow-hidden transform hover:-translate-y-1">
+    <div className="group relative bg-white rounded-[10px] border border-[#E5E5E5] shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.08)] hover:border-[#CCCCCC] transition-all duration-200 flex flex-col h-full overflow-hidden">
 
       {/* Top Badges & Wishlist Overlay */}
       <div className="absolute top-2 left-2 right-2 sm:top-2.5 sm:left-2.5 sm:right-2.5 flex items-center justify-between z-10 pointer-events-none">
         {discountPercent ? (
-          <span className="bg-amber-600 text-white text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 sm:px-2 rounded tracking-wide uppercase shadow-2xs transition-transform group-hover:scale-105">
+          <span className="bg-[#FFD000] text-[#222222] text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded tracking-wide uppercase">
             {discountPercent}% OFF
           </span>
         ) : product.badge ? (
-          <span className="bg-[#171717] text-[#ffdf9c] text-[9px] sm:text-[10px] font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded tracking-wider uppercase shadow-2xs transition-transform group-hover:scale-105">
+          <span className="bg-[#2F941B] text-white text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded tracking-wider uppercase">
             {product.badge}
           </span>
         ) : (
@@ -98,17 +98,17 @@ export default function ProductCard({ product }) {
       <div className="p-2.5 sm:p-4 flex-1 flex flex-col justify-between bg-white min-w-0">
         <div className="space-y-1">
           {/* Metadata Row: Brand & Stock Status */}
-          <div className="flex items-center gap-1 font-['Inter'] text-[9px] sm:text-[11px] font-medium text-neutral-500 flex-wrap">
-            {product.brand && <span className="text-black font-semibold uppercase tracking-wider">{product.brand}</span>}
+          <div className="flex items-center gap-1 font-body text-[10px] sm:text-[11px] font-medium text-[#777777] flex-wrap">
+            {product.brand && <span className="text-[#222222] font-bold uppercase tracking-wider">{product.brand}</span>}
             {product.brand && <span>•</span>}
-            <span className={availableStock > 0 ? 'text-emerald-700 font-semibold' : 'text-neutral-500'}>
+            <span className={availableStock > 0 ? 'text-[#2F941B] font-semibold' : 'text-[#777777]'}>
               {availability}
             </span>
           </div>
 
           {/* Product Title with PDP Link */}
           <Link to={`/product/${productId}`}>
-            <h3 className="font-['Manrope'] font-semibold text-[12px] sm:text-[14px] text-neutral-900 leading-snug line-clamp-2 min-h-[34px] sm:min-h-[38px] group-hover:text-black transition-colors">
+            <h3 className="font-body font-medium text-[13px] sm:text-[15px] text-[#222222] leading-snug line-clamp-2 min-h-[36px] sm:min-h-[42px] group-hover:text-[#2F941B] transition-colors">
               {product.name}
             </h3>
           </Link>
@@ -136,51 +136,51 @@ export default function ProductCard({ product }) {
         </div>
 
         {/* Pricing & Customer Purchase Actions */}
-        <div className="pt-2 sm:pt-3 mt-2 sm:mt-3 border-t border-neutral-100 flex flex-col justify-end">
+        <div className="pt-2.5 sm:pt-3 mt-2 sm:mt-3 border-t border-[#E5E5E5] flex flex-col justify-end">
           <div className="flex items-baseline gap-1.5 flex-wrap">
             {hasPrice ? (
               <>
-                <span className="font-['Manrope'] text-sm sm:text-lg font-bold text-black tracking-tight">
+                <span className="font-body text-base sm:text-lg font-bold text-[#222222] tracking-tight">
                   ₹{Number(effectivePrice).toLocaleString('en-IN')}
                 </span>
                 {originalPrice != null && originalPrice > effectivePrice && (
-                  <span className="text-[10px] sm:text-xs text-neutral-400 line-through">
+                  <span className="text-[11px] sm:text-[13px] text-[#777777] line-through">
                     ₹{Number(originalPrice).toLocaleString('en-IN')}
                   </span>
                 )}
                 {discountPercent && (
-                  <span className="text-[9px] sm:text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1 py-0.2 rounded">
+                  <span className="text-[10px] sm:text-[11px] font-bold text-[#16834A] bg-emerald-50 px-1.5 py-0.5 rounded">
                     {discountPercent}% OFF
                   </span>
                 )}
               </>
             ) : (
-              <span className="font-['Manrope'] text-sm sm:text-lg font-bold text-black tracking-tight">
+              <span className="font-body text-base sm:text-lg font-bold text-[#222222] tracking-tight">
                 Price unavailable
               </span>
             )}
           </div>
-          <p className="font-['Inter'] text-[8px] sm:text-[10px] text-neutral-400 mt-0.5">
+          <p className="font-body text-[10px] sm:text-[11px] text-[#777777] mt-0.5">
             Incl. of taxes
           </p>
 
           {canPurchase ? (
-            <div className="grid grid-cols-2 gap-1.5 sm:gap-2 mt-2">
+            <div className="grid grid-cols-2 gap-1.5 sm:gap-2 mt-2.5">
               <button
                 onClick={handleAddToCart}
-                className={`w-full font-['Inter'] text-[10px] sm:text-xs font-semibold py-1.5 sm:py-2 px-1 rounded-lg flex items-center justify-center gap-1 transition-all duration-200 border cursor-pointer active:scale-95 ${addedAnimation
-                  ? 'bg-emerald-600 text-white border-emerald-600'
-                  : 'bg-[#f4f4f2] hover:bg-neutral-200 text-black border-neutral-300'
+                className={`w-full font-body text-xs sm:text-[13px] font-semibold py-2 px-1 rounded-lg flex items-center justify-center gap-1 transition-all duration-150 border cursor-pointer active:scale-95 ${addedAnimation
+                  ? 'bg-[#16834A] text-white border-[#16834A]'
+                  : 'bg-[#328F1B] hover:bg-[#287515] text-white border-[#328F1B]'
                   }`}
               >
                 {addedAnimation ? (
                   <>
-                    <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5 animate-bounce" />
+                    <Check className="w-3.5 h-3.5" />
                     <span className="truncate">Added</span>
                   </>
                 ) : (
                   <>
-                    <ShoppingBag className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-neutral-700 flex-shrink-0" />
+                    <ShoppingBag className="w-3.5 h-3.5 flex-shrink-0" />
                     <span className="truncate">Add</span>
                   </>
                 )}
@@ -188,14 +188,14 @@ export default function ProductCard({ product }) {
 
               <button
                 onClick={handleBuyNow}
-                className="w-full bg-[#171717] hover:bg-black text-[#ffffff] hover:text-[#ffdf9c] font-['Inter'] text-[10px] sm:text-xs font-semibold py-1.5 sm:py-2 px-1 rounded-lg flex items-center justify-center gap-1 transition-all duration-200 cursor-pointer active:scale-95 shadow-2xs hover:shadow-xs"
+                className="w-full bg-white hover:bg-[#F7F7F7] text-[#222222] border border-[#E5E5E5] hover:border-[#CCCCCC] font-body text-xs sm:text-[13px] font-semibold py-2 px-1 rounded-lg flex items-center justify-center gap-1 transition-all duration-150 cursor-pointer active:scale-95"
               >
-                <ShoppingCart className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#ffdf9c] flex-shrink-0" />
+                <ShoppingCart className="w-3.5 h-3.5 text-[#2F941B] flex-shrink-0" />
                 <span>Buy</span>
               </button>
             </div>
           ) : (
-            <button type="button" disabled className="mt-2 w-full bg-neutral-100 text-neutral-500 font-['Inter'] text-[10px] sm:text-xs font-semibold py-2 rounded-lg cursor-not-allowed">
+            <button type="button" disabled className="mt-2.5 w-full bg-[#F7F7F7] text-[#777777] border border-[#E5E5E5] font-body text-xs font-semibold py-2 rounded-lg cursor-not-allowed">
               {unavailable ? 'Out of Stock' : !hasPrice ? 'Price unavailable' : 'Stock not confirmed'}
             </button>
           )}

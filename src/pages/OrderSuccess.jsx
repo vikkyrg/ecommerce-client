@@ -43,14 +43,14 @@ export default function OrderSuccess() {
   };
 
   return (
-    <div className="bg-white min-h-screen py-8 sm:py-12 md:py-16 font-['Manrope',sans-serif]">
-      {/* Centered Main Content Container - max-width: 1100px */}
-      <div className="w-[92%] max-w-[1100px] mx-auto space-y-6 sm:space-y-8">
+    <div className="bg-[#F7F7F7] min-h-screen py-8 sm:py-12 font-body">
+      {/* Centered Main Content Container - max-width: 780px */}
+      <div className="w-full max-w-[780px] mx-auto px-4 sm:px-6 space-y-6 sm:space-y-7">
         
         {/* =========================================================================
             1. ORDER CONFIRMATION CARD
             ========================================================================= */}
-        <div className="bg-white rounded-[24px] p-8 sm:p-12 border border-[#e2e3e1] shadow-2xs text-center space-y-4">
+        <div className="bg-white rounded-2xl p-6 sm:p-9 border border-[#E5E5E5] shadow-2xs text-center space-y-3.5">
           
           {/* Subtle green success icon container */}
           <div className="w-16 h-16 sm:w-[72px] sm:h-[72px] bg-emerald-50 border border-emerald-200/80 text-emerald-600 rounded-full flex items-center justify-center mx-auto shadow-2xs">
@@ -65,7 +65,7 @@ export default function OrderSuccess() {
           </div>
 
           {/* Heading */}
-          <h1 className="font-['Manrope'] font-bold text-[28px] sm:text-[30px] text-[#111111] tracking-[-0.6px] leading-tight">
+          <h1 className="font-headline font-bold text-2xl sm:text-[28px] text-[#222222] tracking-tight leading-tight">
             Thank You for Your Order!
           </h1>
 
@@ -101,11 +101,11 @@ export default function OrderSuccess() {
             2. ORDER SUMMARY CARD
             ========================================================================= */}
         {order ? (
-          <div className="bg-white rounded-[24px] p-6 sm:p-10 border border-[#e2e3e1] shadow-2xs space-y-6">
+          <div className="bg-white rounded-2xl p-5 sm:p-8 border border-[#E5E5E5] shadow-2xs space-y-6">
             
             {/* Header: Title on Left, Payment info on Right */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-neutral-100">
-              <h2 className="font-['Manrope'] text-[20px] font-[650] text-[#1e293b]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-[#E5E5E5]">
+              <h2 className="font-headline text-xl font-bold text-[#222222]">
                 Order Summary
               </h2>
               <div className="flex items-center gap-2 text-[13px] text-neutral-500">
@@ -248,30 +248,21 @@ export default function OrderSuccess() {
           {/* Track Your Order */}
           <Link
             to={order?.orderNumber ? `/track-order?orderId=${order.orderNumber}` : '/track-order'}
-            className="w-full sm:w-auto h-[46px] px-6 bg-slate-900 hover:bg-black text-[#ffdf9c] font-['Manrope'] font-semibold text-[13px] rounded-xl transition-all shadow-xs inline-flex items-center justify-center gap-2 active:scale-[0.99] cursor-pointer"
+            className="w-full sm:w-auto h-[46px] px-6 bg-[#328F1B] hover:bg-[#287515] text-white font-body font-semibold text-sm rounded-lg transition-all shadow-xs inline-flex items-center justify-center gap-2 active:scale-[0.99] cursor-pointer"
           >
-            <Truck className="w-4 h-4 text-[#ffdf9c]" />
+            <Truck className="w-4 h-4 text-white" />
             <span>Track Your Order</span>
           </Link>
 
           {/* Continue Shopping */}
           <Link
             to="/products"
-            className="w-full sm:w-auto h-[46px] px-6 bg-white hover:bg-neutral-50 text-neutral-800 border border-neutral-300 font-['Manrope'] font-semibold text-[13px] rounded-xl transition-all inline-flex items-center justify-center gap-2 active:scale-[0.99] cursor-pointer"
+            className="w-full sm:w-auto h-[46px] px-6 bg-white hover:bg-[#F7F7F7] text-[#222222] border border-[#E5E5E5] font-body font-semibold text-sm rounded-lg transition-all inline-flex items-center justify-center gap-2 active:scale-[0.99] cursor-pointer"
           >
-            <ShoppingBag className="w-4 h-4 text-neutral-700" />
+            <ShoppingBag className="w-4 h-4 text-[#222222]" />
             <span>Continue Shopping</span>
-            <ArrowRight className="w-4 h-4 text-neutral-500" />
+            <ArrowRight className="w-4 h-4 text-[#777777]" />
           </Link>
-
-          {/* Download / Print Invoice */}
-          <button
-            onClick={handlePrintInvoice}
-            className="w-full sm:w-auto h-[46px] px-6 bg-white hover:bg-neutral-50 text-neutral-800 border border-neutral-300 font-['Manrope'] font-semibold text-[13px] rounded-xl transition-all inline-flex items-center justify-center gap-2 active:scale-[0.99] cursor-pointer"
-          >
-            <Download className="w-4 h-4 text-neutral-700" />
-            <span>Download Invoice</span>
-          </button>
         </div>
 
       </div>

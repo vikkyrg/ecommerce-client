@@ -45,6 +45,7 @@ export default function ProductDetail() {
   const [expandedAccordions, setExpandedAccordions] = useState({});
   const [selectedImage, setSelectedImage] = useState('');
   const [selectedVariant, setSelectedVariant] = useState(null);
+  const [selectedAttributes, setSelectedAttributes] = useState({});
   const [variantError, setVariantError] = useState('');
 
   useEffect(() => {
@@ -53,6 +54,7 @@ export default function ProductDetail() {
     setRelatedProducts([]);
     setSelectedImage('');
     setSelectedVariant(null);
+    setSelectedAttributes({});
     setVariantError('');
     setExpandedAccordions({});
     setLoading(true);
@@ -111,9 +113,9 @@ export default function ProductDetail() {
 
   const variantPrice =
     selectedVariant &&
-    selectedVariant.price != null &&
-    Number.isFinite(Number(selectedVariant.price)) &&
-    Number(selectedVariant.price) > 0
+      selectedVariant.price != null &&
+      Number.isFinite(Number(selectedVariant.price)) &&
+      Number(selectedVariant.price) > 0
       ? Number(selectedVariant.price)
       : null;
   const displayedPrice = variantPrice ?? effectivePrice;
@@ -121,9 +123,9 @@ export default function ProductDetail() {
 
   const variantStock =
     selectedVariant &&
-    selectedVariant.stock != null &&
-    Number.isSafeInteger(Number(selectedVariant.stock)) &&
-    Number(selectedVariant.stock) >= 0
+      selectedVariant.stock != null &&
+      Number.isSafeInteger(Number(selectedVariant.stock)) &&
+      Number(selectedVariant.stock) >= 0
       ? Number(selectedVariant.stock)
       : null;
 
@@ -227,23 +229,23 @@ export default function ProductDetail() {
       <div className="site-container">
 
         {/* Breadcrumb Navigation */}
-        <nav className="flex items-center gap-1.5 text-xs text-neutral-500 font-['Inter'] mb-4 sm:mb-6 select-none flex-wrap">
-          <Link to="/" className="hover:text-black transition-colors">
+        <nav className="flex items-center gap-2 text-sm text-[#777777] font-body mb-5 sm:mb-6 select-none flex-wrap">
+          <Link to="/" className="hover:text-[#2F941B] transition-colors">
             Home
           </Link>
-          <ChevronRight className="w-3.5 h-3.5 text-neutral-400" />
-          <Link to="/products" className="hover:text-black transition-colors">
+          <ChevronRight className="w-4 h-4 text-[#CCCCCC]" />
+          <Link to="/products" className="hover:text-[#2F941B] transition-colors">
             Catalog
           </Link>
-          <ChevronRight className="w-3.5 h-3.5 text-neutral-400" />
+          <ChevronRight className="w-4 h-4 text-[#CCCCCC]" />
           <Link
             to={`/products?category=${encodeURIComponent(product.category)}`}
-            className="hover:text-black transition-colors truncate max-w-[160px] sm:max-w-[200px]"
+            className="hover:text-[#2F941B] transition-colors truncate max-w-[200px] sm:max-w-[280px]"
           >
             {product.categoryName || product.category}
           </Link>
-          <ChevronRight className="w-3.5 h-3.5 text-neutral-400" />
-          <span className="text-black font-semibold truncate max-w-[180px] sm:max-w-[240px]">
+          <ChevronRight className="w-4 h-4 text-[#CCCCCC]" />
+          <span className="text-[#222222] font-bold truncate max-w-[200px] sm:max-w-[300px]">
             {product.name}
           </span>
         </nav>
@@ -324,7 +326,7 @@ export default function ProductDetail() {
                     )}
 
                     {discountPercent > 0 && (
-                      <span className="absolute top-3.5 left-3.5 bg-amber-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-md shadow-xs z-10">
+                      <span className="absolute top-3.5 left-3.5 bg-[#FFD000] text-[#222222] text-[11px] font-bold px-2.5 py-1 rounded shadow-xs z-10">
                         {discountPercent}% OFF
                       </span>
                     )}
@@ -353,11 +355,10 @@ export default function ProductDetail() {
                               key={idx}
                               type="button"
                               onClick={() => setSelectedImage(imgSrc)}
-                              className={`relative w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 rounded-xl bg-neutral-50 p-1.5 overflow-hidden transition-all duration-200 cursor-pointer ${
-                                isSelected
-                                  ? 'border-2 border-[#D4AF37] ring-2 ring-[#D4AF37]/30 shadow-xs'
-                                  : 'border border-neutral-200 hover:border-neutral-400 opacity-75 hover:opacity-100'
-                              }`}
+                              className={`relative w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 rounded-xl bg-neutral-50 p-1.5 overflow-hidden transition-all duration-200 cursor-pointer ${isSelected
+                                ? 'border-2 border-[#D4AF37] ring-2 ring-[#D4AF37]/30 shadow-xs'
+                                : 'border border-neutral-200 hover:border-neutral-400 opacity-75 hover:opacity-100'
+                                }`}
                               aria-label={`View product image ${idx + 1}`}
                             >
                               <img
@@ -482,136 +483,238 @@ export default function ProductDetail() {
                 </div>
               </div>
 
-              {/* Color Swatches (shown when variants have colorHex or colorName) */}
-              {hasColorVariants && (
-                <div className="space-y-2">
-                  <label className="block text-xs font-bold text-neutral-900 uppercase tracking-wide font-['Manrope']">
-                    Color
-                    {selectedVariant && (selectedVariant.colorName || selectedVariant.name) && (
-                      <span className="ml-2 text-neutral-600 font-semibold normal-case">
-                        — {selectedVariant.colorName || selectedVariant.name}
-                      </span>
-                    )}
-                  </label>
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    {variantsList
-                      .filter(v => Boolean(v.colorHex || v.colorName))
-                      .map((variant, idx) => {
-                        const isSelected =
-                          selectedVariant &&
-                          (selectedVariant._id
-                            ? selectedVariant._id === variant._id
-                            : getVariantLabel(selectedVariant) === getVariantLabel(variant));
-                        const swatchColor = variant.colorHex || '#e5e7eb';
-                        return (
-                          <button
-                            key={variant._id || `color-${idx}`}
-                            type="button"
-                            onClick={() => {
-                              setSelectedVariant(variant);
-                              setVariantError('');
-                              const vImg = resolveVariantImageSrc(variant.image);
-                              if (vImg) {
-                                setSelectedImage(vImg);
-                              } else {
-                                setSelectedImage(product.primaryImage || product.image || '');
-                              }
-                              if (variant.stock != null && Number.isSafeInteger(Number(variant.stock)) && quantity > Number(variant.stock)) {
-                                setQuantity(Math.max(1, Number(variant.stock)));
-                              }
-                            }}
-                            title={variant.colorName || variant.name}
-                            aria-label={`Select color ${variant.colorName || variant.name}`}
-                            className={`w-8 h-8 rounded-full border transition-all cursor-pointer ${
-                              isSelected
-                                ? 'border-black ring-2 ring-black ring-offset-2 scale-105'
-                                : 'border-neutral-300 hover:border-black hover:scale-105'
-                            }`}
-                            style={{ backgroundColor: swatchColor }}
-                          />
-                        );
-                      })}
-                  </div>
-                </div>
-              )}
-
-              {/* Select Variant / Packaging */}
-              {hasVariants ? (
-                <div className="space-y-2">
-                  <label className="block text-xs font-bold text-neutral-900 uppercase tracking-wide font-['Manrope']">
-                    Select Variant / Packaging
-                    {selectedVariant && (
-                      <span className="ml-2 text-neutral-600 font-semibold normal-case">
-                        — {getVariantLabel(selectedVariant)}
-                      </span>
-                    )}
-                  </label>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {variantsList.map((variant, idx) => {
-                      const label = getVariantLabel(variant);
-                      const isSelected =
-                        selectedVariant &&
-                        (selectedVariant._id
-                          ? selectedVariant._id === variant._id
-                          : getVariantLabel(selectedVariant) === label);
-                      return (
-                        <button
-                          key={variant._id || `${label}-${idx}`}
-                          type="button"
-                          onClick={() => {
-                            setSelectedVariant(variant);
-                            setVariantError('');
-                            const vImg = resolveVariantImageSrc(variant.image);
-                            if (vImg) {
-                              setSelectedImage(vImg);
-                            } else {
-                              setSelectedImage(product.primaryImage || product.image || '');
-                            }
-                            if (variant.stock != null && Number.isSafeInteger(Number(variant.stock)) && quantity > Number(variant.stock)) {
-                              setQuantity(Math.max(1, Number(variant.stock)));
-                            }
-                          }}
-                          className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer border ${
-                            isSelected
-                              ? 'border-black bg-black text-white shadow-xs'
-                              : 'border-neutral-300 bg-white text-black hover:border-black hover:bg-neutral-50'
-                          }`}
-                        >
-                          {label}
-                        </button>
-                      );
-                    })}
-                    <button
-                      type="button"
-                      onClick={clearSelectedVariant}
-                      disabled={!selectedVariant}
-                      aria-label="Clear selected variant"
-                      title="Clear selection"
-                      className={`ml-auto w-7 h-7 rounded-full border flex items-center justify-center text-sm font-bold transition-colors ${
-                        selectedVariant
-                          ? 'border-neutral-300 bg-white text-neutral-700 hover:border-red-500 hover:text-red-600 hover:bg-red-50 cursor-pointer'
-                          : 'border-neutral-200 bg-white text-neutral-300 opacity-50 cursor-not-allowed'
-                      }`}
-                    >
-                      ×
-                    </button>
-                  </div>
+              {/* Independent Attribute Selectors (Multi-Attribute Variations) */}
+              {Array.isArray(product?.attributes) && product.attributes.length > 0 ? (
+                <div className="space-y-4">
+                  {product.attributes.map((attr, attrIdx) => {
+                    const attrName = attr.name || `Attribute ${attrIdx + 1}`;
+                    const isColour = attrName.trim().toLowerCase() === 'colour' || attrName.trim().toLowerCase() === 'color';
+                    const selectedVal = selectedAttributes[attrName] || '';
+                    return (
+                      <div key={attrIdx} className="space-y-2">
+                        <label className="block text-xs font-bold text-neutral-900 uppercase tracking-wide font-['Manrope']">
+                          {attrName}:
+                          {selectedVal && (
+                            <span className="ml-2 text-neutral-600 font-semibold normal-case">
+                              {selectedVal}
+                            </span>
+                          )}
+                        </label>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {(attr.options || []).map((opt, optIdx) => {
+                            const val = opt.label || opt.value || '';
+                            const isSelected = selectedVal === val;
+                            return (
+                              <button
+                                key={optIdx}
+                                type="button"
+                                onClick={() => {
+                                  const nextAttrs = { ...selectedAttributes, [attrName]: val };
+                                  setSelectedAttributes(nextAttrs);
+                                  setVariantError('');
+                                  const allSelected = product.attributes.every(a => Boolean(nextAttrs[a.name]));
+                                  if (allSelected) {
+                                    const match = variantsList.find(v => {
+                                      if (v.isActive === false) return false;
+                                      if (!Array.isArray(v.attributes) || v.attributes.length === 0) return false;
+                                      return product.attributes.every(a => {
+                                        const va = v.attributes.find(item => (item.name || '').toLowerCase() === (a.name || '').toLowerCase());
+                                        return va && va.value === nextAttrs[a.name];
+                                      });
+                                    });
+                                    setSelectedVariant(match || null);
+                                    if (match) {
+                                      const vImg = resolveVariantImageSrc(match.image);
+                                      if (vImg) setSelectedImage(vImg);
+                                    }
+                                  } else {
+                                    setSelectedVariant(null);
+                                  }
+                                }}
+                                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold border transition cursor-pointer ${isSelected
+                                  ? 'border-[#D97706] bg-[#FFFBEB] text-[#92400E] ring-1 ring-[#D97706]'
+                                  : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-400'
+                                  }`}
+                              >
+                                {isColour && opt.colorHex && (
+                                  <span
+                                    className="w-3.5 h-3.5 rounded-full border border-neutral-300 shrink-0"
+                                    style={{ backgroundColor: opt.colorHex }}
+                                  />
+                                )}
+                                <span>{val}</span>
+                                {isSelected && (
+                                  <span
+                                    role="button"
+                                    tabIndex={0}
+                                    aria-label={`Clear ${attrName} selection`}
+                                    title={`Clear ${attrName}`}
+                                    onClick={e => {
+                                      e.stopPropagation();
+                                      const nextAttrs = { ...selectedAttributes };
+                                      delete nextAttrs[attrName];
+                                      setSelectedAttributes(nextAttrs);
+                                      setSelectedVariant(null);
+                                      setVariantError('');
+                                    }}
+                                    onKeyDown={e => {
+                                      if (e.key === 'Enter' || e.key === ' ') {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        const nextAttrs = { ...selectedAttributes };
+                                        delete nextAttrs[attrName];
+                                        setSelectedAttributes(nextAttrs);
+                                        setSelectedVariant(null);
+                                        setVariantError('');
+                                      }
+                                    }}
+                                    className="ml-1 inline-flex items-center justify-center w-4 h-4 rounded-full text-[#92400E] hover:bg-[#FDE68A] hover:text-red-700 font-bold leading-none cursor-pointer"
+                                  >
+                                    ×
+                                  </span>
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
                   {variantError && (
-                    <p className="text-xs font-semibold text-rose-600 mt-1" role="alert">
-                      {variantError}
-                    </p>
+                    <p className="text-xs font-medium text-red-600">{variantError}</p>
                   )}
                 </div>
-              ) : product.size ? (
-                <div>
-                  <label className="block text-xs font-bold text-neutral-800 mb-1.5 uppercase tracking-wide">
-                    Package Size: <span className="text-black font-semibold">{product.size}</span>
-                  </label>
-                  <div className="inline-block px-3 py-1.5 rounded-lg border-2 border-black bg-neutral-50 text-xs font-bold text-black">
-                    {product.size}
-                  </div>
-                </div>
-              ) : null}
+              ) : (
+                <>
+                  {/* Color Swatches (shown when variants have colorHex or colorName) */}
+                  {hasColorVariants && (
+                    <div className="space-y-2">
+                      <label className="block text-xs font-bold text-neutral-900 uppercase tracking-wide font-['Manrope']">
+                        Color
+                        {selectedVariant && (selectedVariant.colorName || selectedVariant.name) && (
+                          <span className="ml-2 text-neutral-600 font-semibold normal-case">
+                            — {selectedVariant.colorName || selectedVariant.name}
+                          </span>
+                        )}
+                      </label>
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        {variantsList
+                          .filter(v => Boolean(v.colorHex || v.colorName))
+                          .map((variant, idx) => {
+                            const isSelected =
+                              selectedVariant &&
+                              (selectedVariant._id
+                                ? selectedVariant._id === variant._id
+                                : getVariantLabel(selectedVariant) === getVariantLabel(variant));
+                            const swatchColor = variant.colorHex || '#e5e7eb';
+                            return (
+                              <button
+                                key={variant._id || `color-${idx}`}
+                                type="button"
+                                onClick={() => {
+                                  setSelectedVariant(variant);
+                                  setVariantError('');
+                                  const vImg = resolveVariantImageSrc(variant.image);
+                                  if (vImg) {
+                                    setSelectedImage(vImg);
+                                  } else {
+                                    setSelectedImage(product.primaryImage || product.image || '');
+                                  }
+                                  if (variant.stock != null && Number.isSafeInteger(Number(variant.stock)) && quantity > Number(variant.stock)) {
+                                    setQuantity(Math.max(1, Number(variant.stock)));
+                                  }
+                                }}
+                                title={variant.colorName || variant.name}
+                                aria-label={`Select color ${variant.colorName || variant.name}`}
+                                className={`w-8 h-8 rounded-full border transition-all cursor-pointer ${isSelected
+                                  ? 'border-black ring-2 ring-black ring-offset-2 scale-105'
+                                  : 'border-neutral-300 hover:border-black hover:scale-105'
+                                  }`}
+                                style={{ backgroundColor: swatchColor }}
+                              />
+                            );
+                          })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Select Variant / Packaging */}
+                  {hasVariants ? (
+                    <div className="space-y-2">
+                      <label className="block text-xs font-bold text-neutral-900 uppercase tracking-wide font-['Manrope']">
+                        Select Variant / Packaging
+                        {selectedVariant && (
+                          <span className="ml-2 text-neutral-600 font-semibold normal-case">
+                            — {getVariantLabel(selectedVariant)}
+                          </span>
+                        )}
+                      </label>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {variantsList.map((variant, idx) => {
+                          const label = getVariantLabel(variant);
+                          const isSelected =
+                            selectedVariant &&
+                            (selectedVariant._id
+                              ? selectedVariant._id === variant._id
+                              : getVariantLabel(selectedVariant) === label);
+                          return (
+                            <button
+                              key={variant._id || `${label}-${idx}`}
+                              type="button"
+                              onClick={() => {
+                                setSelectedVariant(variant);
+                                setVariantError('');
+                                const vImg = resolveVariantImageSrc(variant.image);
+                                if (vImg) {
+                                  setSelectedImage(vImg);
+                                } else {
+                                  setSelectedImage(product.primaryImage || product.image || '');
+                                }
+                                if (variant.stock != null && Number.isSafeInteger(Number(variant.stock)) && quantity > Number(variant.stock)) {
+                                  setQuantity(Math.max(1, Number(variant.stock)));
+                                }
+                              }}
+                              className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer border ${isSelected
+                                ? 'border-black bg-black text-white shadow-xs'
+                                : 'border-neutral-300 bg-white text-black hover:border-black hover:bg-neutral-50'
+                                }`}
+                            >
+                              {label}
+                            </button>
+                          );
+                        })}
+                        <button
+                          type="button"
+                          onClick={clearSelectedVariant}
+                          disabled={!selectedVariant}
+                          aria-label="Clear selected variant"
+                          title="Clear selection"
+                          className={`ml-auto w-7 h-7 rounded-full border flex items-center justify-center text-sm font-bold transition-colors ${selectedVariant
+                            ? 'border-neutral-300 bg-white text-neutral-700 hover:border-red-500 hover:text-red-600 hover:bg-red-50 cursor-pointer'
+                            : 'border-neutral-200 bg-white text-neutral-300 opacity-50 cursor-not-allowed'
+                            }`}
+                        >
+                          ×
+                        </button>
+                      </div>
+                      {variantError && (
+                        <p className="text-xs font-semibold text-rose-600 mt-1" role="alert">
+                          {variantError}
+                        </p>
+                      )}
+                    </div>
+                  ) : product.size ? (
+                    <div>
+                      <label className="block text-xs font-bold text-neutral-800 mb-1.5 uppercase tracking-wide">
+                        Package Size: <span className="text-black font-semibold">{product.size}</span>
+                      </label>
+                      <div className="inline-block px-3 py-1.5 rounded-lg border-2 border-black bg-neutral-50 text-xs font-bold text-black">
+                        {product.size}
+                      </div>
+                    </div>
+                  ) : null}
+                </>
+              )}
 
               {/* Short Description */}
               {product.shortDescription && (
@@ -665,12 +768,12 @@ export default function ProductDetail() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                       <button
                         onClick={handleAddToCart}
-                        className="w-full bg-[#f4f4f2] hover:bg-neutral-200 text-black font-semibold text-xs sm:text-sm py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 border border-neutral-300 transition-all cursor-pointer active:scale-98"
+                        className="w-full bg-[#328F1B] hover:bg-[#287515] text-white font-semibold text-sm py-3.5 px-4 rounded-lg flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98 shadow-xs"
                       >
                         {addedNotice ? (
                           <>
-                            <Check className="w-4 h-4 text-emerald-600" />
-                            <span className="text-emerald-700 font-bold">Added to Cart!</span>
+                            <Check className="w-4 h-4 text-white" />
+                            <span className="font-bold">Added to Cart!</span>
                           </>
                         ) : (
                           <>
@@ -682,9 +785,9 @@ export default function ProductDetail() {
 
                       <button
                         onClick={handleBuyNow}
-                        className="w-full bg-black hover:bg-neutral-900 text-[#ffdf9c] font-bold text-xs sm:text-sm py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98 shadow-md"
+                        className="w-full bg-white hover:bg-[#F7F7F7] text-[#222222] border border-[#E5E5E5] hover:border-[#CCCCCC] font-bold text-sm py-3.5 px-4 rounded-lg flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98"
                       >
-                        <ShoppingCart className="w-4 h-4 text-[#ffdf9c]" />
+                        <ShoppingCart className="w-4 h-4 text-[#2F941B]" />
                         <span>Buy Now</span>
                       </button>
                     </div>
@@ -700,451 +803,435 @@ export default function ProductDetail() {
                 )}
               </div>
 
-              {/* WhatsApp Technical Assistance Button */}
-              <div className="pt-2">
-                <a
-                  href={`https://wa.me/919738893424?text=${encodeURIComponent(
-                    `Hi NS Stone Chemicals, I have a question regarding: ${product.name}`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full py-2.5 px-4 rounded-xl border border-emerald-300 bg-emerald-50/70 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
-                >
-                  <MessageCircle className="w-4 h-4 text-[#25D366] fill-[#25D366]" />
-                  <span>Ask a Product Specialist on WhatsApp</span>
-                </a>
-              </div>
-
               {/* HomeRun-Style Expandable Product Information Accordion */}
               <div className="mt-4 bg-white rounded-xl border border-[#e2e3e1] divide-y divide-neutral-200 overflow-hidden">
-          {[
-            {
-              key: 'description',
-              title: 'Full Description & Overview',
-              render: () => {
-                const overview = product.productOverview?.trim();
-                const desc = product.description?.trim();
-                if (!overview && !desc) {
-                  return <p className="text-[14px] text-neutral-500">Information not available</p>;
-                }
-                return (
-                  <div className="space-y-3 text-[14px] sm:text-[15px] text-neutral-700 leading-relaxed">
-                    {overview && <p className="whitespace-pre-line">{overview}</p>}
-                    {desc && desc !== overview && <p className="whitespace-pre-line">{desc}</p>}
-                  </div>
-                );
-              }
-            },
-            {
-              key: 'applications',
-              title: 'Applications & Uses',
-              render: () => {
-                const appDesc = (product.applicationsInfo?.description || product.applications || '').trim();
-                const appUses = Array.isArray(product.applicationsInfo?.uses)
-                  ? product.applicationsInfo.uses.filter(Boolean)
-                  : [];
-                const appInstructions = (product.applicationsInfo?.instructions || '').trim();
-                if (!appDesc && appUses.length === 0 && !appInstructions) {
-                  return <p className="text-[14px] text-neutral-500">Information not available</p>;
-                }
-                return (
-                  <div className="space-y-3.5 text-[14px] sm:text-[15px] text-neutral-700 leading-relaxed">
-                    {appDesc && <p className="whitespace-pre-line">{appDesc}</p>}
-                    {appUses.length > 0 && (
-                      <div>
-                        <span className="font-['Manrope'] font-semibold text-xs uppercase tracking-wider text-neutral-500 block mb-1.5">
-                          Suitable Applications
-                        </span>
-                        <ul className="space-y-1.5">
-                          {appUses.map((u, idx) => (
-                            <li key={idx} className="flex items-start gap-2">
-                              <Check className="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" />
-                              <span>{u}</span>
+                {[
+                  {
+                    key: 'description',
+                    title: 'Full Description & Overview',
+                    render: () => {
+                      const overview = product.productOverview?.trim();
+                      const desc = product.description?.trim();
+                      if (!overview && !desc) {
+                        return <p className="text-[14px] text-neutral-500">Information not available</p>;
+                      }
+                      return (
+                        <div className="space-y-3 text-[14px] sm:text-[15px] text-neutral-700 leading-relaxed">
+                          {overview && <p className="whitespace-pre-line">{overview}</p>}
+                          {desc && desc !== overview && <p className="whitespace-pre-line">{desc}</p>}
+                        </div>
+                      );
+                    }
+                  },
+                  {
+                    key: 'applications',
+                    title: 'Applications & Uses',
+                    render: () => {
+                      const appDesc = (product.applicationsInfo?.description || product.applications || '').trim();
+                      const appUses = Array.isArray(product.applicationsInfo?.uses)
+                        ? product.applicationsInfo.uses.filter(Boolean)
+                        : [];
+                      const appInstructions = (product.applicationsInfo?.instructions || '').trim();
+                      if (!appDesc && appUses.length === 0 && !appInstructions) {
+                        return <p className="text-[14px] text-neutral-500">Information not available</p>;
+                      }
+                      return (
+                        <div className="space-y-3.5 text-[14px] sm:text-[15px] text-neutral-700 leading-relaxed">
+                          {appDesc && <p className="whitespace-pre-line">{appDesc}</p>}
+                          {appUses.length > 0 && (
+                            <div>
+                              <span className="font-['Manrope'] font-semibold text-xs uppercase tracking-wider text-neutral-500 block mb-1.5">
+                                Suitable Applications
+                              </span>
+                              <ul className="space-y-1.5">
+                                {appUses.map((u, idx) => (
+                                  <li key={idx} className="flex items-start gap-2">
+                                    <Check className="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" />
+                                    <span>{u}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                          {appInstructions && (
+                            <div>
+                              <span className="font-['Manrope'] font-semibold text-xs uppercase tracking-wider text-neutral-500 block mb-1">
+                                Usage Instructions
+                              </span>
+                              <p className="whitespace-pre-line text-neutral-700 bg-neutral-50 p-3 rounded-lg border border-neutral-200">
+                                {appInstructions}
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    }
+                  },
+                  {
+                    key: 'features',
+                    title: 'Product Features',
+                    render: () => {
+                      const feats =
+                        Array.isArray(product.keyFeatures) && product.keyFeatures.length > 0
+                          ? product.keyFeatures
+                          : Array.isArray(product.features) && product.features.length > 0
+                            ? product.features
+                            : [];
+                      const cleanFeats = feats.filter(Boolean);
+                      if (cleanFeats.length === 0) {
+                        return <p className="text-[14px] text-neutral-500">Information not available</p>;
+                      }
+                      return (
+                        <ul className="space-y-2">
+                          {cleanFeats.map((item, idx) => (
+                            <li key={idx} className="flex items-start gap-2.5 text-[14px] sm:text-[15px] text-neutral-700 leading-relaxed">
+                              <Check className="w-4 h-4 text-emerald-600 mt-1 flex-shrink-0" />
+                              <span>{item}</span>
                             </li>
                           ))}
                         </ul>
-                      </div>
-                    )}
-                    {appInstructions && (
-                      <div>
-                        <span className="font-['Manrope'] font-semibold text-xs uppercase tracking-wider text-neutral-500 block mb-1">
-                          Usage Instructions
-                        </span>
-                        <p className="whitespace-pre-line text-neutral-700 bg-neutral-50 p-3 rounded-lg border border-neutral-200">
-                          {appInstructions}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                );
-              }
-            },
-            {
-              key: 'features',
-              title: 'Product Features',
-              render: () => {
-                const feats =
-                  Array.isArray(product.keyFeatures) && product.keyFeatures.length > 0
-                    ? product.keyFeatures
-                    : Array.isArray(product.features) && product.features.length > 0
-                      ? product.features
-                      : [];
-                const cleanFeats = feats.filter(Boolean);
-                if (cleanFeats.length === 0) {
-                  return <p className="text-[14px] text-neutral-500">Information not available</p>;
-                }
-                return (
-                  <ul className="space-y-2">
-                    {cleanFeats.map((item, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5 text-[14px] sm:text-[15px] text-neutral-700 leading-relaxed">
-                        <Check className="w-4 h-4 text-emerald-600 mt-1 flex-shrink-0" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                );
-              }
-            },
-            {
-              key: 'specs',
-              title: 'Technical Specifications',
-              render: () => {
-                const specs = Array.isArray(product.technicalSpecifications)
-                  ? product.technicalSpecifications.filter(s => s && s.name && s.value)
-                  : [];
-                if (specs.length === 0) {
-                  return <p className="text-[14px] text-neutral-500">Information not available</p>;
-                }
-                return (
-                  <div className="overflow-hidden border border-neutral-200 rounded-lg">
-                    <table className="w-full text-left border-collapse text-xs sm:text-[13px]">
-                      <tbody className="divide-y divide-neutral-200">
-                        {specs.map((spec, idx) => (
-                          <tr key={idx} className={idx % 2 === 0 ? 'bg-neutral-50/70' : 'bg-white'}>
-                            <td className="py-2.5 px-3.5 font-medium text-neutral-600 w-2/5">{spec.name}</td>
-                            <td className="py-2.5 px-3.5 font-semibold text-[#111111]">{spec.value}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                );
-              }
-            },
-            {
-              key: 'shipping',
-              title: 'Shipping & Returns Policy',
-              render: () => {
-                const shipping = product.shippingReturns?.shipping?.trim();
-                const delivery = product.shippingReturns?.delivery?.trim();
-                const returns = product.shippingReturns?.returns?.trim();
-                const warranty = product.shippingReturns?.warranty?.trim();
-                if (!shipping && !delivery && !returns && !warranty) {
-                  return <p className="text-[14px] text-neutral-500">Information not available</p>;
-                }
-                return (
-                  <div className="space-y-2.5 text-[14px] sm:text-[15px] text-neutral-700 leading-relaxed">
-                    {shipping && (
-                      <div>
-                        <span className="font-['Manrope'] font-semibold text-xs uppercase tracking-wider text-neutral-500 block">
-                          Shipping &amp; Dispatch
-                        </span>
-                        <p>{shipping}</p>
-                      </div>
-                    )}
-                    {delivery && (
-                      <div>
-                        <span className="font-['Manrope'] font-semibold text-xs uppercase tracking-wider text-neutral-500 block">
-                          Delivery Timeframes
-                        </span>
-                        <p>{delivery}</p>
-                      </div>
-                    )}
-                    {returns && (
-                      <div>
-                        <span className="font-['Manrope'] font-semibold text-xs uppercase tracking-wider text-neutral-500 block">
-                          Return Policy
-                        </span>
-                        <p>{returns}</p>
-                      </div>
-                    )}
-                    {warranty && (
-                      <div>
-                        <span className="font-['Manrope'] font-semibold text-xs uppercase tracking-wider text-neutral-500 block">
-                          Warranty / Guarantee
-                        </span>
-                        <p>{warranty}</p>
-                      </div>
-                    )}
-                  </div>
-                );
-              }
-            }
-          ].map(section => {
-            const isExpanded = Boolean(expandedAccordions[section.key]);
-            return (
-              <div key={section.key} className="bg-white">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setExpandedAccordions(prev => ({
-                      ...prev,
-                      [section.key]: !prev[section.key]
-                    }))
+                      );
+                    }
+                  },
+                  {
+                    key: 'specs',
+                    title: 'Technical Specifications',
+                    render: () => {
+                      const specs = Array.isArray(product.technicalSpecifications)
+                        ? product.technicalSpecifications.filter(s => s && s.name && s.value)
+                        : [];
+                      if (specs.length === 0) {
+                        return <p className="text-[14px] text-neutral-500">Information not available</p>;
+                      }
+                      return (
+                        <div className="overflow-hidden border border-neutral-200 rounded-lg">
+                          <table className="w-full text-left border-collapse text-xs sm:text-[13px]">
+                            <tbody className="divide-y divide-neutral-200">
+                              {specs.map((spec, idx) => (
+                                <tr key={idx} className={idx % 2 === 0 ? 'bg-neutral-50/70' : 'bg-white'}>
+                                  <td className="py-2.5 px-3.5 font-medium text-neutral-600 w-2/5">{spec.name}</td>
+                                  <td className="py-2.5 px-3.5 font-semibold text-[#111111]">{spec.value}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      );
+                    }
+                  },
+                  {
+                    key: 'shipping',
+                    title: 'Shipping & Returns Policy',
+                    render: () => {
+                      const shipping = product.shippingReturns?.shipping?.trim();
+                      const delivery = product.shippingReturns?.delivery?.trim();
+                      const returns = product.shippingReturns?.returns?.trim();
+                      const warranty = product.shippingReturns?.warranty?.trim();
+                      if (!shipping && !delivery && !returns && !warranty) {
+                        return <p className="text-[14px] text-neutral-500">Information not available</p>;
+                      }
+                      return (
+                        <div className="space-y-2.5 text-[14px] sm:text-[15px] text-neutral-700 leading-relaxed">
+                          {shipping && (
+                            <div>
+                              <span className="font-['Manrope'] font-semibold text-xs uppercase tracking-wider text-neutral-500 block">
+                                Shipping &amp; Dispatch
+                              </span>
+                              <p>{shipping}</p>
+                            </div>
+                          )}
+                          {delivery && (
+                            <div>
+                              <span className="font-['Manrope'] font-semibold text-xs uppercase tracking-wider text-neutral-500 block">
+                                Delivery Timeframes
+                              </span>
+                              <p>{delivery}</p>
+                            </div>
+                          )}
+                          {returns && (
+                            <div>
+                              <span className="font-['Manrope'] font-semibold text-xs uppercase tracking-wider text-neutral-500 block">
+                                Return Policy
+                              </span>
+                              <p>{returns}</p>
+                            </div>
+                          )}
+                          {warranty && (
+                            <div>
+                              <span className="font-['Manrope'] font-semibold text-xs uppercase tracking-wider text-neutral-500 block">
+                                Warranty / Guarantee
+                              </span>
+                              <p>{warranty}</p>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    }
                   }
-                  className="w-full px-5 sm:px-7 py-4 sm:py-5 flex items-center justify-between text-left hover:bg-neutral-50/70 transition-colors cursor-pointer"
-                  aria-expanded={isExpanded}
-                >
-                  <span className="font-['Manrope'] font-semibold text-[16px] sm:text-[18px] text-[#171717]">
-                    {section.title}
-                  </span>
-                  <ChevronDown
-                    className={`w-5 h-5 text-neutral-500 transition-transform duration-200 flex-shrink-0 ${
-                      isExpanded ? 'rotate-180 text-black' : ''
-                    }`}
-                  />
-                </button>
-                {isExpanded && (
-                  <div className="px-5 sm:px-7 pb-5 pt-1 font-['Inter']">
-                    {section.render()}
-                  </div>
-                )}
+                ].map(section => {
+                  const isExpanded = Boolean(expandedAccordions[section.key]);
+                  return (
+                    <div key={section.key} className="bg-white">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedAccordions(prev => ({
+                            ...prev,
+                            [section.key]: !prev[section.key]
+                          }))
+                        }
+                        className="w-full px-5 sm:px-7 py-4 sm:py-5 flex items-center justify-between text-left hover:bg-neutral-50/70 transition-colors cursor-pointer"
+                        aria-expanded={isExpanded}
+                      >
+                        <span className="font-['Manrope'] font-semibold text-[16px] sm:text-[18px] text-[#171717]">
+                          {section.title}
+                        </span>
+                        <ChevronDown
+                          className={`w-5 h-5 text-neutral-500 transition-transform duration-200 flex-shrink-0 ${isExpanded ? 'rotate-180 text-black' : ''
+                            }`}
+                        />
+                      </button>
+                      {isExpanded && (
+                        <div className="px-5 sm:px-7 pb-5 pt-1 font-['Inter']">
+                          {section.render()}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
-            );
-          })}
-        </div>
             </div>
           </div>
         </div>
 
         {/* Old tabs removed */ false && (
-        <div className="mt-8 sm:mt-12 bg-white rounded-2xl border border-[#e2e3e1] p-5 sm:p-8 shadow-2xs">
-          <div className="flex items-center gap-4 sm:gap-6 border-b border-neutral-200 pb-3 overflow-x-auto text-xs sm:text-sm font-semibold select-none">
-            <button
-              onClick={() => setActiveTab('description')}
-              className={`pb-2 border-b-2 whitespace-nowrap cursor-pointer transition-colors ${activeTab === 'description' ? 'border-black text-black' : 'border-transparent text-neutral-400 hover:text-black'
-                }`}
-            >
-              Full Description
-            </button>
-            <button
-              onClick={() => setActiveTab('applications')}
-              className={`pb-2 border-b-2 whitespace-nowrap cursor-pointer transition-colors ${activeTab === 'applications' ? 'border-black text-black' : 'border-transparent text-neutral-400 hover:text-black'
-                }`}
-            >
-              Applications &amp; Uses
-            </button>
-            <button
-              onClick={() => setActiveTab('features')}
-              className={`pb-2 border-b-2 whitespace-nowrap cursor-pointer transition-colors ${activeTab === 'features' ? 'border-black text-black' : 'border-transparent text-neutral-400 hover:text-black'
-                }`}
-            >
-              Product Features
-            </button>
-            <button
-              onClick={() => setActiveTab('specs')}
-              className={`pb-2 border-b-2 whitespace-nowrap cursor-pointer transition-colors ${activeTab === 'specs' ? 'border-black text-black' : 'border-transparent text-neutral-400 hover:text-black'
-                }`}
-            >
-              Technical Specifications
-            </button>
-            <button
-              onClick={() => setActiveTab('shipping')}
-              className={`pb-2 border-b-2 whitespace-nowrap cursor-pointer transition-colors ${activeTab === 'shipping' ? 'border-black text-black' : 'border-transparent text-neutral-400 hover:text-black'
-                }`}
-            >
-              Shipping &amp; Returns
-            </button>
-          </div>
+          <div className="mt-8 sm:mt-12 bg-white rounded-2xl border border-[#e2e3e1] p-5 sm:p-8 shadow-2xs">
+            <div className="flex items-center gap-4 sm:gap-6 border-b border-neutral-200 pb-3 overflow-x-auto text-xs sm:text-sm font-semibold select-none">
+              <button
+                onClick={() => setActiveTab('description')}
+                className={`pb-2 border-b-2 whitespace-nowrap cursor-pointer transition-colors ${activeTab === 'description' ? 'border-black text-black' : 'border-transparent text-neutral-400 hover:text-black'
+                  }`}
+              >
+                Full Description
+              </button>
+              <button
+                onClick={() => setActiveTab('applications')}
+                className={`pb-2 border-b-2 whitespace-nowrap cursor-pointer transition-colors ${activeTab === 'applications' ? 'border-black text-black' : 'border-transparent text-neutral-400 hover:text-black'
+                  }`}
+              >
+                Applications &amp; Uses
+              </button>
+              <button
+                onClick={() => setActiveTab('features')}
+                className={`pb-2 border-b-2 whitespace-nowrap cursor-pointer transition-colors ${activeTab === 'features' ? 'border-black text-black' : 'border-transparent text-neutral-400 hover:text-black'
+                  }`}
+              >
+                Product Features
+              </button>
+              <button
+                onClick={() => setActiveTab('specs')}
+                className={`pb-2 border-b-2 whitespace-nowrap cursor-pointer transition-colors ${activeTab === 'specs' ? 'border-black text-black' : 'border-transparent text-neutral-400 hover:text-black'
+                  }`}
+              >
+                Technical Specifications
+              </button>
+              <button
+                onClick={() => setActiveTab('shipping')}
+                className={`pb-2 border-b-2 whitespace-nowrap cursor-pointer transition-colors ${activeTab === 'shipping' ? 'border-black text-black' : 'border-transparent text-neutral-400 hover:text-black'
+                  }`}
+              >
+                Shipping &amp; Returns
+              </button>
+            </div>
 
-          <div className="pt-5 text-xs sm:text-sm text-neutral-600 leading-relaxed font-['Inter']">
-            {/* Tab 1: Full Description (Product Overview + Key Features) */}
-            {activeTab === 'description' && (
-              <div className="space-y-5">
-                <div>
-                  <h4 className="font-['Manrope'] font-bold text-sm sm:text-base text-black mb-2">
-                    Product Overview
-                  </h4>
-                  <p className="whitespace-pre-line text-neutral-700 leading-relaxed">
-                    {product.productOverview || product.description || product.shortDescription || 'No detailed product overview is available.'}
-                  </p>
-                </div>
-
-                {((Array.isArray(product.keyFeatures) && product.keyFeatures.length > 0) ||
-                  (Array.isArray(product.features) && product.features.length > 0)) && (
-                  <div className="pt-2 border-t border-neutral-100">
-                    <h5 className="font-['Manrope'] font-bold text-xs uppercase tracking-wider text-black mb-2.5">
-                      Key Highlights
-                    </h5>
-                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-neutral-700">
-                      {(product.keyFeatures?.length ? product.keyFeatures : product.features).map((feat, i) => (
-                        <li key={i} className="flex items-start gap-2">
-                          <Check className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
-                          <span>{feat}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Tab 2: Applications & Uses */}
-            {activeTab === 'applications' && (
-              <div className="space-y-4">
-                <div>
-                  <h4 className="font-['Manrope'] font-bold text-sm sm:text-base text-black mb-1.5">
-                    Suitable Applications &amp; Uses
-                  </h4>
-                  <p className="whitespace-pre-line text-neutral-700 leading-relaxed">
-                    {product.applicationsInfo?.description || product.applications || 'No application details specified.'}
-                  </p>
-                </div>
-
-                {Array.isArray(product.applicationsInfo?.uses) && product.applicationsInfo.uses.length > 0 && (
-                  <div className="pt-2">
-                    <h5 className="font-['Manrope'] font-bold text-xs uppercase tracking-wider text-black mb-2">
-                      Recommended Substrates &amp; Areas
-                    </h5>
-                    <ul className="space-y-1.5">
-                      {product.applicationsInfo.uses.map((useItem, i) => (
-                        <li key={i} className="flex items-start gap-2 text-neutral-700">
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-600 mt-1.5 flex-shrink-0" />
-                          <span>{useItem}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {product.applicationsInfo?.instructions && (
-                  <div className="p-3.5 rounded-xl bg-neutral-50 border border-neutral-200 mt-3">
-                    <h5 className="font-['Manrope'] font-bold text-xs uppercase tracking-wider text-black mb-1">
-                      Usage &amp; Application Guidelines
-                    </h5>
-                    <p className="whitespace-pre-line text-neutral-700 text-xs sm:text-[13px] leading-relaxed">
-                      {product.applicationsInfo.instructions}
+            <div className="pt-5 text-xs sm:text-sm text-neutral-600 leading-relaxed font-['Inter']">
+              {/* Tab 1: Full Description (Product Overview + Key Features) */}
+              {activeTab === 'description' && (
+                <div className="space-y-5">
+                  <div>
+                    <h4 className="font-['Manrope'] font-bold text-sm sm:text-base text-black mb-2">
+                      Product Overview
+                    </h4>
+                    <p className="whitespace-pre-line text-neutral-700 leading-relaxed">
+                      {product.productOverview || product.description || product.shortDescription || 'No detailed product overview is available.'}
                     </p>
                   </div>
-                )}
-              </div>
-            )}
 
-            {/* Tab 3: Product Features */}
-            {activeTab === 'features' && (
-              <div className="space-y-3">
-                <h4 className="font-['Manrope'] font-bold text-sm sm:text-base text-black mb-2">
-                  Comprehensive Feature List
-                </h4>
-                {((Array.isArray(product.features) && product.features.length > 0) ||
-                  (Array.isArray(product.keyFeatures) && product.keyFeatures.length > 0)) ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {(product.features?.length ? product.features : product.keyFeatures).map((feat, i) => (
-                      <div key={i} className="flex items-start gap-2.5 p-2.5 rounded-lg bg-neutral-50 border border-neutral-100">
-                        <Check className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
-                        <span className="text-neutral-800 font-medium">{feat}</span>
+                  {((Array.isArray(product.keyFeatures) && product.keyFeatures.length > 0) ||
+                    (Array.isArray(product.features) && product.features.length > 0)) && (
+                      <div className="pt-2 border-t border-neutral-100">
+                        <h5 className="font-['Manrope'] font-bold text-xs uppercase tracking-wider text-black mb-2.5">
+                          Key Highlights
+                        </h5>
+                        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-neutral-700">
+                          {(product.keyFeatures?.length ? product.keyFeatures : product.features).map((feat, i) => (
+                            <li key={i} className="flex items-start gap-2">
+                              <Check className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
+                              <span>{feat}</span>
+                            </li>
+                          ))}
+                        </ul>
                       </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-neutral-500 italic">No specific features listed for this product.</p>
-                )}
-              </div>
-            )}
+                    )}
+                </div>
+              )}
 
-            {/* Tab 4: Technical Specifications */}
-            {activeTab === 'specs' && (
-              <div className="space-y-4 max-w-2xl">
-                <h4 className="font-['Manrope'] font-bold text-sm sm:text-base text-black mb-2">
-                  Technical Specifications &amp; Attributes
-                </h4>
-                <div className="border border-neutral-200 rounded-xl overflow-hidden shadow-2xs">
-                  <table className="w-full text-left text-xs sm:text-[13px]">
-                    <tbody className="divide-y divide-neutral-100">
-                      <tr className="bg-neutral-50/50">
-                        <td className="py-2.5 px-4 font-medium text-neutral-500 w-1/3">Brand</td>
-                        <td className="py-2.5 px-4 font-semibold text-black">{product.brand || 'NS Stone Chemicals'}</td>
-                      </tr>
-                      <tr>
-                        <td className="py-2.5 px-4 font-medium text-neutral-500">Category</td>
-                        <td className="py-2.5 px-4 font-semibold text-black">{product.categoryName || product.category}</td>
-                      </tr>
-                      {product.sku && (
+              {/* Tab 2: Applications & Uses */}
+              {activeTab === 'applications' && (
+                <div className="space-y-4">
+                  <div>
+                    <h4 className="font-['Manrope'] font-bold text-sm sm:text-base text-black mb-1.5">
+                      Suitable Applications &amp; Uses
+                    </h4>
+                    <p className="whitespace-pre-line text-neutral-700 leading-relaxed">
+                      {product.applicationsInfo?.description || product.applications || 'No application details specified.'}
+                    </p>
+                  </div>
+
+                  {Array.isArray(product.applicationsInfo?.uses) && product.applicationsInfo.uses.length > 0 && (
+                    <div className="pt-2">
+                      <h5 className="font-['Manrope'] font-bold text-xs uppercase tracking-wider text-black mb-2">
+                        Recommended Substrates &amp; Areas
+                      </h5>
+                      <ul className="space-y-1.5">
+                        {product.applicationsInfo.uses.map((useItem, i) => (
+                          <li key={i} className="flex items-start gap-2 text-neutral-700">
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-600 mt-1.5 flex-shrink-0" />
+                            <span>{useItem}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {product.applicationsInfo?.instructions && (
+                    <div className="p-3.5 rounded-xl bg-neutral-50 border border-neutral-200 mt-3">
+                      <h5 className="font-['Manrope'] font-bold text-xs uppercase tracking-wider text-black mb-1">
+                        Usage &amp; Application Guidelines
+                      </h5>
+                      <p className="whitespace-pre-line text-neutral-700 text-xs sm:text-[13px] leading-relaxed">
+                        {product.applicationsInfo.instructions}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Tab 3: Product Features */}
+              {activeTab === 'features' && (
+                <div className="space-y-3">
+                  <h4 className="font-['Manrope'] font-bold text-sm sm:text-base text-black mb-2">
+                    Comprehensive Feature List
+                  </h4>
+                  {((Array.isArray(product.features) && product.features.length > 0) ||
+                    (Array.isArray(product.keyFeatures) && product.keyFeatures.length > 0)) ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {(product.features?.length ? product.features : product.keyFeatures).map((feat, i) => (
+                        <div key={i} className="flex items-start gap-2.5 p-2.5 rounded-lg bg-neutral-50 border border-neutral-100">
+                          <Check className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
+                          <span className="text-neutral-800 font-medium">{feat}</span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-neutral-500 italic">No specific features listed for this product.</p>
+                  )}
+                </div>
+              )}
+
+              {/* Tab 4: Technical Specifications */}
+              {activeTab === 'specs' && (
+                <div className="space-y-4 max-w-2xl">
+                  <h4 className="font-['Manrope'] font-bold text-sm sm:text-base text-black mb-2">
+                    Technical Specifications &amp; Attributes
+                  </h4>
+                  <div className="border border-neutral-200 rounded-xl overflow-hidden shadow-2xs">
+                    <table className="w-full text-left text-xs sm:text-[13px]">
+                      <tbody className="divide-y divide-neutral-100">
                         <tr className="bg-neutral-50/50">
-                          <td className="py-2.5 px-4 font-medium text-neutral-500">SKU / Code</td>
-                          <td className="py-2.5 px-4 font-mono font-semibold text-black">{product.sku}</td>
+                          <td className="py-2.5 px-4 font-medium text-neutral-500 w-1/3">Brand</td>
+                          <td className="py-2.5 px-4 font-semibold text-black">{product.brand || 'NS Stone Chemicals'}</td>
                         </tr>
-                      )}
-                      {(product.size || product.variants?.length > 0) && (
                         <tr>
-                          <td className="py-2.5 px-4 font-medium text-neutral-500">Available Packaging</td>
-                          <td className="py-2.5 px-4 font-semibold text-black">
-                            {product.size || product.variants?.map(v => v.size || v.name).filter(Boolean).join(', ')}
-                          </td>
+                          <td className="py-2.5 px-4 font-medium text-neutral-500">Category</td>
+                          <td className="py-2.5 px-4 font-semibold text-black">{product.categoryName || product.category}</td>
                         </tr>
-                      )}
-                      {/* Dynamic Technical Specification Rows */}
-                      {Array.isArray(product.technicalSpecifications) && product.technicalSpecifications.length > 0 && (
-                        product.technicalSpecifications.map((spec, sIdx) => (
-                          <tr key={sIdx} className={sIdx % 2 === 0 ? 'bg-neutral-50/50' : ''}>
-                            <td className="py-2.5 px-4 font-medium text-neutral-500">{spec.name}</td>
-                            <td className="py-2.5 px-4 font-semibold text-black">{spec.value}</td>
+                        {product.sku && (
+                          <tr className="bg-neutral-50/50">
+                            <td className="py-2.5 px-4 font-medium text-neutral-500">SKU / Code</td>
+                            <td className="py-2.5 px-4 font-mono font-semibold text-black">{product.sku}</td>
                           </tr>
-                        ))
-                      )}
-                      {/* Fallback to legacy specifications map if present and technicalSpecifications is empty */}
-                      {(!product.technicalSpecifications || product.technicalSpecifications.length === 0) &&
-                        product.specifications &&
-                        typeof product.specifications === 'object' &&
-                        Object.entries(product.specifications).map(([key, val], idx) => (
-                          <tr key={idx} className={idx % 2 === 0 ? 'bg-neutral-50/50' : ''}>
-                            <td className="py-2.5 px-4 font-medium text-neutral-500">{key}</td>
-                            <td className="py-2.5 px-4 font-semibold text-black">{String(val)}</td>
+                        )}
+                        {(product.size || product.variants?.length > 0) && (
+                          <tr>
+                            <td className="py-2.5 px-4 font-medium text-neutral-500">Available Packaging</td>
+                            <td className="py-2.5 px-4 font-semibold text-black">
+                              {product.size || product.variants?.map(v => v.size || v.name).filter(Boolean).join(', ')}
+                            </td>
                           </tr>
-                        ))
-                      }
-                    </tbody>
-                  </table>
+                        )}
+                        {/* Dynamic Technical Specification Rows */}
+                        {Array.isArray(product.technicalSpecifications) && product.technicalSpecifications.length > 0 && (
+                          product.technicalSpecifications.map((spec, sIdx) => (
+                            <tr key={sIdx} className={sIdx % 2 === 0 ? 'bg-neutral-50/50' : ''}>
+                              <td className="py-2.5 px-4 font-medium text-neutral-500">{spec.name}</td>
+                              <td className="py-2.5 px-4 font-semibold text-black">{spec.value}</td>
+                            </tr>
+                          ))
+                        )}
+                        {/* Fallback to legacy specifications map if present and technicalSpecifications is empty */}
+                        {(!product.technicalSpecifications || product.technicalSpecifications.length === 0) &&
+                          product.specifications &&
+                          typeof product.specifications === 'object' &&
+                          Object.entries(product.specifications).map(([key, val], idx) => (
+                            <tr key={idx} className={idx % 2 === 0 ? 'bg-neutral-50/50' : ''}>
+                              <td className="py-2.5 px-4 font-medium text-neutral-500">{key}</td>
+                              <td className="py-2.5 px-4 font-semibold text-black">{String(val)}</td>
+                            </tr>
+                          ))
+                        }
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* Tab 5: Shipping & Returns */}
-            {activeTab === 'shipping' && (
-              <div className="space-y-4 max-w-2xl">
-                <h4 className="font-['Manrope'] font-bold text-sm sm:text-base text-black mb-2">
-                  Shipping, Delivery &amp; Returns Policy
-                </h4>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-[13px]">
-                  <div className="p-3.5 rounded-xl bg-neutral-50 border border-neutral-200 space-y-1">
-                    <span className="font-bold text-black block">Dispatch &amp; Handling</span>
-                    <p className="text-neutral-600">
-                      {product.shippingReturns?.shipping || 'Orders verified and dispatched within 24–48 hours from authorized regional hub.'}
-                    </p>
-                  </div>
-                  <div className="p-3.5 rounded-xl bg-neutral-50 border border-neutral-200 space-y-1">
-                    <span className="font-bold text-black block">Delivery Coverage</span>
-                    <p className="text-neutral-600">
-                      {product.shippingReturns?.delivery || 'Doorstep delivery across India in 2–5 business days via tracked surface courier.'}
-                    </p>
-                  </div>
-                  <div className="p-3.5 rounded-xl bg-neutral-50 border border-neutral-200 space-y-1">
-                    <span className="font-bold text-black block">Return Policy</span>
-                    <p className="text-neutral-600">
-                      {product.shippingReturns?.returns || '7-Day return policy on unopened, intact containers with original manufacturer seal.'}
-                    </p>
-                  </div>
-                  <div className="p-3.5 rounded-xl bg-neutral-50 border border-neutral-200 space-y-1">
-                    <span className="font-bold text-black block">Quality &amp; Authenticity</span>
-                    <p className="text-neutral-600">
-                      {product.shippingReturns?.warranty || '100% Genuine, authentic materials directly sourced from verified manufacturers.'}
-                    </p>
+              {/* Tab 5: Shipping & Returns */}
+              {activeTab === 'shipping' && (
+                <div className="space-y-4 max-w-2xl">
+                  <h4 className="font-['Manrope'] font-bold text-sm sm:text-base text-black mb-2">
+                    Shipping, Delivery &amp; Returns Policy
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-[13px]">
+                    <div className="p-3.5 rounded-xl bg-neutral-50 border border-neutral-200 space-y-1">
+                      <span className="font-bold text-black block">Dispatch &amp; Handling</span>
+                      <p className="text-neutral-600">
+                        {product.shippingReturns?.shipping || 'Orders verified and dispatched within 24–48 hours from authorized regional hub.'}
+                      </p>
+                    </div>
+                    <div className="p-3.5 rounded-xl bg-neutral-50 border border-neutral-200 space-y-1">
+                      <span className="font-bold text-black block">Delivery Coverage</span>
+                      <p className="text-neutral-600">
+                        {product.shippingReturns?.delivery || 'Doorstep delivery across India in 2–5 business days via tracked surface courier.'}
+                      </p>
+                    </div>
+                    <div className="p-3.5 rounded-xl bg-neutral-50 border border-neutral-200 space-y-1">
+                      <span className="font-bold text-black block">Return Policy</span>
+                      <p className="text-neutral-600">
+                        {product.shippingReturns?.returns || '7-Day return policy on unopened, intact containers with original manufacturer seal.'}
+                      </p>
+                    </div>
+                    <div className="p-3.5 rounded-xl bg-neutral-50 border border-neutral-200 space-y-1">
+                      <span className="font-bold text-black block">Quality &amp; Authenticity</span>
+                      <p className="text-neutral-600">
+                        {product.shippingReturns?.warranty || '100% Genuine, authentic materials directly sourced from verified manufacturers.'}
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
-        </div>
         )}
 
         {/* Related Products Grid */}

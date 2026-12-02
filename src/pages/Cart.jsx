@@ -64,7 +64,7 @@ export default function Cart() {
           </p>
           <Link
             to="/products"
-            className="inline-flex items-center gap-2 bg-black text-[#ffdf9c] font-semibold text-xs sm:text-sm px-6 py-3.5 rounded-xl hover:bg-neutral-800 transition-colors shadow-xs"
+            className="inline-flex items-center gap-2 bg-[#328F1B] text-white font-semibold text-xs sm:text-sm px-6 py-3 rounded-lg hover:bg-[#287515] transition-colors shadow-xs"
           >
             <span>Explore All Products</span>
             <ArrowRight className="w-4 h-4" />
@@ -222,7 +222,7 @@ export default function Cart() {
                   />
                   <button
                     type="submit"
-                    className="px-4 py-2 bg-black text-[#ffdf9c] rounded-xl font-bold text-xs hover:bg-neutral-800 transition-colors cursor-pointer"
+                    className="px-4 py-2 bg-[#328F1B] text-white rounded-lg font-bold text-xs hover:bg-[#287515] transition-colors cursor-pointer"
                   >
                     Apply
                   </button>
@@ -292,7 +292,7 @@ export default function Cart() {
               <button
                 onClick={() => navigate('/checkout')}
                 disabled={hasUnpricedItems || Boolean(cartStockError)}
-                className="w-full bg-black hover:bg-neutral-900 text-[#ffdf9c] font-bold text-xs sm:text-sm py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full bg-[#328F1B] hover:bg-[#287515] text-white font-bold text-sm py-3.5 px-4 rounded-lg flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <span>Proceed to Checkout</span>
                 <ArrowRight className="w-4 h-4" />

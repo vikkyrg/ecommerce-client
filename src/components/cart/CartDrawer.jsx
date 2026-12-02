@@ -1,9 +1,23 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight, Tag, ShieldCheck, Truck, Check, Package } from 'lucide-react';
+import {
+  X,
+  Plus,
+  Minus,
+  Trash2,
+  ShoppingBag,
+  ArrowRight,
+  Truck,
+  Package,
+  MapPin,
+  ChevronDown,
+  ChevronUp
+} from 'lucide-react';
 import { useCart } from '../../context/CartContext';
+import { useAuth } from '../../context/AuthContext';
+import { useLocationContext } from '../../context/LocationContext';
 
-export default function CartDrawer({ onProceedCheckout }) {
+export default function CartDrawer() {
   const navigate = useNavigate();
   const {
     isCartOpen,
@@ -13,217 +27,333 @@ export default function CartDrawer({ onProceedCheckout }) {
     updateQuantity,
     cartCount,
     cartSubtotal,
-    cartStockError
+    cartStockError,
+    cartStockMessage
   } = useCart();
+  const { isAuthenticated } = useAuth();
+  const { location, setIsLocationModalOpen } = useLocationContext();
 
   const [coupon, setCoupon] = useState('');
   const [appliedDiscount, setAppliedDiscount] = useState(0);
+  const [appliedCouponCode, setAppliedCouponCode] = useState('');
   const [couponError, setCouponError] = useState('');
+  const [billExpanded, setBillExpanded] = useState(true);
+
+  // Prevent background scrolling while drawer is open
+  useEffect(() => {
+    if (isCartOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isCartOpen]);
 
   if (!isCartOpen) return null;
 
   const handleApplyCoupon = e => {
     e.preventDefault();
-    if (coupon.trim().toUpperCase() === 'STONE10') {
+    if (!isAuthenticated) return;
+    const code = coupon.trim().toUpperCase();
+    if (code === 'STONE10') {
       const discount = Math.round(cartSubtotal * 0.1);
       setAppliedDiscount(discount);
+      setAppliedCouponCode(code);
       setCouponError('');
     } else {
-      setCouponError('Invalid coupon. Try STONE10 for 10% off.');
+      setCouponError('Invalid or expired coupon code.');
     }
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedDiscount(0);
+    setAppliedCouponCode('');
+    setCoupon('');
+    setCouponError('');
   };
 
   const deliveryCharge = cartSubtotal >= 1999 || cartSubtotal === 0 ? 0 : 150;
   const finalTotal = Math.max(0, cartSubtotal - appliedDiscount + deliveryCharge);
-  const hasUnpricedItems = cartItems.some(item =>
-    item.price === null || item.price === undefined || !Number.isFinite(Number(item.price))
+  const hasUnpricedItems = cartItems.some(
+    item => item.price === null || item.price === undefined || !Number.isFinite(Number(item.price))
   );
+  const stockAlert = cartStockError || cartStockMessage;
+
+  const handleCheckoutClick = () => {
+    setIsCartOpen(false);
+    if (isAuthenticated) {
+      navigate('/checkout');
+    } else {
+      navigate('/login?redirect=/checkout');
+    }
+  };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-3 sm:p-0">
+    <div className="fixed inset-0 z-50 overflow-hidden flex justify-end font-body">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/65 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
         onClick={() => setIsCartOpen(false)}
       />
 
-      {/* Cart Container:
-          - Mobile (< 640px): Centered, compact popup (92-94% width, max-w-[400px], auto height up to 80vh)
-          - Tablet/Desktop (>= 640px): Fixed right-side drawer (h-full max-w-md sm:rounded-l-2xl)
-      */}
-      <div className="relative z-10 w-full flex items-center justify-center sm:justify-end sm:fixed sm:inset-y-0 sm:right-0 sm:pl-10 pointer-events-none">
-        <div className="w-[94%] max-w-[400px] sm:w-full sm:max-w-md bg-white shadow-2xl flex flex-col rounded-2xl sm:rounded-none sm:rounded-l-2xl overflow-hidden pointer-events-auto max-h-[82vh] sm:max-h-full sm:h-full border border-neutral-200 sm:border-0 transition-all">
+      {/* Right-side Slide-in Drawer: 100% width on mobile, ~560px on desktop */}
+      <div className="relative z-10 w-full sm:w-[560px] max-w-full bg-white h-full shadow-2xl flex flex-col overflow-hidden">
+        
+        {/* Cart Header */}
+        <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-[#222222] text-white flex items-center justify-between flex-shrink-0">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-[#FFD000] flex-shrink-0">
+              <ShoppingBag className="w-4 h-4" />
+            </div>
+            <div className="flex items-baseline gap-2">
+              <h2 className="font-headline font-bold text-lg sm:text-[22px] text-white leading-tight">
+                Shopping Cart
+              </h2>
+              <span className="text-xs sm:text-sm text-neutral-300">
+                ({cartCount} {cartCount === 1 ? 'item' : 'items'})
+              </span>
+            </div>
+          </div>
+          <button
+            onClick={() => setIsCartOpen(false)}
+            className="p-1.5 rounded-lg text-neutral-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            aria-label="Close cart"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Scrollable Body */}
+        <div className="flex-1 overflow-y-auto bg-[#F7F7F7] p-3.5 sm:p-5 space-y-4 min-h-0">
           
-          {/* Header */}
-          <div className="px-3.5 py-3 sm:px-5 sm:py-4 bg-[#171717] text-white flex items-center justify-between border-b border-neutral-800 flex-shrink-0">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#242424] border border-neutral-700/60 flex items-center justify-center text-[#ffdf9c] flex-shrink-0">
-                <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              </div>
-              <div className="flex items-baseline gap-1.5">
-                <h2 className="font-['Manrope'] font-bold text-sm sm:text-base tracking-wide leading-tight text-white">
-                  Shopping Cart
-                </h2>
-                <span className="text-[11px] sm:text-xs text-neutral-400 font-['Inter']">
-                  ({cartCount} {cartCount === 1 ? 'item' : 'items'})
+          {/* Delivery Location Bar */}
+          <div className="bg-white border border-[#E5E5E5] rounded-[10px] p-3.5 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <MapPin className="w-4 h-4 text-[#2F941B] flex-shrink-0" />
+              <div className="text-xs sm:text-sm truncate">
+                <span className="text-[#777777]">Delivery Location: </span>
+                <span className="font-bold text-[#222222]">
+                  {location?.pincode || 'Select Pincode'}
                 </span>
               </div>
             </div>
             <button
-              onClick={() => setIsCartOpen(false)}
-              className="p-1 rounded-md text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors cursor-pointer"
-              aria-label="Close cart"
+              type="button"
+              onClick={() => setIsLocationModalOpen(true)}
+              className="text-xs font-bold text-[#2F941B] hover:text-[#167333] cursor-pointer flex-shrink-0"
             >
-              <X className="w-4 h-4 sm:w-5 sm:h-5" />
+              Change
             </button>
           </div>
 
-          {/* Cart Items List: Scrollable middle section with compact natural height */}
-          <div className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-2.5 sm:space-y-3 min-h-0">
-            {cartItems.length === 0 ? (
-              <div className="text-center py-8 sm:py-16">
-                <div className="w-12 h-12 sm:w-14 sm:h-14 bg-neutral-100 rounded-full flex items-center justify-center mx-auto text-neutral-400 mb-2.5">
-                  <ShoppingBag className="w-6 h-6 sm:w-7 sm:h-7" />
-                </div>
-                <h3 className="font-['Manrope'] font-bold text-sm sm:text-base text-neutral-800">
-                  Your cart is empty
-                </h3>
-                <p className="text-[11px] sm:text-xs text-neutral-500 max-w-xs mx-auto mt-1 leading-relaxed">
-                  Browse our genuine stone care, adhesives, and polishing products to add items.
-                </p>
-                <button
-                  onClick={() => setIsCartOpen(false)}
-                  className="mt-4 inline-flex items-center gap-2 bg-black text-[#ffdf9c] text-xs font-semibold px-4 py-2 rounded-xl hover:bg-neutral-800 transition-colors cursor-pointer"
-                >
-                  Continue Shopping
-                </button>
+          {cartItems.length === 0 ? (
+            /* Empty Cart State */
+            <div className="bg-white border border-[#E5E5E5] rounded-[10px] text-center py-12 px-4">
+              <div className="w-14 h-14 bg-[#F7F7F7] rounded-full flex items-center justify-center mx-auto text-[#999999] mb-3">
+                <ShoppingBag className="w-7 h-7" />
               </div>
-            ) : (
-              cartItems.map(item => {
-                const itemKey = item.cartKey || `${item.id}::${item.size || ''}`;
-                return (
-                <div
-                  key={itemKey}
-                  className="flex gap-2.5 sm:gap-3 p-2 sm:p-3 bg-[#fafaf9] rounded-xl border border-neutral-200/90 shadow-2xs hover:border-neutral-300 transition-colors"
-                >
-                  {/* Product Image (approx 65-75px square) */}
-                  <div className="w-[68px] h-[68px] sm:w-20 sm:h-20 bg-white rounded-lg border border-neutral-200 p-1 flex-shrink-0 flex items-center justify-center overflow-hidden">
-                    {item.image ? (
-                      <img src={item.image} alt={item.name} className="w-full h-full object-contain" />
-                    ) : (
-                      <Package className="w-6 h-6 sm:w-7 sm:h-7 text-neutral-300" aria-label="No product image" />
-                    )}
-                  </div>
-
-                  {/* Product Info & Controls */}
-                  <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
-                    <div>
-                      <div className="flex justify-between items-start gap-1">
-                        <h4 className="font-semibold text-xs sm:text-[13px] text-black line-clamp-2 leading-snug">
-                          {item.name}
-                        </h4>
-                        <button
-                          onClick={() => removeFromCart(itemKey)}
-                          className="text-neutral-400 hover:text-rose-600 p-0.5 rounded cursor-pointer transition-colors flex-shrink-0 ml-1"
-                          title="Remove item"
-                          aria-label="Remove item"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                      <span className="text-[10px] text-neutral-500 block font-mono mt-0.5 truncate">
-                        {item.brand || 'NS Stone'} {item.size && `• ${item.size}`}
-                      </span>
-                    </div>
-
-                    <div className="flex justify-between items-center mt-1.5 pt-1 border-t border-neutral-200/70">
-                      {/* Quantity Controls */}
-                      <div className="flex items-center border border-neutral-300 rounded-md bg-white shadow-2xs">
-                        <button
-                          onClick={() => updateQuantity(itemKey, item.quantity - 1)}
-                          className="px-1.5 py-0.5 text-neutral-600 hover:text-black hover:bg-neutral-100 rounded-l-md cursor-pointer transition-colors"
-                          aria-label="Decrease quantity"
-                        >
-                          <Minus className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
-                        </button>
-                        <span className="px-2 text-xs font-bold text-black min-w-[18px] text-center font-mono">
-                          {item.quantity}
-                        </span>
-                        <button
-                          onClick={() => updateQuantity(itemKey, item.quantity + 1)}
-                          disabled={!Number.isSafeInteger(item.stock) || item.quantity >= item.stock}
-                          className="px-1.5 py-0.5 text-neutral-600 hover:text-black hover:bg-neutral-100 rounded-r-md cursor-pointer transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                          aria-label="Increase quantity"
-                        >
-                          <Plus className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
-                        </button>
-                      </div>
-
-                      {/* Line Item Total */}
-                      <span className="font-extrabold text-xs sm:text-sm text-black font-['Manrope']">
-                        {item.price == null ? 'Price unavailable' : `₹${(Number(item.price) * item.quantity).toLocaleString('en-IN')}`}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-                );
-              })
-            )}
-          </div>
-
-          {/* Order Summary & Checkout Button: Directly follows items without unnecessary white space */}
-          {cartItems.length > 0 && (
-            <div className="p-3 sm:p-5 border-t border-neutral-200 bg-[#fbfbfa] space-y-2.5 sm:space-y-3 flex-shrink-0">
-              <div className="space-y-1 text-xs text-neutral-600">
-                {cartStockError && (
-                  <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-1.5 text-rose-900 text-xs">
-                    {cartStockError}
-                  </p>
-                )}
-                {hasUnpricedItems && (
-                  <p className="rounded-lg border border-amber-200 bg-amber-50 p-1.5 text-amber-900 text-xs">
-                    Remove items with unconfirmed pricing before checkout.
-                  </p>
-                )}
-                <div className="flex justify-between items-center text-xs">
-                  <span className="text-neutral-500">Subtotal:</span>
-                  <span className="font-semibold text-black">₹{cartSubtotal.toLocaleString('en-IN')}</span>
-                </div>
-                <div className="flex justify-between items-center text-xs">
-                  <span className="text-neutral-500">Shipping:</span>
-                  <span className="font-semibold text-black">
-                    {deliveryCharge === 0 ? (
-                      <span className="text-emerald-700 font-bold uppercase text-[10px] bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded">
-                        FREE
-                      </span>
-                    ) : (
-                      `₹${deliveryCharge}`
-                    )}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center pt-1.5 border-t border-neutral-200/90 text-xs sm:text-sm font-bold text-black">
-                  <span>Total Amount:</span>
-                  <span className="font-['Manrope'] text-sm sm:text-base text-black font-extrabold">
-                    ₹{finalTotal.toLocaleString('en-IN')}
-                  </span>
-                </div>
-              </div>
-
+              <h3 className="font-headline font-bold text-lg text-[#222222]">
+                Your Cart Is Empty
+              </h3>
+              <p className="text-sm text-[#777777] max-w-xs mx-auto mt-1 leading-relaxed">
+                Explore our stone care and surface solution products.
+              </p>
               <button
-                disabled={hasUnpricedItems || Boolean(cartStockError)}
-                onClick={() => {
-                  setIsCartOpen(false);
-                  navigate('/checkout');
-                }}
-                className="w-full bg-[#111111] hover:bg-neutral-900 text-[#ffdf9c] font-['Manrope'] font-bold text-xs sm:text-sm py-2.5 sm:py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed border border-neutral-800"
+                onClick={() => setIsCartOpen(false)}
+                className="mt-5 btn-primary px-6 py-2.5 text-sm cursor-pointer"
               >
-                <span>Proceed to Order</span>
-                <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#ffdf9c]" />
+                Continue Shopping
               </button>
             </div>
-          )}
+          ) : (
+            <>
+              {/* Delivery Time Information */}
+              <div className="bg-white border border-[#E5E5E5] rounded-[10px] p-3.5 flex items-center gap-3">
+                <div className="w-9 h-9 rounded-lg bg-emerald-50 flex items-center justify-center text-[#2F941B] flex-shrink-0">
+                  <Truck className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-[#222222]">
+                    {location?.serviceable !== false
+                      ? (location?.estimatedDelivery || 'Standard delivery in 2–4 days')
+                      : 'Delivery unavailable for this pincode'}
+                  </p>
+                  <p className="text-xs text-[#777777]">
+                    Shipment of {cartCount} {cartCount === 1 ? 'item' : 'items'}
+                  </p>
+                </div>
+              </div>
 
+              {/* Stock Alert */}
+              {stockAlert && (
+                <div className="bg-rose-50 border border-rose-200 text-[#D9304F] text-xs font-semibold px-3.5 py-2.5 rounded-lg">
+                  {stockAlert}
+                </div>
+              )}
+
+              {/* Cart Product Cards */}
+              <div className="space-y-3">
+                {cartItems.map(item => {
+                  const itemKey = `${item.id}-${item.variantId || item.variantSku || item.size || 'default'}`;
+                  const itemPrice = Number(item.price) || 0;
+                  const itemTotal = itemPrice * item.quantity;
+                  const maxStock = Number.isFinite(Number(item.stock)) ? Number(item.stock) : 999;
+
+                  return (
+                    <div
+                      key={itemKey}
+                      className="bg-white border border-[#E5E5E5] rounded-[10px] p-3.5 sm:p-4 flex gap-3.5"
+                    >
+                      {/* Left: Product Image */}
+                      <div className="w-20 h-20 sm:w-22 sm:h-22 rounded-lg border border-[#E5E5E5] bg-white p-1.5 flex items-center justify-center flex-shrink-0">
+                        {item.image ? (
+                          <img
+                            src={item.image}
+                            alt={item.name}
+                            className="w-full h-full object-contain"
+                          />
+                        ) : (
+                          <Package className="w-7 h-7 text-[#CCCCCC]" />
+                        )}
+                      </div>
+
+                      {/* Middle: Name, Variant, Quantity */}
+                      <div className="flex-1 min-w-0 flex flex-col justify-between">
+                        <div>
+                          <div className="flex items-start justify-between gap-2">
+                            <h3 className="font-semibold text-[15px] text-[#222222] leading-snug line-clamp-2">
+                              {item.name}
+                            </h3>
+                            <button
+                              type="button"
+                              onClick={() => removeFromCart(item.id, item.size, item.variantId, item.variantSku)}
+                              className="text-[#999999] hover:text-[#D9304F] p-1 transition-colors cursor-pointer flex-shrink-0"
+                              title="Remove item"
+                              aria-label="Remove item"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+
+                          {/* Variant / Color / Size / SKU */}
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1 text-xs text-[#777777]">
+                            {(item.variantName || item.size) && (
+                              <span>Variant: <strong className="text-[#222222]">{item.variantName || item.size}</strong></span>
+                            )}
+                            {item.color && (
+                              <span>Color: <strong className="text-[#222222]">{item.color}</strong></span>
+                            )}
+                            {item.variantSku && (
+                              <span>SKU: {item.variantSku}</span>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Bottom: Quantity Controls + Item Total */}
+                        <div className="flex items-center justify-between gap-2 mt-3">
+                          <div className="inline-flex items-center border border-[#E5E5E5] rounded-lg bg-white">
+                            <button
+                              type="button"
+                              onClick={() => updateQuantity(item.id, item.quantity - 1, item.size, item.variantId, item.variantSku)}
+                              disabled={item.quantity <= 1}
+                              className="px-2.5 py-1.5 text-[#222222] hover:bg-[#F7F7F7] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer rounded-l-lg"
+                              aria-label="Decrease quantity"
+                            >
+                              <Minus className="w-3.5 h-3.5" />
+                            </button>
+                            <span className="px-3 py-1 text-xs sm:text-sm font-bold text-[#222222] min-w-[32px] text-center">
+                              {item.quantity}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => updateQuantity(item.id, item.quantity + 1, item.size, item.variantId, item.variantSku)}
+                              disabled={item.quantity >= maxStock}
+                              className="px-2.5 py-1.5 text-[#222222] hover:bg-[#F7F7F7] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer rounded-r-lg"
+                              aria-label="Increase quantity"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+
+                          <div className="text-right">
+                            <span className="font-bold text-base sm:text-[17px] text-[#222222]">
+                              {Number.isFinite(itemPrice) ? `₹${itemTotal.toLocaleString('en-IN')}` : '—'}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Expandable Bill Details */}
+              <div className="bg-white border border-[#E5E5E5] rounded-[10px] overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setBillExpanded(prev => !prev)}
+                  className="w-full px-4 py-3.5 flex items-center justify-between text-left cursor-pointer hover:bg-[#F7F7F7] transition-colors"
+                >
+                  <span className="font-semibold text-[15px] text-[#222222]">Bill Details</span>
+                  {billExpanded ? (
+                    <ChevronUp className="w-4 h-4 text-[#777777]" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4 text-[#777777]" />
+                  )}
+                </button>
+                {billExpanded && (
+                  <div className="px-4 pb-4 pt-1 border-t border-[#E5E5E5] space-y-2 text-sm">
+                    <div className="flex justify-between text-[#666666]">
+                      <span>Subtotal (Inclusive of GST)</span>
+                      <span className="font-semibold text-[#222222]">₹{cartSubtotal.toLocaleString('en-IN')}</span>
+                    </div>
+                    {appliedDiscount > 0 && (
+                      <div className="flex justify-between text-[#16834A]">
+                        <span>Discount</span>
+                        <span className="font-semibold">-₹{appliedDiscount.toLocaleString('en-IN')}</span>
+                      </div>
+                    )}
+                    <div className="flex justify-between text-[#666666]">
+                      <span>Delivery Charge</span>
+                      <span className="font-semibold text-[#222222]">
+                        {deliveryCharge === 0 ? 'FREE' : `₹${deliveryCharge.toLocaleString('en-IN')}`}
+                      </span>
+                    </div>
+                    <div className="flex justify-between pt-2 border-t border-[#E5E5E5] font-bold text-base text-[#222222]">
+                      <span>Grand Total</span>
+                      <span>₹{finalTotal.toLocaleString('en-IN')}</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
         </div>
+
+        {/* Fixed Bottom Checkout Section */}
+        {cartItems.length > 0 && (
+          <div className="bg-white border-t border-[#E5E5E5] p-4 sm:p-5 flex-shrink-0 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+            <div className="flex items-center justify-between text-xs text-[#777777] mb-1">
+              <span>Subtotal: ₹{cartSubtotal.toLocaleString('en-IN')}</span>
+              <span>Shipping: {deliveryCharge === 0 ? 'FREE' : `₹${deliveryCharge.toLocaleString('en-IN')}`}</span>
+            </div>
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-sm font-bold text-[#222222]">Total Amount</span>
+              <span className="text-lg font-bold text-[#222222]">₹{finalTotal.toLocaleString('en-IN')}</span>
+            </div>
+            <button
+              type="button"
+              disabled={hasUnpricedItems}
+              onClick={handleCheckoutClick}
+              className="w-full btn-primary py-3.5 px-4 flex items-center justify-center gap-2 text-[15px] font-bold cursor-pointer"
+            >
+              <span>{isAuthenticated ? 'Proceed to Order' : 'Login to Place Order'}</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

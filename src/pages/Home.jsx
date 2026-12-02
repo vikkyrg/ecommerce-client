@@ -117,18 +117,18 @@ export default function Home() {
                   PREMIUM STONE CARE PRODUCTS
                 </span>
 
-                <h1 className="font-['Manrope'] font-bold text-[22px] xs:text-2xl text-white tracking-tight leading-[1.2]">
+                <h1 className="font-headline font-bold text-[22px] xs:text-2xl text-white tracking-tight leading-[1.2]">
                   Premium Stone Care &amp; Surface Solutions
                 </h1>
 
-                <p className="font-['Inter'] text-xs text-neutral-300 leading-relaxed max-w-sm">
+                <p className="font-body text-xs text-neutral-200 leading-relaxed max-w-sm">
                   Explore premium marble and granite polishing materials, adhesives, sealers, cleaners and professional tools from trusted brands.
                 </p>
 
                 <div className="flex flex-col xs:flex-row gap-2.5 pt-1.5">
                   <a
                     href="#all-products-section"
-                    className="w-full xs:w-auto text-center bg-black hover:bg-neutral-900 text-[#ffdf9c] border border-neutral-700 font-['Inter'] font-semibold text-xs px-5 py-2.5 rounded-xl inline-flex items-center justify-center gap-2 shadow-sm active:scale-98"
+                    className="w-full xs:w-auto text-center bg-[#328F1B] hover:bg-[#287515] text-white font-body font-semibold text-xs px-5 py-2.5 rounded-lg inline-flex items-center justify-center gap-2 shadow-sm active:scale-98"
                   >
                     <span>Shop All Products</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -136,7 +136,7 @@ export default function Home() {
 
                   <a
                     href="#shop-by-category-section"
-                    className="w-full xs:w-auto text-center bg-white/10 hover:bg-white/20 text-white border border-white/20 font-['Inter'] font-medium text-xs px-4 py-2.5 rounded-xl backdrop-blur-xs transition-colors"
+                    className="w-full xs:w-auto text-center bg-white/15 hover:bg-white/25 text-white border border-white/30 font-body font-medium text-xs px-4 py-2.5 rounded-lg backdrop-blur-xs transition-colors"
                   >
                     Explore Categories
                   </a>
@@ -157,22 +157,22 @@ export default function Home() {
                 
                 {/* Badge */}
                 <ScrollReveal direction="up" delay={100} duration={600} distance={15}>
-                  <span className="inline-flex items-center gap-1.5 bg-[#171717]/90 text-[#ffdf9c] border border-neutral-700/80 px-3.5 py-1.5 rounded-full font-['Inter'] text-[11px] font-bold tracking-widest uppercase shadow-xs backdrop-blur-xs">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#ffdf9c] animate-pulse" />
+                  <span className="inline-flex items-center gap-1.5 bg-[#FFD000] text-[#222222] px-3.5 py-1 rounded-full font-body text-[11px] font-bold tracking-wider uppercase shadow-xs">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#2F941B]" />
                     PREMIUM STONE CARE PRODUCTS
                   </span>
                 </ScrollReveal>
 
                 {/* Heading */}
                 <ScrollReveal direction="up" delay={200} duration={600} distance={20}>
-                  <h1 className="font-['Manrope'] font-bold text-3xl lg:text-[44px] text-white tracking-tight leading-[1.14]">
+                  <h1 className="font-headline font-bold text-3xl lg:text-[42px] text-white tracking-tight leading-[1.14]">
                     Premium Stone Care &amp; Surface Solutions
                   </h1>
                 </ScrollReveal>
 
                 {/* Description */}
                 <ScrollReveal direction="up" delay={300} duration={600} distance={20}>
-                  <p className="font-['Inter'] text-sm sm:text-base text-neutral-300 leading-relaxed max-w-lg">
+                  <p className="font-body text-sm sm:text-base text-neutral-200 leading-relaxed max-w-lg">
                     Explore premium marble and granite polishing materials, adhesives, sealers, cleaners and professional tools from trusted brands.
                   </p>
                 </ScrollReveal>
@@ -182,7 +182,7 @@ export default function Home() {
                   <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-1 sm:pt-2">
                     <a
                       href="#all-products-section"
-                      className="bg-black hover:bg-neutral-900 text-[#ffdf9c] border border-neutral-700 hover:border-[#ffdf9c]/50 font-['Inter'] font-semibold text-xs sm:text-sm px-6 py-3.5 rounded-xl inline-flex items-center gap-2 shadow-sm hover:shadow-md transition-all active:scale-[0.98]"
+                      className="bg-[#328F1B] hover:bg-[#287515] text-white font-body font-semibold text-sm px-6 py-3 rounded-lg inline-flex items-center gap-2 shadow-sm hover:shadow-md transition-all active:scale-[0.98]"
                     >
                       <span>Shop All Products</span>
                       <ArrowRight className="w-4 h-4" />
@@ -190,7 +190,7 @@ export default function Home() {
 
                     <a
                       href="#shop-by-category-section"
-                      className="bg-white/10 hover:bg-white/20 text-white border border-white/25 font-['Inter'] font-medium text-xs sm:text-sm px-5 py-3.5 rounded-xl backdrop-blur-xs transition-colors"
+                      className="bg-white/15 hover:bg-white/25 text-white border border-white/30 font-body font-medium text-sm px-5 py-3 rounded-lg backdrop-blur-xs transition-colors"
                     >
                       Explore Categories
                     </a>
@@ -383,7 +383,7 @@ export default function Home() {
               <div className="mt-8 sm:mt-10 text-center">
                 <Link
                   to="/products"
-                  className="inline-flex items-center gap-2 bg-black hover:bg-neutral-800 text-[#ffdf9c] font-['Inter'] font-semibold text-xs sm:text-sm px-6 py-3 sm:py-3.5 rounded-xl shadow-sm hover:shadow-md transition-all active:scale-[0.99]"
+                  className="inline-flex items-center gap-2 bg-[#328F1B] hover:bg-[#287515] text-white font-body font-semibold text-sm px-6 py-3 rounded-lg shadow-sm hover:shadow-md transition-all active:scale-[0.99]"
                 >
                   <span>Explore Complete Catalog</span>
                   <ArrowRight className="w-4 h-4" />
@@ -393,67 +393,6 @@ export default function Home() {
           </div>
         </section>
       )}
-
-      {/* =========================================================================
-          SECTION 4: TWO PROMOTIONAL CATEGORY CARDS
-          ========================================================================= */}
-      <section className="py-8 sm:py-16">
-        <div className="site-container">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-            {/* Banner 1: Stone Polishing Solutions */}
-            <ScrollReveal direction="left" duration={650} distance={25}>
-              <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#1c1c1c] via-[#141414] to-black text-white p-6 sm:p-9 flex flex-col justify-between min-h-[240px] sm:min-h-[260px] border border-neutral-800 shadow-md group hover:border-neutral-700 transition-colors">
-                <div className="relative z-10 max-w-md">
-                  <span className="inline-block bg-[#ffdf9c]/15 text-[#ffdf9c] border border-[#ffdf9c]/30 text-[10px] font-bold font-['Inter'] px-2.5 py-1 rounded-full uppercase tracking-wider mb-2.5">
-                    Mirror Shine Restoration
-                  </span>
-                  <h3 className="font-['Manrope'] font-bold text-lg sm:text-2xl text-white tracking-tight leading-snug">
-                    Marble &amp; Granite Care Solutions
-                  </h3>
-                  <p className="font-['Inter'] text-xs sm:text-sm text-neutral-300 mt-2 leading-relaxed">
-                    Restore natural gloss, remove stubborn stains, and protect granite countertops and marble floors with authentic Tenax, Akemi, and Surie crystal shines.
-                  </p>
-                </div>
-                <div className="relative z-10 pt-5 sm:pt-6">
-                  <Link
-                    to="/products?category=Marble+and+Granite+Polishing+Materials"
-                    className="inline-flex items-center gap-2 bg-[#ffdf9c] text-black hover:bg-amber-400 font-semibold font-['Inter'] text-xs uppercase tracking-wider px-5 py-2.5 sm:py-3 rounded-xl shadow-xs transition-colors"
-                  >
-                    <span>Shop Stone Care</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
-            </ScrollReveal>
-
-            {/* Banner 2: Tile Adhesives & Grouts */}
-            <ScrollReveal direction="right" duration={650} distance={25}>
-              <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#2a1e06] via-[#1c1404] to-[#120d02] text-white p-6 sm:p-9 flex flex-col justify-between min-h-[240px] sm:min-h-[260px] border border-amber-900/60 shadow-md group hover:border-amber-800 transition-colors">
-                <div className="relative z-10 max-w-md">
-                  <span className="inline-block bg-white/10 text-amber-200 border border-amber-400/30 text-[10px] font-bold font-['Inter'] px-2.5 py-1 rounded-full uppercase tracking-wider mb-2.5">
-                    Durable Surface Bonding
-                  </span>
-                  <h3 className="font-['Manrope'] font-bold text-lg sm:text-2xl text-white tracking-tight leading-snug">
-                    Tile Adhesives &amp; Epoxy Grouts
-                  </h3>
-                  <p className="font-['Inter'] text-xs sm:text-sm text-amber-200/90 mt-2 leading-relaxed">
-                    Waterproof Kerakoll Bioflex adhesives, high-strength Mapei mortars, and stain-resistant MYK Laticrete epoxy grouts for home and project renovations.
-                  </p>
-                </div>
-                <div className="relative z-10 pt-5 sm:pt-6">
-                  <Link
-                    to="/products?category=Tile+Adhesives+and+Epoxy+Grouts"
-                    className="inline-flex items-center gap-2 bg-white text-black hover:bg-neutral-100 font-semibold font-['Inter'] text-xs uppercase tracking-wider px-5 py-2.5 sm:py-3 rounded-xl shadow-xs transition-colors"
-                  >
-                    <span>Shop Adhesives</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
-            </ScrollReveal>
-          </div>
-        </div>
-      </section>
 
       {/* =========================================================================
           SECTION 5: EXPLORE ALL PRODUCTS (ON HOMEPAGE)

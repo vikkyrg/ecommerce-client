@@ -95,7 +95,7 @@ export default function Navbar() {
   return (
     <nav
       ref={navRef}
-      className="sticky top-[104px] sm:top-[112px] md:top-16 lg:top-20 z-30 bg-[#f4f4f2] border-b border-[#e2e3e1] text-neutral-700 text-xs sm:text-[13px] font-medium font-['Inter'] select-none shadow-[0_1px_4px_rgba(0,0,0,0.03)]"
+      className="sticky top-[104px] sm:top-[112px] md:top-16 lg:top-20 z-30 bg-[#F7F7F7] border-b border-[#E5E5E5] text-[#222222] text-[13px] sm:text-[14px] font-medium font-body select-none"
     >
       <div className="site-container">
         <div className="flex items-center w-full min-w-0">
@@ -107,10 +107,10 @@ export default function Navbar() {
               end
               onClick={() => setOpenCategoryId(null)}
               className={() =>
-                `px-3 py-2 sm:px-3.5 sm:py-2.5 transition-all border-b-2 flex items-center whitespace-nowrap rounded-t-sm flex-shrink-0 cursor-pointer ${
+                `px-3 py-2 sm:px-3.5 sm:py-2.5 transition-all border-b-2 flex items-center whitespace-nowrap flex-shrink-0 cursor-pointer ${
                   isAllProductsActive
-                    ? 'border-black text-black font-bold bg-white/80 shadow-2xs'
-                    : 'border-transparent text-neutral-600 hover:text-black hover:bg-black/5 hover:border-neutral-300'
+                    ? 'border-[#2F941B] text-[#2F941B] font-bold bg-white'
+                    : 'border-transparent text-[#222222] hover:text-[#2F941B] hover:border-[#CCCCCC]'
                 }`
               }
             >
@@ -130,23 +130,23 @@ export default function Navbar() {
                   <button
                     type="button"
                     onClick={() => setOpenCategoryId(prev => (prev === catKey ? null : catKey))}
-                    className={`px-3 py-2 sm:px-3.5 sm:py-2.5 transition-all border-b-2 flex items-center gap-1 whitespace-nowrap rounded-t-sm cursor-pointer ${
+                    className={`px-3 py-2 sm:px-3.5 sm:py-2.5 transition-all border-b-2 flex items-center gap-1 whitespace-nowrap cursor-pointer ${
                       active || isOpen
-                        ? 'border-black text-black font-bold bg-white/80 shadow-2xs'
-                        : 'border-transparent text-neutral-600 hover:text-black hover:bg-black/5 hover:border-neutral-300'
+                        ? 'border-[#2F941B] text-[#2F941B] font-bold bg-white'
+                        : 'border-transparent text-[#222222] hover:text-[#2F941B] hover:border-[#CCCCCC]'
                     }`}
                   >
                     <span>{cat.name}</span>
                     <ChevronDown
                       className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                        isOpen ? 'rotate-180 text-black' : 'text-neutral-400'
+                        isOpen ? 'rotate-180 text-[#2F941B]' : 'text-[#777777]'
                       }`}
                     />
                   </button>
 
                   {/* Simple Text-Only HomeRun-Style Dropdown */}
                   {isOpen && (
-                    <div className="absolute left-0 top-full mt-1 z-50 min-w-[260px] max-w-[340px] bg-white border border-neutral-200 rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.1)] py-1.5">
+                    <div className="absolute left-0 top-full mt-0.5 z-50 min-w-[260px] max-w-[340px] bg-white border border-[#E5E5E5] rounded-lg shadow-[0_6px_20px_rgba(0,0,0,0.08)] py-1.5">
                       {catProducts.length > 0 ? (
                         <ul className="flex flex-col">
                           {catProducts.map(prod => (
@@ -154,24 +154,24 @@ export default function Navbar() {
                               <Link
                                 to={`/product/${prod.slug || prod._id || prod.id}`}
                                 onClick={() => setOpenCategoryId(null)}
-                                className="block px-4 py-2 text-[13px] font-medium text-neutral-700 hover:text-black hover:bg-neutral-100/80 transition-colors truncate"
+                                className="block px-4 py-2 text-[13px] font-medium text-[#222222] hover:text-[#2F941B] hover:bg-[#F7F7F7] transition-colors truncate"
                               >
                                 {prod.name}
                               </Link>
                             </li>
                           ))}
-                          <li className="border-t border-neutral-100 mt-1 pt-1">
+                          <li className="border-t border-[#E5E5E5] mt-1 pt-1">
                             <Link
                               to={`/products?category=${targetSlug}`}
                               onClick={() => setOpenCategoryId(null)}
-                              className="block px-4 py-2 text-[12.5px] font-semibold text-black hover:bg-neutral-100/80 transition-colors"
+                              className="block px-4 py-2 text-[13px] font-bold text-[#2F941B] hover:bg-[#F7F7F7] transition-colors"
                             >
                               View All →
                             </Link>
                           </li>
                         </ul>
                       ) : (
-                        <div className="px-4 py-2.5 text-xs text-neutral-500">
+                        <div className="px-4 py-2.5 text-xs text-[#777777]">
                           No products available
                         </div>
                       )}
@@ -186,10 +186,10 @@ export default function Navbar() {
               to="/contact"
               onClick={() => setOpenCategoryId(null)}
               className={({ isActive }) =>
-                `px-3 py-2 sm:px-3.5 sm:py-2.5 transition-all border-b-2 flex items-center whitespace-nowrap rounded-t-sm flex-shrink-0 cursor-pointer ${
+                `px-3 py-2 sm:px-3.5 sm:py-2.5 transition-all border-b-2 flex items-center whitespace-nowrap flex-shrink-0 cursor-pointer ${
                   isActive
-                    ? 'border-black text-black font-bold bg-white/80 shadow-2xs'
-                    : 'border-transparent text-neutral-600 hover:text-black hover:bg-black/5 hover:border-neutral-300'
+                    ? 'border-[#2F941B] text-[#2F941B] font-bold bg-white'
+                    : 'border-transparent text-[#222222] hover:text-[#2F941B] hover:border-[#CCCCCC]'
                 }`
               }
             >

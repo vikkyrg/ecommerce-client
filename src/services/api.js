@@ -31,6 +31,12 @@ export const fetchProductById = id =>
 export const fetchCategories = () =>
   api.get('/categories').then(responseData);
 
+export const fetchPriceLists = () =>
+  api.get('/price-lists').then(responseData);
+
+export const fetchPriceListBySlug = slug =>
+  api.get(`/price-lists/${encodeURIComponent(slug)}`).then(responseData);
+
 export const fetchBrands = (params = {}) =>
   api.get('/brands', { params }).then(responseData);
 

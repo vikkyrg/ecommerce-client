@@ -67,7 +67,7 @@ export default function Checkout() {
           <div className="pt-2 flex flex-col gap-2.5">
             <Link
               to="/login?redirect=/checkout"
-              className="w-full bg-black text-[#ffdf9c] font-['Manrope'] font-semibold text-xs sm:text-sm py-3 rounded-xl hover:bg-neutral-800 transition-colors inline-flex items-center justify-center gap-2"
+              className="w-full bg-[#328F1B] text-white font-body font-semibold text-sm py-3 rounded-lg hover:bg-[#287515] transition-colors inline-flex items-center justify-center gap-2"
             >
               <span>Sign In to Continue</span>
               <ArrowRight className="w-4 h-4" />
@@ -484,7 +484,7 @@ export default function Checkout() {
               <button
                 type="submit"
                 disabled={isSubmitting || Boolean(cartStockError)}
-                className="w-full bg-black hover:bg-neutral-800 text-[#ffdf9c] font-bold text-sm py-4 rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full bg-[#328F1B] hover:bg-[#287515] text-white font-bold text-sm py-3.5 rounded-lg shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 <span>{isSubmitting ? 'Placing Order...' : `Place Order (₹${totalPrice.toLocaleString('en-IN')})`}</span>
                 <ArrowRight className="w-4 h-4" />

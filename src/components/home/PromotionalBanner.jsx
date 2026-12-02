@@ -25,8 +25,8 @@ export default function PromotionalBanner() {
           <div className="md:hidden flex flex-col">
             {/* Top Text Content */}
             <div className="p-5 xs:p-6 bg-[#0d0f12] text-white space-y-3.5 z-10">
-              <span className="inline-flex items-center gap-1.5 bg-[#171717] text-[#ffdf9c] border border-neutral-700/80 px-3 py-1 rounded-full font-['Inter'] text-[10px] font-bold tracking-widest uppercase shadow-xs">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#ffdf9c] animate-pulse" />
+              <span className="inline-flex items-center gap-1.5 bg-[#FFD000] text-[#222222] px-3 py-1 rounded-full font-body text-[10px] font-bold tracking-wider uppercase shadow-xs">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#2F941B]" />
                 PREMIUM STONE CARE PRODUCTS
               </span>
 
@@ -41,7 +41,7 @@ export default function PromotionalBanner() {
               <div className="flex flex-col xs:flex-row gap-2.5 pt-1">
                 <Link
                   to="/products"
-                  className="w-full xs:w-auto text-center bg-black/80 hover:bg-black text-[#ffdf9c] border border-neutral-600 hover:border-[#ffdf9c]/50 font-['Inter'] font-semibold text-xs px-5 py-3 rounded-xl inline-flex items-center justify-center gap-2 shadow-xs transition-all active:scale-98"
+                  className="w-full xs:w-auto text-center bg-[#328F1B] hover:bg-[#287515] text-white font-body font-semibold text-xs px-5 py-3 rounded-lg inline-flex items-center justify-center gap-2 shadow-xs transition-all active:scale-98"
                 >
                   <span>Shop All Products</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -76,8 +76,8 @@ export default function PromotionalBanner() {
               
               {/* Badge */}
               <ScrollReveal direction="up" delay={100} duration={600} distance={15}>
-                <span className="inline-flex items-center gap-1.5 bg-[#171717]/90 text-[#ffdf9c] border border-neutral-700/80 px-3.5 py-1.5 rounded-full font-['Inter'] text-[11px] font-bold tracking-widest uppercase shadow-xs backdrop-blur-xs">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#ffdf9c] animate-pulse" />
+                <span className="inline-flex items-center gap-1.5 bg-[#FFD000] text-[#222222] px-3.5 py-1 rounded-full font-body text-[11px] font-bold tracking-wider uppercase shadow-xs">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#2F941B]" />
                   PREMIUM STONE CARE PRODUCTS
                 </span>
               </ScrollReveal>
@@ -102,7 +102,7 @@ export default function PromotionalBanner() {
                   {/* Button 1: Shop All Products */}
                   <Link
                     to="/products"
-                    className="bg-black/80 hover:bg-black text-[#ffdf9c] border border-neutral-600 hover:border-[#ffdf9c]/50 font-['Inter'] font-semibold text-xs sm:text-sm px-6 py-3.5 rounded-xl inline-flex items-center gap-2 shadow-sm hover:shadow-md transition-all active:scale-[0.98]"
+                    className="bg-[#328F1B] hover:bg-[#287515] text-white font-body font-semibold text-xs sm:text-sm px-6 py-3.5 rounded-lg inline-flex items-center gap-2 shadow-sm hover:shadow-md transition-all active:scale-[0.98]"
                   >
                     <span>Shop All Products</span>
                     <ArrowRight className="w-4 h-4" />

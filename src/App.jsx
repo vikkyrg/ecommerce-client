@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import AnnouncementBar from './components/layout/AnnouncementBar';
 import Header from './components/layout/Header';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
@@ -24,6 +23,9 @@ import WishlistPage from './pages/WishlistPage';
 import Contact from './pages/Contact';
 import About from './pages/About';
 import FAQ from './pages/FAQ';
+import PriceLists from './pages/PriceLists';
+import PriceListDetail from './pages/PriceListDetail';
+import ShopByCategory from './pages/ShopByCategory';
 import AdminDashboard from './pages/AdminDashboard';
 import {
   ShippingPolicy,
@@ -66,8 +68,7 @@ export default function App() {
           <WishlistProvider>
           <Router>
             <ScrollToTop />
-            <div className="flex flex-col min-h-screen bg-[#f9f9f7] font-['Inter'] text-[#1a1c1b]">
-              <AnnouncementBar />
+            <div className="flex flex-col min-h-screen bg-white font-body text-[#222222]">
               <Header
                 onOpenMobileMenu={() => setMobileMenuOpen(true)}
                 onOpenAccountModal={() => setAccountModalOpen(true)}
@@ -101,6 +102,10 @@ export default function App() {
                   <Route path="/contact" element={<Contact />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/faq" element={<FAQ />} />
+                  <Route path="/pages/faq" element={<FAQ />} />
+                  <Route path="/pages/price-lists" element={<PriceLists />} />
+                  <Route path="/pages/price-list/:slug" element={<PriceListDetail />} />
+                  <Route path="/pages/shop-by-category" element={<ShopByCategory />} />
 
                   {/* Policies & Support */}
                   <Route path="/shipping" element={<ShippingPolicy />} />

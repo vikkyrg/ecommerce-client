@@ -12,7 +12,7 @@ export default function CategoryCard({ category }) {
       className="group flex flex-col items-center text-center transition-transform duration-200 ease-out hover:-translate-y-0.5 w-full"
     >
       {/* Compact Square Image Container */}
-      <div className="w-full max-w-[100px] xs:max-w-[120px] sm:max-w-[150px] md:max-w-[170px] aspect-square bg-[#fbfbfa] rounded-xl sm:rounded-2xl border border-[#dce3ec] p-2 xs:p-2.5 sm:p-3.5 flex items-center justify-center overflow-hidden transition-all duration-200 group-hover:border-[#3b82f6] group-hover:shadow-[0_4px_16px_rgba(59,130,246,0.1)]">
+      <div className="w-full max-w-[100px] xs:max-w-[120px] sm:max-w-[150px] md:max-w-[170px] aspect-square bg-white rounded-xl border border-[#E5E5E5] p-2 xs:p-2.5 sm:p-3.5 flex items-center justify-center overflow-hidden transition-all duration-200 group-hover:border-[#2F941B] group-hover:shadow-[0_4px_12px_rgba(47,148,27,0.1)]">
         {image ? (
           <img
             src={image}
@@ -32,7 +32,7 @@ export default function CategoryCard({ category }) {
       </div>
 
       {/* Category Name directly underneath */}
-      <span className="mt-1.5 sm:mt-2.5 font-['Manrope'] font-medium text-[10px] xs:text-[11px] sm:text-xs md:text-[13px] text-neutral-800 group-hover:text-black group-hover:font-semibold leading-tight line-clamp-2 max-w-[120px] sm:max-w-[170px] px-0.5">
+      <span className="mt-1.5 sm:mt-2.5 font-body font-medium text-[11px] sm:text-[13px] text-[#222222] group-hover:text-[#2F941B] group-hover:font-bold leading-tight line-clamp-2 max-w-[120px] sm:max-w-[170px] px-0.5">
         {name}
       </span>
     </Link>

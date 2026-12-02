@@ -37,10 +37,10 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
 
   return (
     <header
-      className={`sticky top-0 z-40 bg-white transition-all duration-300 ease-out border-b ${
+      className={`sticky top-0 z-40 bg-white transition-all duration-200 border-b ${
         isScrolled
-          ? 'border-[#d0d2d0] shadow-[0_4px_20px_rgba(0,0,0,0.06)]'
-          : 'border-[#e2e3e1] shadow-[0_1px_3px_rgba(0,0,0,0.03)]'
+          ? 'border-[#CCCCCC] shadow-[0_2px_10px_rgba(0,0,0,0.06)]'
+          : 'border-[#E5E5E5]'
       }`}
     >
       <div className="w-full max-w-[1320px] mx-auto px-2.5 xs:px-3 sm:px-6 lg:px-8">
@@ -64,11 +64,11 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
                 className="h-9 w-9 sm:h-11 sm:w-11 lg:h-14 lg:w-14 object-contain rounded-md transition-transform duration-300 group-hover:scale-105 flex-shrink-0"
               />
               <div className="flex flex-col justify-center">
-                <span className="font-['Manrope'] font-bold text-xs xs:text-sm sm:text-base lg:text-xl tracking-tight text-black leading-tight group-hover:text-amber-900 transition-colors whitespace-nowrap">
+                <span className="font-headline font-bold text-xs xs:text-sm sm:text-base lg:text-lg tracking-tight text-[#222222] leading-tight group-hover:text-[#2F941B] transition-colors whitespace-nowrap">
                   {businessConfig.companyName}
                 </span>
                 {/* Always visible tagline, sized responsively */}
-                <span className="font-['Inter'] text-[7px] xs:text-[8px] sm:text-[9px] lg:text-[10px] tracking-wider uppercase text-neutral-500 font-semibold leading-tight whitespace-nowrap block">
+                <span className="font-body text-[7px] xs:text-[8px] sm:text-[9px] lg:text-[10px] tracking-wider uppercase text-[#777777] font-semibold leading-tight whitespace-nowrap block">
                   {businessConfig.tagline}
                 </span>
               </div>
@@ -78,27 +78,27 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
             <button
               type="button"
               onClick={() => setIsLocationModalOpen(true)}
-              className="hidden sm:flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-neutral-100 transition-colors text-left cursor-pointer flex-shrink-0 ml-1"
+              className="hidden sm:flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-[#F7F7F7] transition-colors text-left cursor-pointer flex-shrink-0 ml-1"
               title="Change delivery location"
             >
-              <MapPin className="w-4 h-4 text-emerald-700 flex-shrink-0" />
+              <MapPin className="w-4 h-4 text-[#2F941B] flex-shrink-0" />
               <div className="leading-tight">
-                <span className={`block text-[12px] sm:text-[13px] font-bold ${location?.serviceable !== false ? 'text-emerald-700' : 'text-rose-600'}`}>
+                <span className={`block text-[12px] sm:text-[13px] font-bold ${location?.serviceable !== false ? 'text-[#2F941B]' : 'text-[#D9304F]'}`}>
                   {location?.serviceable !== false
-                    ? (location?.estimatedDelivery || 'Delivery in 60 mins')
+                    ? (location?.estimatedDelivery || 'Delivery in 60–90 mins')
                     : 'Currently unavailable'}
                 </span>
-                <span className="flex items-center gap-1 text-[11px] sm:text-[12px] font-medium text-neutral-600">
+                <span className="flex items-center gap-1 text-[11px] sm:text-[12px] font-medium text-[#777777]">
                   {location?.pincode ? (
                     <>
                       <span>Deliver to {location.city || 'Bengaluru'}</span>
-                      <span className="text-neutral-400">·</span>
-                      <span className="font-semibold text-[#111111]">{location.pincode}</span>
+                      <span className="text-[#CCCCCC]">·</span>
+                      <span className="font-bold text-[#222222]">{location.pincode}</span>
                     </>
                   ) : (
                     <span>Select Location</span>
                   )}
-                  <ChevronDown className="w-3.5 h-3.5 text-neutral-500" />
+                  <ChevronDown className="w-3.5 h-3.5 text-[#777777]" />
                 </span>
               </div>
             </button>
@@ -110,17 +110,17 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
             className="hidden md:flex flex-1 min-w-[180px] max-w-md lg:max-w-lg mx-1 lg:mx-2 relative items-center"
           >
             <div className="relative w-full flex items-center">
-              <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-[#777777] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
                 placeholder="Search stone polishes, adhesives, sealers, cleaners..."
-                className="w-full bg-[#f4f4f2] text-neutral-900 placeholder-neutral-500 text-xs sm:text-sm rounded-lg pl-10 pr-20 py-2 sm:py-2.5 border border-[#c4c7c7] focus:outline-none focus:border-black focus:bg-white transition-all"
+                className="w-full bg-[#F7F7F7] text-[#222222] placeholder-[#777777] text-xs sm:text-sm rounded-lg pl-10 pr-20 py-2 sm:py-2.5 border border-[#E5E5E5] focus:outline-none focus:border-[#2F941B] focus:bg-white transition-all"
               />
               <button
                 type="submit"
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 bg-black text-white hover:bg-neutral-800 text-xs font-semibold px-3 py-1.5 rounded-md transition-colors cursor-pointer active:scale-95"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 bg-[#328F1B] text-white hover:bg-[#287515] text-xs font-semibold px-3 py-1.5 rounded-md transition-colors cursor-pointer active:scale-95"
               >
                 Search
               </button>
@@ -177,13 +177,13 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
             {/* Wishlist Link */}
             <Link
               to="/wishlist"
-              className="relative p-1 sm:p-2 rounded-lg text-neutral-700 hover:text-black hover:bg-neutral-100 transition-colors flex items-center justify-center flex-shrink-0"
+              className="relative p-1 sm:p-2 rounded-lg text-[#222222] hover:text-[#2F941B] hover:bg-[#F7F7F7] transition-colors flex items-center justify-center flex-shrink-0"
               title="My Wishlist"
               aria-label="Wishlist"
             >
               <Heart className="w-4 h-4 sm:w-5 sm:h-5" />
               {wishlistCount > 0 && (
-                <span className="absolute top-0 right-0 bg-black text-[#ffdf9c] text-[8px] sm:text-[9px] font-bold rounded-full h-3.5 w-3.5 sm:h-4 sm:w-4 flex items-center justify-center leading-none">
+                <span className="absolute top-0 right-0 bg-[#FFD000] text-[#222222] text-[8px] sm:text-[9px] font-bold rounded-full h-3.5 w-3.5 sm:h-4 sm:w-4 flex items-center justify-center leading-none">
                   {wishlistCount}
                 </span>
               )}
@@ -192,16 +192,16 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
             {/* Shopping Cart Button: Fixed inside viewport */}
             <button
               onClick={() => setIsCartOpen(true)}
-              className="relative flex items-center justify-center bg-black hover:bg-neutral-800 text-white w-7 h-7 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-lg sm:rounded-xl transition-all shadow-xs group cursor-pointer active:scale-95 flex-shrink-0 ml-0.5"
+              className="relative flex items-center justify-center bg-[#328F1B] hover:bg-[#287515] text-white w-7 h-7 sm:w-auto sm:h-auto sm:px-3.5 sm:py-2 rounded-lg transition-all shadow-xs group cursor-pointer active:scale-95 flex-shrink-0 ml-0.5"
               aria-label="Shopping Cart"
             >
-              <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#ffdf9c] group-hover:scale-105 transition-transform" />
+              <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white group-hover:scale-105 transition-transform" />
               {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-amber-500 text-black text-[8px] sm:text-[9px] font-extrabold rounded-full h-3.5 w-3.5 flex items-center justify-center leading-none shadow-xs">
+                <span className="absolute -top-1 -right-1 bg-[#FFD000] text-[#222222] text-[8px] sm:text-[9px] font-extrabold rounded-full h-3.5 w-3.5 flex items-center justify-center leading-none shadow-xs">
                   {cartCount}
                 </span>
               )}
-              <span className="text-xs font-bold tracking-wide hidden sm:inline ml-1.5 text-neutral-100">
+              <span className="text-xs font-semibold tracking-wide hidden sm:inline ml-1.5 text-white">
                 Cart
               </span>
             </button>
@@ -211,17 +211,17 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
         {/* Mobile Search Bar below header: Fluid full-width */}
         <div className="md:hidden pb-2.5 pt-1">
           <form onSubmit={handleSearch} className="relative flex items-center w-full">
-            <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-[#777777] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
               placeholder="Search stone polishes, adhesives, tools..."
-              className="w-full bg-[#f4f4f2] text-xs rounded-lg pl-8 pr-16 py-2 border border-[#c4c7c7] focus:outline-none focus:border-black text-[11px]"
+              className="w-full bg-[#F7F7F7] text-xs rounded-lg pl-8 pr-16 py-2 border border-[#E5E5E5] focus:outline-none focus:border-[#2F941B] focus:bg-white text-[12px]"
             />
             <button
               type="submit"
-              className="absolute right-1 top-1/2 -translate-y-1/2 bg-black text-white text-[11px] font-semibold px-2.5 py-1 rounded-md active:scale-95 cursor-pointer"
+              className="absolute right-1 top-1/2 -translate-y-1/2 bg-[#328F1B] text-white text-[11px] font-semibold px-2.5 py-1 rounded-md active:scale-95 cursor-pointer"
             >
               Search
             </button>

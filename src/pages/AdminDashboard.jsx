@@ -12,10 +12,12 @@ import {
   ShieldCheck,
   Search,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  X
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/apiClient';
+import ColorPickerModal from '../components/admin/ColorPickerModal';
 
 export default function AdminDashboard() {
   const { user, isAdmin } = useAuth();
@@ -31,6 +33,10 @@ export default function AdminDashboard() {
 
   // New product form modal state
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingProduct, setEditingProduct] = useState(null);
+  const [editSaving, setEditSaving] = useState(false);
+  const [editMsg, setEditMsg] = useState('');
+  const [colorPickerState, setColorPickerState] = useState({ open: false, variantIndex: null });
   const [newProduct, setNewProduct] = useState({
     name: '',
     brand: '',
@@ -133,6 +139,98 @@ export default function AdminDashboard() {
       });
     } catch (err) {
       setFormMsg(err.message);
+    }
+  };
+
+  const handleOpenEditProduct = product => {
+    setEditMsg('');
+    setEditingProduct({
+      ...product,
+      attributes: Array.isArray(product.attributes)
+        ? product.attributes.map(a => ({
+            ...a,
+            options: Array.isArray(a.options) ? a.options.map(o => ({ ...o })) : []
+          }))
+        : [],
+      variants: Array.isArray(product.variants)
+        ? product.variants.map(v => ({ ...v }))
+        : []
+    });
+  };
+
+  const handleGenerateCombinations = () => {
+    if (!editingProduct) return;
+    const validAttrs = (editingProduct.attributes || []).filter(
+      a => a.name && a.name.trim() && Array.isArray(a.options) && a.options.some(o => o.label && o.label.trim())
+    );
+    if (validAttrs.length === 0) return;
+
+    const optionArrays = validAttrs.map(a =>
+      a.options
+        .filter(o => o.label && o.label.trim())
+        .map(o => ({ attrName: a.name.trim(), label: o.label.trim(), colorHex: o.colorHex || '' }))
+    );
+
+    const cartesian = optionArrays.reduce(
+      (acc, curr) => acc.flatMap(prev => curr.map(item => [...prev, item])),
+      [[]]
+    );
+
+    const existingVariants = editingProduct.variants || [];
+    const generated = cartesian.map((combo, idx) => {
+      const comboName = combo.map(c => c.label).join(' / ');
+      const existing = existingVariants.find(v => {
+        if (Array.isArray(v.attributes) && v.attributes.length === combo.length) {
+          return combo.every(c =>
+            v.attributes.some(va => va.name.toLowerCase() === c.attrName.toLowerCase() && va.value.toLowerCase() === c.label.toLowerCase())
+          );
+        }
+        return v.name === comboName;
+      });
+
+      const colorItem = combo.find(c => /colou?r/i.test(c.attrName));
+      const sizeItem = combo.find(c => /size|length|weight|pack/i.test(c.attrName));
+
+      return {
+        ...(existing || {}),
+        name: comboName,
+        attributes: combo.map(c => ({ name: c.attrName, value: c.label })),
+        colorName: colorItem ? colorItem.label : (existing?.colorName || ''),
+        colorHex: colorItem ? colorItem.colorHex : (existing?.colorHex || ''),
+        color: colorItem ? colorItem.colorHex : (existing?.color || ''),
+        size: sizeItem ? sizeItem.label : (existing?.size || ''),
+        price: existing?.price ?? Number(editingProduct.price || 0),
+        stock: existing?.stock ?? 0,
+        sku: existing?.sku || `${editingProduct.sku || 'VAR'}-${idx + 1}`,
+        isActive: existing?.isActive !== false
+      };
+    });
+
+    setEditingProduct(prev => ({ ...prev, variants: generated }));
+  };
+
+  const handleSaveEditProduct = async e => {
+    e.preventDefault();
+    if (!editingProduct) return;
+    setEditSaving(true);
+    setEditMsg('');
+    try {
+      const targetId = editingProduct._id || editingProduct.id;
+      const { data } = await api.put(`/products/${encodeURIComponent(targetId)}`, {
+        name: editingProduct.name,
+        price: Number(editingProduct.price),
+        discountPrice: editingProduct.discountPrice ? Number(editingProduct.discountPrice) : null,
+        stock: editingProduct.stock === '' || editingProduct.stock == null ? null : Number(editingProduct.stock),
+        description: editingProduct.description,
+        attributes: editingProduct.attributes || [],
+        variants: editingProduct.variants
+      });
+      setProducts(prev => prev.map(p => ((p._id || p.id) === targetId ? data : p)));
+      setEditingProduct(null);
+    } catch (err) {
+      setEditMsg(err.message || 'Failed to update product');
+    } finally {
+      setEditSaving(false);
     }
   };
 
@@ -286,7 +384,15 @@ export default function AdminDashboard() {
                         {p.isActive === false ? 'Inactive' : 'Active'} · {p.stock == null ? 'Stock unknown' : `${p.stock} in stock`}
                       </span>
                     </td>
-                    <td className="p-4 text-right">
+                    <td className="p-4 text-right whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEditProduct(p)}
+                        className="text-[#2F941B] hover:text-[#167333] p-1 mr-2 cursor-pointer"
+                        title="Edit product"
+                      >
+                        <Edit className="w-4 h-4" />
+                      </button>
                       <button
                         onClick={() => handleDeleteProduct(p._id || p.id || p.sku)}
                         className="text-rose-600 hover:text-rose-800 p-1 cursor-pointer"
@@ -524,6 +630,336 @@ export default function AdminDashboard() {
           </div>
         )}
 
+        {/* Edit Product & Variants Modal */}
+        {editingProduct && (
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+            <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-neutral-200 overflow-hidden my-auto max-h-[90vh] flex flex-col">
+              <div className="p-4 sm:p-5 border-b border-neutral-200 flex items-center justify-between bg-[#F7F7F7]">
+                <h3 className="font-headline font-bold text-lg text-[#222222]">
+                  Edit Product: {editingProduct.name}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setEditingProduct(null)}
+                  className="text-neutral-400 hover:text-black cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <form onSubmit={handleSaveEditProduct} className="p-5 overflow-y-auto space-y-4 text-xs">
+                {editMsg && (
+                  <div className="p-2.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-lg font-medium">
+                    {editMsg}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-semibold mb-1">Product Name</label>
+                    <input
+                      type="text"
+                      required
+                      value={editingProduct.name || ''}
+                      onChange={e => setEditingProduct({ ...editingProduct, name: e.target.value })}
+                      className="hr-input"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold mb-1">Base Price (₹)</label>
+                    <input
+                      type="number"
+                      required
+                      value={editingProduct.price ?? ''}
+                      onChange={e => setEditingProduct({ ...editingProduct, price: e.target.value })}
+                      className="hr-input"
+                    />
+                  </div>
+                </div>
+
+                {/* Product Attributes Builder */}
+                <div className="pt-3 border-t border-neutral-200 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h4 className="font-headline font-bold text-sm text-[#222222]">
+                      Product Attributes ({(editingProduct.attributes || []).length})
+                    </h4>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEditingProduct(prev => ({
+                            ...prev,
+                            attributes: [
+                              ...(prev.attributes || []),
+                              { name: '', displayOrder: (prev.attributes || []).length, options: [{ label: '', colorHex: '' }] }
+                            ]
+                          }))
+                        }
+                        className="btn-secondary px-3 py-1.5 text-xs inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Add Product Attribute</span>
+                      </button>
+                      {(editingProduct.attributes || []).length > 0 && (
+                        <button
+                          type="button"
+                          onClick={handleGenerateCombinations}
+                          className="btn-primary px-3 py-1.5 text-xs font-bold cursor-pointer"
+                        >
+                          Generate Variant Combinations
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {(editingProduct.attributes || []).map((attr, aIdx) => {
+                    const isColorAttr = /colou?r/i.test(attr.name || '');
+                    return (
+                      <div key={aIdx} className="p-3 rounded-xl border border-[#E5E5E5] bg-white space-y-2">
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            placeholder="Attribute Name (e.g. Colour, Size, Thickness)"
+                            value={attr.name || ''}
+                            onChange={e => {
+                              const next = [...(editingProduct.attributes || [])];
+                              next[aIdx] = { ...next[aIdx], name: e.target.value };
+                              setEditingProduct({ ...editingProduct, attributes: next });
+                            }}
+                            className="hr-input text-xs flex-1"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditingProduct(prev => ({
+                                ...prev,
+                                attributes: (prev.attributes || []).filter((_, i) => i !== aIdx)
+                              }))
+                            }
+                            className="text-rose-600 hover:text-rose-800 p-1 cursor-pointer"
+                            title="Remove attribute"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          {(attr.options || []).map((opt, oIdx) => (
+                            <div key={oIdx} className="inline-flex items-center gap-1.5 bg-[#F7F7F7] border border-[#E5E5E5] rounded-lg px-2 py-1">
+                              {isColorAttr && (
+                                <input
+                                  type="color"
+                                  value={opt.colorHex || '#000000'}
+                                  onChange={e => {
+                                    const next = [...(editingProduct.attributes || [])];
+                                    const opts = [...(next[aIdx].options || [])];
+                                    opts[oIdx] = { ...opts[oIdx], colorHex: e.target.value };
+                                    next[aIdx] = { ...next[aIdx], options: opts };
+                                    setEditingProduct({ ...editingProduct, attributes: next });
+                                  }}
+                                  className="w-5 h-5 rounded cursor-pointer border-0 p-0"
+                                />
+                              )}
+                              <input
+                                type="text"
+                                placeholder="Option"
+                                value={opt.label || ''}
+                                onChange={e => {
+                                  const next = [...(editingProduct.attributes || [])];
+                                  const opts = [...(next[aIdx].options || [])];
+                                  opts[oIdx] = { ...opts[oIdx], label: e.target.value };
+                                  next[aIdx] = { ...next[aIdx], options: opts };
+                                  setEditingProduct({ ...editingProduct, attributes: next });
+                                }}
+                                className="bg-transparent text-xs w-24 focus:outline-none"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const next = [...(editingProduct.attributes || [])];
+                                  next[aIdx] = {
+                                    ...next[aIdx],
+                                    options: (next[aIdx].options || []).filter((_, i) => i !== oIdx)
+                                  };
+                                  setEditingProduct({ ...editingProduct, attributes: next });
+                                }}
+                                className="text-neutral-400 hover:text-rose-600 cursor-pointer"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </div>
+                          ))}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = [...(editingProduct.attributes || [])];
+                              next[aIdx] = {
+                                ...next[aIdx],
+                                options: [...(next[aIdx].options || []), { label: '', colorHex: isColorAttr ? '#000000' : '' }]
+                              };
+                              setEditingProduct({ ...editingProduct, attributes: next });
+                            }}
+                            className="text-xs font-semibold text-[#2F941B] hover:underline cursor-pointer px-1"
+                          >
+                            + Add Option
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Generated Variations Combination Table */}
+                {editingProduct.variants.length > 0 && (
+                  <div className="pt-3 border-t border-neutral-200 space-y-2">
+                    <h4 className="font-headline font-bold text-sm text-[#222222]">
+                      Generated Variations ({editingProduct.variants.length})
+                    </h4>
+                    <div className="overflow-x-auto border border-[#E5E5E5] rounded-xl">
+                      <table className="w-full text-left border-collapse text-xs">
+                        <thead>
+                          <tr className="bg-[#F7F7F7] border-b border-[#E5E5E5] text-[#222222]">
+                            <th className="py-2 px-3 font-bold">Combination</th>
+                            <th className="py-2 px-3 font-bold">Price (₹)</th>
+                            <th className="py-2 px-3 font-bold">Stock</th>
+                            <th className="py-2 px-3 font-bold">SKU</th>
+                            <th className="py-2 px-3 font-bold text-center">Active</th>
+                            <th className="py-2 px-3 font-bold text-right">Remove</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#E5E5E5]">
+                          {editingProduct.variants.map((variant, idx) => (
+                            <tr key={idx} className="hover:bg-[#F7F7F7]/60">
+                              <td className="py-2 px-3 font-semibold text-[#222222] whitespace-nowrap">
+                                <div className="flex items-center gap-2">
+                                  {(variant.colorHex || variant.color) && (
+                                    <span
+                                      className="w-3.5 h-3.5 rounded-full border border-neutral-300 flex-shrink-0"
+                                      style={{ backgroundColor: variant.colorHex || variant.color }}
+                                    />
+                                  )}
+                                  <span>{variant.name || `Variation #${idx + 1}`}</span>
+                                </div>
+                              </td>
+                              <td className="py-2 px-3">
+                                <input
+                                  type="number"
+                                  value={variant.price ?? ''}
+                                  onChange={e => {
+                                    const updated = [...editingProduct.variants];
+                                    updated[idx] = { ...updated[idx], price: Number(e.target.value) };
+                                    setEditingProduct({ ...editingProduct, variants: updated });
+                                  }}
+                                  className="hr-input text-xs w-24 py-1"
+                                />
+                              </td>
+                              <td className="py-2 px-3">
+                                <input
+                                  type="number"
+                                  value={variant.stock ?? ''}
+                                  onChange={e => {
+                                    const updated = [...editingProduct.variants];
+                                    updated[idx] = { ...updated[idx], stock: Number(e.target.value) };
+                                    setEditingProduct({ ...editingProduct, variants: updated });
+                                  }}
+                                  className="hr-input text-xs w-20 py-1"
+                                />
+                              </td>
+                              <td className="py-2 px-3">
+                                <input
+                                  type="text"
+                                  value={variant.sku || ''}
+                                  onChange={e => {
+                                    const updated = [...editingProduct.variants];
+                                    updated[idx] = { ...updated[idx], sku: e.target.value };
+                                    setEditingProduct({ ...editingProduct, variants: updated });
+                                  }}
+                                  className="hr-input text-xs font-mono w-28 py-1"
+                                />
+                              </td>
+                              <td className="py-2 px-3 text-center">
+                                <input
+                                  type="checkbox"
+                                  checked={variant.isActive !== false}
+                                  onChange={e => {
+                                    const updated = [...editingProduct.variants];
+                                    updated[idx] = { ...updated[idx], isActive: e.target.checked };
+                                    setEditingProduct({ ...editingProduct, variants: updated });
+                                  }}
+                                  className="accent-[#2F941B] w-4 h-4 cursor-pointer"
+                                />
+                              </td>
+                              <td className="py-2 px-3 text-right">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setEditingProduct(prev => ({
+                                      ...prev,
+                                      variants: prev.variants.filter((_, i) => i !== idx)
+                                    }))
+                                  }
+                                  className="text-rose-600 hover:text-rose-800 p-1 cursor-pointer"
+                                  title="Remove variation"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+
+                <div className="pt-4 border-t border-neutral-200 flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setEditingProduct(null)}
+                    className="btn-secondary px-4 py-2 text-xs cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={editSaving}
+                    className="btn-primary px-5 py-2 text-xs cursor-pointer"
+                  >
+                    {editSaving ? 'Saving...' : 'Save Product'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* Custom Colour Picker Modal with OK / Cancel */}
+        <ColorPickerModal
+          isOpen={colorPickerState.open}
+          initialColor={
+            colorPickerState.variantIndex !== null && editingProduct?.variants?.[colorPickerState.variantIndex]
+              ? editingProduct.variants[colorPickerState.variantIndex].color
+              : '#000000'
+          }
+          initialName={
+            colorPickerState.variantIndex !== null && editingProduct?.variants?.[colorPickerState.variantIndex]
+              ? editingProduct.variants[colorPickerState.variantIndex].colorName
+              : ''
+          }
+          onCancel={() => setColorPickerState({ open: false, variantIndex: null })}
+          onApply={(hex, name) => {
+            if (colorPickerState.variantIndex !== null && editingProduct) {
+              const updated = [...editingProduct.variants];
+              updated[colorPickerState.variantIndex] = {
+                ...updated[colorPickerState.variantIndex],
+                color: hex,
+                colorName: name || hex
+              };
+              setEditingProduct({ ...editingProduct, variants: updated });
+            }
+            setColorPickerState({ open: false, variantIndex: null });
+          }}
+        />
       </div>
     </div>
   );
