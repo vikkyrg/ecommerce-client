@@ -51,22 +51,14 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
           <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
 
             <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
-              <Link to="/" className="flex items-center gap-1.5 sm:gap-2.5 group select-none flex-shrink-0">
+              <Link to="/" className="flex items-center group select-none flex-shrink-0">
                 <img
                   src={logoImg}
                   alt={businessConfig.companyName}
-                  className="h-9 w-9 sm:h-11 sm:w-11 lg:h-14 lg:w-14 object-contain rounded-md transition-transform duration-300 group-hover:scale-105 flex-shrink-0"
+                  className="h-10 w-auto sm:h-12 lg:h-16 object-contain rounded-md transition-transform duration-300 group-hover:scale-105 flex-shrink-0"
                 />
               </Link>
-              <div className="flex flex-col justify-center min-w-0">
-                <Link to="/" className="group select-none">
-                  <span className="font-headline font-bold text-xs xs:text-sm sm:text-base lg:text-lg tracking-tight text-[#222222] leading-tight group-hover:text-[#2F941B] transition-colors whitespace-nowrap block truncate">
-                    {businessConfig.companyName}
-                  </span>
-                  <span className="hidden sm:block font-body text-[9px] lg:text-[10px] tracking-wider uppercase text-[#777777] font-semibold leading-tight whitespace-nowrap">
-                    {businessConfig.tagline}
-                  </span>
-                </Link>
+              <div className="flex flex-col justify-center min-w-0 sm:hidden">
 
                 {/* Mobile Compact Delivery Location integrated into First Header */}
                 <button

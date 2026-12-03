@@ -43,7 +43,7 @@ export default function Navbar() {
   useEffect(() => {
     Promise.allSettled([
       fetchCategories(),
-      fetchProducts({ limit: 100, fields: 'summary' })
+      fetchProducts({ limit: 500, fields: 'summary' })
     ]).then(([catsRes, prodsRes]) => {
       if (catsRes.status === 'fulfilled') {
         const catsData = catsRes.value;
@@ -207,7 +207,7 @@ export default function Navbar() {
   return (
     <nav
       ref={navRef}
-      className="sticky top-[104px] sm:top-[112px] md:top-16 lg:top-20 z-30 bg-[#F7F7F7] border-b border-[#E5E5E5] text-[#222222] text-[12px] lg:text-[12.5px] xl:text-[13px] font-medium font-body select-none"
+      className="hidden lg:block sticky top-[104px] sm:top-[112px] md:top-16 lg:top-20 z-30 bg-[#F7F7F7] border-b border-[#E5E5E5] text-[#222222] text-[12px] lg:text-[12.5px] xl:text-[13px] font-medium font-body select-none"
     >
       <div className="site-container">
         <div className="flex items-center w-full min-w-0">

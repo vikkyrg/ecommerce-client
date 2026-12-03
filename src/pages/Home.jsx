@@ -16,11 +16,9 @@ import ProductCardSkeleton from '../components/products/ProductCardSkeleton';
 import ExploreAllProducts from '../components/home/ExploreAllProducts';
 import PromotionalBanner from '../components/home/PromotionalBanner';
 import CustomerReviews from '../components/home/CustomerReviews';
-import BackToTop from '../components/common/BackToTop';
 import ScrollReveal from '../components/common/ScrollReveal';
 import StaggerContainer from '../components/common/StaggerContainer';
 import heroImage from '../assets/hero.png';
-import mobileHeroImage from '../assets/mobile hero.png';
 
 export default function Home() {
   const [categories, setCategories] = useState([]);
@@ -114,61 +112,46 @@ export default function Home() {
               style={{
                 backgroundImage: `url(${heroImage})`
               }}
-            >
-              {/* Desktop readability gradient */}
-              <div className="absolute inset-0 bg-gradient-to-r from-black/95 via-black/75 to-transparent pointer-events-none" />
-            </div>
+            />
 
-            {/* Mobile Hero Content Layout (< 768px): Vertical banner with text overlay in upper area */}
+            {/* Mobile Hero Content Layout (< 768px): HomeRun-style compact landscape banner */}
             <div
-              className="md:hidden relative w-full flex flex-col justify-between overflow-hidden bg-cover bg-bottom bg-no-repeat rounded-2xl"
+              className="md:hidden relative w-full aspect-[2.25/1] min-h-[155px] max-h-[190px] flex items-center overflow-hidden bg-cover bg-[position:85%_center] bg-no-repeat rounded-2xl"
               style={{
-                backgroundImage: `url(${mobileHeroImage})`,
-                minHeight: '520px',
-                aspectRatio: '1086 / 1448'
+                backgroundImage: `url(${heroImage})`
               }}
             >
-              {/* Subtle gradient in top area for crystal clear text readability over upper dark marble */}
-              <div className="absolute inset-0 bg-gradient-to-b from-black/85 via-black/45 to-transparent pointer-events-none" />
-
-              {/* Upper Text Content Section */}
-              <div className="relative z-10 p-5 xs:p-6 text-white space-y-3 pt-6 xs:pt-7">
-                <span className="inline-flex items-center gap-1.5 bg-[#171717]/90 text-[#ffdf9c] border border-neutral-700/80 px-3 py-1 rounded-full font-['Inter'] text-[10px] font-bold tracking-widest uppercase shadow-xs backdrop-blur-xs">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#ffdf9c] animate-pulse" />
+              {/* Compact Left Text & CTA Section */}
+              <div className="relative z-10 w-[68%] p-3.5 xs:p-4 flex flex-col justify-center space-y-2">
+                <span className="inline-flex items-center self-start gap-1 bg-[#FFD000] text-[#222222] px-2.5 py-0.5 rounded-full font-body text-[9px] font-bold tracking-wider uppercase shadow-xs">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#2F941B]" />
                   PREMIUM STONE CARE PRODUCTS
                 </span>
 
-                <h1 className="font-headline font-bold text-[22px] xs:text-2xl text-white tracking-tight leading-[1.2]">
+                <h1 className="font-headline font-bold text-[14px] xs:text-[15px] text-[#171717] tracking-tight leading-tight">
                   Premium Stone Care &amp; Surface Solutions
                 </h1>
 
-                <p className="font-body text-xs text-neutral-200 leading-relaxed max-w-sm">
+                <p className="hidden md:block font-body text-[10px] xs:text-[11px] text-[#222222] font-medium leading-snug">
                   Explore premium marble and granite polishing materials, adhesives, sealers, cleaners and professional tools from trusted brands.
                 </p>
 
-                <div className="flex flex-col xs:flex-row gap-2.5 pt-1.5">
+                <div className="flex items-center gap-1.5 pt-0.5">
                   <a
                     href="#all-products-section"
-                    className="w-full xs:w-auto text-center bg-[#328F1B] hover:bg-[#287515] text-white font-body font-semibold text-xs px-5 py-2.5 rounded-lg inline-flex items-center justify-center gap-2 shadow-sm active:scale-98"
+                    className="bg-[#328F1B] hover:bg-[#287515] text-white font-body font-semibold text-[10px] px-2.5 py-1.5 rounded-md inline-flex items-center justify-center gap-1 shadow-sm active:scale-98 whitespace-nowrap"
                   >
                     <span>Shop All Products</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <ArrowRight className="w-3 h-3" />
                   </a>
 
                   <a
                     href="#shop-by-category-section"
-                    className="w-full xs:w-auto text-center bg-white/15 hover:bg-white/25 text-white border border-white/30 font-body font-medium text-xs px-4 py-2.5 rounded-lg backdrop-blur-xs transition-colors"
+                    className="bg-[#FFD500] hover:bg-[#F2C400] text-[#222222] font-body font-semibold text-[10px] px-2 py-1.5 rounded-md shadow-sm transition-colors whitespace-nowrap"
                   >
                     Explore Categories
                   </a>
                 </div>
-              </div>
-
-              {/* Spacer so bottom product arrangement is completely clear and unoccluded */}
-              <div className="relative z-10 p-3 flex justify-end">
-                <span className="text-[10px] font-mono font-semibold text-neutral-300 bg-black/60 px-2 py-0.5 rounded backdrop-blur-xs">
-                  Official Direct Store
-                </span>
               </div>
             </div>
 
@@ -186,15 +169,17 @@ export default function Home() {
 
                 {/* Heading */}
                 <ScrollReveal direction="up" delay={200} duration={600} distance={20}>
-                  <h1 className="font-headline font-bold text-3xl lg:text-[42px] text-white tracking-tight leading-[1.14]">
+                  <h1 className="font-headline font-bold text-3xl lg:text-[42px] text-[#171717] tracking-tight leading-[1.14]">
                     Premium Stone Care &amp; Surface Solutions
                   </h1>
                 </ScrollReveal>
 
                 {/* Description */}
                 <ScrollReveal direction="up" delay={300} duration={600} distance={20}>
-                  <p className="font-body text-sm sm:text-base text-neutral-200 leading-relaxed max-w-lg">
-                    Explore premium marble and granite polishing materials, adhesives, sealers, cleaners and professional tools from trusted brands.
+                  <p className="font-body text-sm sm:text-base leading-[1.7] max-w-lg">
+                    <span className="inline bg-[#FFD500] text-[#222222] font-medium px-2.5 py-1 rounded-sm box-decoration-clone">
+                      Explore premium marble and granite polishing materials, adhesives, sealers, cleaners and professional tools from trusted brands.
+                    </span>
                   </p>
                 </ScrollReveal>
 
@@ -211,7 +196,7 @@ export default function Home() {
 
                     <a
                       href="#shop-by-category-section"
-                      className="bg-white/15 hover:bg-white/25 text-white border border-white/30 font-body font-medium text-sm px-5 py-3 rounded-lg backdrop-blur-xs transition-colors"
+                      className="bg-[#FFD500] hover:bg-[#F2C400] text-[#222222] font-body font-semibold text-sm px-5 py-3 rounded-lg shadow-sm hover:shadow-md transition-all active:scale-[0.98]"
                     >
                       Explore Categories
                     </a>
@@ -225,72 +210,7 @@ export default function Home() {
         </ScrollReveal>
       </section>
 
-      {/* CUSTOMER TRUST BENEFITS BAR */}
-      <section className="site-container pb-6 sm:pb-12">
-        <ScrollReveal direction="up" delay={150} duration={600} distance={20}>
-          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#e2e3e1] shadow-2xs">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
 
-              <div className="flex items-center gap-2.5 sm:gap-3 p-1">
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center flex-shrink-0 text-emerald-700">
-                  <ShieldCheck className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <span className="block font-['Manrope'] font-bold text-xs sm:text-sm text-black leading-tight truncate">
-                    Genuine Products
-                  </span>
-                  <span className="text-[10px] text-neutral-500 block leading-tight mt-0.5 truncate">
-                    100% Authentic
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2.5 sm:gap-3 p-1">
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-neutral-100 border border-neutral-200 flex items-center justify-center flex-shrink-0 text-neutral-800">
-                  <CreditCard className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <span className="block font-['Manrope'] font-bold text-xs sm:text-sm text-black leading-tight truncate">
-                    Secure Payments
-                  </span>
-                  <span className="text-[10px] text-neutral-500 block leading-tight mt-0.5 truncate">
-                    UPI, Cards &amp; NetBanking
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2.5 sm:gap-3 p-1">
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-neutral-100 border border-neutral-200 flex items-center justify-center flex-shrink-0 text-neutral-800">
-                  <Truck className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <span className="block font-['Manrope'] font-bold text-xs sm:text-sm text-black leading-tight truncate">
-                    Express Shipping
-                  </span>
-                  <span className="text-[10px] text-neutral-500 block leading-tight mt-0.5 truncate">
-                    Pan-India Delivery
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2.5 sm:gap-3 p-1">
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center flex-shrink-0 text-amber-700">
-                  <Headphones className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <span className="block font-['Manrope'] font-bold text-xs sm:text-sm text-black leading-tight truncate">
-                    Support
-                  </span>
-                  <span className="text-[10px] text-neutral-500 block leading-tight mt-0.5 truncate">
-                    Expert Guidance
-                  </span>
-                </div>
-              </div>
-
-            </div>
-          </div>
-        </ScrollReveal>
-      </section>
 
       {loadError && (
         <div className="site-container py-3">
@@ -408,7 +328,6 @@ export default function Home() {
       <CustomerReviews />
 
       {/* Floating Back to Top Button */}
-      <BackToTop />
 
     </div>
   );
