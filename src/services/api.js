@@ -19,6 +19,9 @@ export const submitEnquiryApi = enquiryData =>
 export const fetchProducts = (params = {}) =>
   api.get('/products', { params }).then(responseData);
 
+export const fetchCategoryFilters = (category = '') =>
+  api.get('/products/filters', { params: category ? { category } : {} }).then(responseData);
+
 export const fetchProductsByCategory = (category, params = {}) =>
   api.get(`/products/category/${encodeURIComponent(category)}`, { params }).then(responseData);
 

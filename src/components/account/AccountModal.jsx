@@ -261,10 +261,10 @@ export default function AccountModal({ isOpen, onClose, initialTab = 'signin' })
       {/* Modal Dialog Card */}
       <div className="relative w-full max-w-[440px] bg-white rounded-2xl shadow-2xl z-10 overflow-hidden my-auto border border-neutral-100 animate-in fade-in zoom-in-95 duration-200">
         
-        {/* Header - Black & Gold Premium Theme */}
-        <div className="bg-[#171717] px-5 py-4 text-white flex items-center justify-between border-b border-neutral-800">
+        {/* Header - Green & White Theme */}
+        <div className="bg-[#16803C] px-5 py-4 text-white flex items-center justify-between border-b border-[#146c33]">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-black/80 border border-[#ffdf9c]/30 flex items-center justify-center text-[#ffdf9c]">
+            <div className="w-8 h-8 rounded-lg bg-white/15 border border-white/25 flex items-center justify-center text-white">
               <User className="w-4 h-4" />
             </div>
             <div>
@@ -277,14 +277,14 @@ export default function AccountModal({ isOpen, onClose, initialTab = 'signin' })
                   ? 'Create Customer Account'
                   : 'Reset Password'}
               </h3>
-              <p className="font-['Inter'] text-[10px] text-neutral-400">
+              <p className="font-['Inter'] text-[10px] text-emerald-100">
                 {businessConfig.companyName}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-emerald-100 hover:text-white hover:bg-white/15 transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -299,7 +299,7 @@ export default function AccountModal({ isOpen, onClose, initialTab = 'signin' })
               {/* Customer Profile Card */}
               <div className="p-3.5 bg-neutral-50 rounded-xl border border-neutral-200/80">
                 <div className="flex items-center gap-3.5">
-                  <div className="w-11 h-11 rounded-full bg-black text-[#ffdf9c] border border-amber-400/40 flex items-center justify-center font-bold text-base shadow-xs flex-shrink-0">
+                  <div className="w-11 h-11 rounded-full bg-[#16803C] text-white border border-emerald-200 flex items-center justify-center font-bold text-base shadow-xs flex-shrink-0">
                     {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
                   </div>
                   <div className="min-w-0 flex-1">

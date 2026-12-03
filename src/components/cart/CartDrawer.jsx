@@ -102,23 +102,23 @@ export default function CartDrawer() {
       <div className="relative z-10 w-full sm:w-[560px] max-w-full bg-white h-full shadow-2xl flex flex-col overflow-hidden">
         
         {/* Cart Header */}
-        <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-[#222222] text-white flex items-center justify-between flex-shrink-0">
+        <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-[#2F941B] text-white flex items-center justify-between flex-shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-[#FFD000] flex-shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center text-white flex-shrink-0">
               <ShoppingBag className="w-4 h-4" />
             </div>
             <div className="flex items-baseline gap-2">
               <h2 className="font-headline font-bold text-lg sm:text-[22px] text-white leading-tight">
                 Shopping Cart
               </h2>
-              <span className="text-xs sm:text-sm text-neutral-300">
+              <span className="text-xs sm:text-sm text-white/85">
                 ({cartCount} {cartCount === 1 ? 'item' : 'items'})
               </span>
             </div>
           </div>
           <button
             onClick={() => setIsCartOpen(false)}
-            className="p-1.5 rounded-lg text-neutral-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-white/85 hover:text-white hover:bg-white/15 transition-colors cursor-pointer"
             aria-label="Close cart"
           >
             <X className="w-5 h-5" />

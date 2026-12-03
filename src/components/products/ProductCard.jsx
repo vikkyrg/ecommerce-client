@@ -98,24 +98,32 @@ export default function ProductCard({ product }) {
       <div className="p-2.5 sm:p-4 flex-1 flex flex-col justify-between bg-white min-w-0">
         <div className="space-y-1">
           {/* Metadata Row: Brand & Stock Status */}
-          <div className="flex items-center gap-1 font-body text-[10px] sm:text-[11px] font-medium text-[#777777] flex-wrap">
-            {product.brand && <span className="text-[#222222] font-bold uppercase tracking-wider">{product.brand}</span>}
+          <div className="flex items-center gap-1 font-body text-[11px] sm:text-[12px] text-[#888888] flex-wrap">
+            {product.brand && <span className="text-[#171717] font-semibold tracking-wide">{product.brand}</span>}
             {product.brand && <span>•</span>}
-            <span className={availableStock > 0 ? 'text-[#2F941B] font-semibold' : 'text-[#777777]'}>
+            <span
+              className={
+                availableStock > 0
+                  ? (availableStock <= 5 || String(availability).toLowerCase().includes('left')
+                      ? 'text-orange-600 font-semibold'
+                      : 'text-[#16803C] font-semibold')
+                  : 'text-[#888888] font-normal'
+              }
+            >
               {availability}
             </span>
           </div>
 
           {/* Product Title with PDP Link */}
           <Link to={`/product/${productId}`}>
-            <h3 className="font-body font-medium text-[13px] sm:text-[15px] text-[#222222] leading-snug line-clamp-2 min-h-[36px] sm:min-h-[42px] group-hover:text-[#2F941B] transition-colors">
+            <h3 className="font-body font-semibold text-[13.5px] sm:text-[17px] text-[#171717] leading-[1.4] line-clamp-2 min-h-[38px] sm:min-h-[48px] group-hover:text-[#16803C] transition-colors">
               {product.name}
             </h3>
           </Link>
 
           {/* Short Description */}
           {product.shortDescription && (
-            <p className="text-[10px] sm:text-[11px] text-neutral-500 line-clamp-1 font-['Inter'] leading-tight">
+            <p className="text-xs sm:text-[13.5px] font-normal text-[#555555] line-clamp-1 font-['Inter'] leading-[1.5]">
               {product.shortDescription}
             </p>
           )}
@@ -137,30 +145,30 @@ export default function ProductCard({ product }) {
 
         {/* Pricing & Customer Purchase Actions */}
         <div className="pt-2.5 sm:pt-3 mt-2 sm:mt-3 border-t border-[#E5E5E5] flex flex-col justify-end">
-          <div className="flex items-baseline gap-1.5 flex-wrap">
+          <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
             {hasPrice ? (
               <>
-                <span className="font-body text-base sm:text-lg font-bold text-[#222222] tracking-tight">
+                <span className="font-body text-[19px] sm:text-[24px] font-bold text-[#111111] tracking-tight leading-none">
                   ₹{Number(effectivePrice).toLocaleString('en-IN')}
                 </span>
                 {originalPrice != null && originalPrice > effectivePrice && (
-                  <span className="text-[11px] sm:text-[13px] text-[#777777] line-through">
+                  <span className="text-[11px] sm:text-[13.5px] font-normal text-[#888888] line-through">
                     ₹{Number(originalPrice).toLocaleString('en-IN')}
                   </span>
                 )}
                 {discountPercent && (
-                  <span className="text-[10px] sm:text-[11px] font-bold text-[#16834A] bg-emerald-50 px-1.5 py-0.5 rounded">
+                  <span className="text-[10.5px] sm:text-[12.5px] font-semibold text-[#16803C] bg-emerald-50 px-1.5 py-0.5 rounded">
                     {discountPercent}% OFF
                   </span>
                 )}
               </>
             ) : (
-              <span className="font-body text-base sm:text-lg font-bold text-[#222222] tracking-tight">
+              <span className="font-body text-[19px] sm:text-[24px] font-bold text-[#111111] tracking-tight leading-none">
                 Price unavailable
               </span>
             )}
           </div>
-          <p className="font-body text-[10px] sm:text-[11px] text-[#777777] mt-0.5">
+          <p className="font-body text-[11px] sm:text-[12px] font-normal text-[#888888] mt-1">
             Incl. of taxes
           </p>
 

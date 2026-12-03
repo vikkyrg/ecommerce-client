@@ -1,34 +1,69 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { NavLink, Link, useSearchParams, useLocation } from 'react-router-dom';
-import { ChevronDown } from 'lucide-react';
-import { fetchCategories, fetchProducts } from '../../services/api';
+import { createPortal } from 'react-dom';
+import { NavLink, Link, useSearchParams, useLocation, useNavigate } from 'react-router-dom';
+import { Menu, X, Search, ChevronRight, ChevronDown, ArrowLeft, Package } from 'lucide-react';
+import { fetchCategories, fetchProducts, fetchCategoryFilters } from '../../services/api';
 
 export default function Navbar() {
   const [categories, setCategories] = useState([]);
   const [allProducts, setAllProducts] = useState([]);
   const [openCategoryId, setOpenCategoryId] = useState(null);
+  const [dropdownAlignRight, setDropdownAlignRight] = useState(false);
+  const [brandCache, setBrandCache] = useState({});
+  const [categoryBrands, setCategoryBrands] = useState([]);
+  const [brandsLoading, setBrandsLoading] = useState(false);
+  const [brandsError, setBrandsError] = useState('');
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerSearch, setDrawerSearch] = useState('');
+  const [selectedDrawerCategory, setSelectedDrawerCategory] = useState(null);
   const [searchParams] = useSearchParams();
   const location = useLocation();
+  const navigate = useNavigate();
   const navRef = useRef(null);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = e => {
+      if (e.key === 'Escape') {
+        setDrawerOpen(false);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [drawerOpen]);
 
   const currentCategoryParam = searchParams.get('category') || '';
   const isProductsPage = location.pathname === '/products';
 
   useEffect(() => {
-    Promise.all([
+    Promise.allSettled([
       fetchCategories(),
-      fetchProducts({ limit: 500 })
-    ])
-      .then(([catsData, prodsData]) => {
+      fetchProducts({ limit: 500, fields: 'summary' })
+    ]).then(([catsRes, prodsRes]) => {
+      if (catsRes.status === 'fulfilled') {
+        const catsData = catsRes.value;
         if (Array.isArray(catsData) && catsData.length > 0) {
           setCategories(catsData.filter(c => c.isActive !== false));
         }
+      } else {
+        console.warn('Navbar categories load note:', catsRes.reason);
+      }
+
+      if (prodsRes.status === 'fulfilled') {
+        const prodsData = prodsRes.value;
         const prodsList = Array.isArray(prodsData)
           ? prodsData
           : (prodsData?.products || []);
         setAllProducts(prodsList.filter(p => p.isActive !== false));
-      })
-      .catch(err => console.warn('Navbar categories/products load note:', err));
+      } else {
+        console.warn('Navbar products load note:', prodsRes.reason);
+      }
+    });
   }, []);
 
   // Close dropdown on route change
@@ -72,6 +107,83 @@ export default function Navbar() {
     });
   };
 
+  // Prefetch brands for all brand-dropdown categories in parallel on mount
+  useEffect(() => {
+    if (!categories || categories.length === 0) return;
+    let cancelled = false;
+
+    const brandCategories = categories.filter(c => {
+      const n = (c.name || '').toLowerCase().trim();
+      return n !== 'floor covering materials' && n !== 'other items';
+    });
+
+    Promise.allSettled(
+      brandCategories.map(async cat => {
+        const slug = cat.slug || cat.name;
+        if (!slug) return null;
+        const data = await fetchCategoryFilters(slug);
+        return { slug, brands: Array.isArray(data?.brands) ? data.brands : [] };
+      })
+    ).then(results => {
+      if (cancelled) return;
+      const nextCache = {};
+      results.forEach(res => {
+        if (res.status === 'fulfilled' && res.value) {
+          nextCache[res.value.slug] = res.value.brands;
+        }
+      });
+      setBrandCache(prev => ({ ...prev, ...nextCache }));
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [categories]);
+
+  useEffect(() => {
+    if (!openCategoryId) {
+      setCategoryBrands([]);
+      setBrandsError('');
+      setBrandsLoading(false);
+      return;
+    }
+    const activeCat = categories.find(c => String(c._id || c.id || c.slug) === String(openCategoryId));
+    const slug = activeCat?.slug || activeCat?.name;
+    if (!slug) return;
+
+    // Serve immediately from cache if available
+    if (Object.prototype.hasOwnProperty.call(brandCache, slug)) {
+      setCategoryBrands(brandCache[slug]);
+      setBrandsError('');
+      setBrandsLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setBrandsLoading(true);
+    setBrandsError('');
+    setCategoryBrands([]);
+
+    fetchCategoryFilters(slug)
+      .then(data => {
+        if (!cancelled) {
+          const list = Array.isArray(data?.brands) ? data.brands : [];
+          setCategoryBrands(list);
+          setBrandCache(prev => ({ ...prev, [slug]: list }));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setBrandsError('Failed to load brands');
+      })
+      .finally(() => {
+        if (!cancelled) setBrandsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [openCategoryId, categories, brandCache]);
+
   // Helper to determine if a category is currently active
   const isCategoryActive = (cat) => {
     if (!isProductsPage) return false;
@@ -95,29 +207,26 @@ export default function Navbar() {
   return (
     <nav
       ref={navRef}
-      className="sticky top-[104px] sm:top-[112px] md:top-16 lg:top-20 z-30 bg-[#F7F7F7] border-b border-[#E5E5E5] text-[#222222] text-[13px] sm:text-[14px] font-medium font-body select-none"
+      className="sticky top-[104px] sm:top-[112px] md:top-16 lg:top-20 z-30 bg-[#F7F7F7] border-b border-[#E5E5E5] text-[#222222] text-[12px] lg:text-[12.5px] xl:text-[13px] font-medium font-body select-none"
     >
       <div className="site-container">
         <div className="flex items-center w-full min-w-0">
-          {/* Responsive Horizontal Scrollable Categories Container */}
-          <div className="flex items-center space-x-1 sm:space-x-1.5 overflow-x-auto md:overflow-visible scrollbar-none py-1 w-full min-w-0">
-            {/* All Products Tab */}
-            <NavLink
-              to="/products"
-              end
-              onClick={() => setOpenCategoryId(null)}
-              className={() =>
-                `px-3 py-2 sm:px-3.5 sm:py-2.5 transition-all border-b-2 flex items-center whitespace-nowrap flex-shrink-0 cursor-pointer ${
-                  isAllProductsActive
-                    ? 'border-[#2F941B] text-[#2F941B] font-bold bg-white'
-                    : 'border-transparent text-[#222222] hover:text-[#2F941B] hover:border-[#CCCCCC]'
-                }`
-              }
+          <div className="flex items-center justify-between gap-1 lg:gap-1.5 xl:gap-2 overflow-x-auto xl:overflow-visible scrollbar-none py-1 w-full min-w-0">
+            {/* All Categories Hamburger Button */}
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedDrawerCategory(null);
+                setDrawerSearch('');
+                setDrawerOpen(true);
+              }}
+              className="px-2.5 py-1.5 xl:px-3 xl:py-2 rounded-md bg-white border border-[#E5E7EB] hover:border-[#2F941B] hover:text-[#2F941B] text-[#222222] font-semibold flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 cursor-pointer transition-colors"
             >
-              <span>All Products</span>
-            </NavLink>
+              <Menu className="w-4 h-4 text-[#2F941B]" />
+              <span>All Categories</span>
+            </button>
 
-            {/* Dynamic Categories */}
+            {/* Existing Horizontal Dynamic Categories */}
             {categories.map(cat => {
               const catKey = String(cat._id || cat.slug || cat.name);
               const active = isCategoryActive(cat);
@@ -129,74 +238,277 @@ export default function Navbar() {
                 <div key={catKey} className="relative flex-shrink-0">
                   <button
                     type="button"
-                    onClick={() => setOpenCategoryId(prev => (prev === catKey ? null : catKey))}
-                    className={`px-3 py-2 sm:px-3.5 sm:py-2.5 transition-all border-b-2 flex items-center gap-1 whitespace-nowrap cursor-pointer ${
-                      active || isOpen
-                        ? 'border-[#2F941B] text-[#2F941B] font-bold bg-white'
-                        : 'border-transparent text-[#222222] hover:text-[#2F941B] hover:border-[#CCCCCC]'
-                    }`}
+                    onClick={e => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      const dropdownWidth = 340;
+                      setDropdownAlignRight(rect.left + dropdownWidth > window.innerWidth - 12);
+                      setOpenCategoryId(prev => (prev === catKey ? null : catKey));
+                    }}
+                    className={`px-2 py-2 xl:px-2.5 xl:py-2.5 transition-all border-b-2 flex items-center gap-1 whitespace-nowrap cursor-pointer ${active || isOpen
+                      ? 'border-[#2F941B] text-[#2F941B] font-bold bg-white'
+                      : 'border-transparent text-[#222222] hover:text-[#2F941B] hover:border-[#CCCCCC]'
+                      }`}
                   >
                     <span>{cat.name}</span>
                     <ChevronDown
-                      className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                        isOpen ? 'rotate-180 text-[#2F941B]' : 'text-[#777777]'
-                      }`}
+                      className={`w-3.5 h-3.5 transition-transform duration-200 ${isOpen ? 'rotate-180 text-[#2F941B]' : 'text-[#777777]'
+                        }`}
                     />
                   </button>
 
-                  {/* Simple Text-Only HomeRun-Style Dropdown */}
-                  {isOpen && (
-                    <div className="absolute left-0 top-full mt-0.5 z-50 min-w-[260px] max-w-[340px] bg-white border border-[#E5E5E5] rounded-lg shadow-[0_6px_20px_rgba(0,0,0,0.08)] py-1.5">
-                      {catProducts.length > 0 ? (
-                        <ul className="flex flex-col">
-                          {catProducts.map(prod => (
-                            <li key={prod._id || prod.id || prod.slug}>
+                  {isOpen && (() => {
+                    const normalizedCatName = (cat.name || '').toLowerCase().trim();
+                    const isProductDropdownCategory =
+                      normalizedCatName === 'floor covering materials' ||
+                      normalizedCatName === 'other items';
+                    const topProducts = catProducts.slice(0, 5);
+
+                    return (
+                      <div
+                        className={`fixed sm:absolute left-3 right-3 ${dropdownAlignRight ? 'sm:right-0 sm:left-auto' : 'sm:left-0 sm:right-auto'} top-[148px] sm:top-full mt-0 sm:mt-1 sm:w-[340px] max-w-[calc(100vw-24px)] max-h-[400px] flex flex-col bg-white border border-[#E5E7EB] rounded-xl shadow-lg z-50 overflow-hidden`}
+                      >
+                        {isProductDropdownCategory ? (
+                          topProducts.length > 0 ? (
+                            <div className="flex-1 overflow-y-auto divide-y divide-[#F1F5F9] py-1">
+                              {topProducts.map(prod => {
+                                const prodId = prod._id || prod.id || prod.slug;
+                                return (
+                                  <Link
+                                    key={String(prodId)}
+                                    to={`/products/${prodId}`}
+                                    onClick={() => setOpenCategoryId(null)}
+                                    className="group min-h-[48px] flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-[#EAF6E9] transition-colors"
+                                  >
+                                    <span className="text-[13px] font-medium text-[#222222] group-hover:text-[#278A24] leading-snug">
+                                      {prod.name}
+                                    </span>
+                                    <ChevronRight className="w-3.5 h-3.5 text-[#278A24] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                                  </Link>
+                                );
+                              })}
+                            </div>
+                          ) : (
+                            <div className="px-4 py-5 text-center text-[13px] text-[#777777]">
+                              No products available
+                            </div>
+                          )
+                        ) : brandsLoading ? (
+                          <div className="px-4 py-5 text-center text-[13px] text-[#777777]">
+                            Loading brands...
+                          </div>
+                        ) : brandsError ? (
+                          <div className="px-4 py-5 text-center text-[13px] text-rose-600">
+                            {brandsError}
+                          </div>
+                        ) : categoryBrands.length > 0 ? (
+                          <div className="flex-1 overflow-y-auto divide-y divide-[#F1F5F9] py-1">
+                            {categoryBrands.map(brandName => (
                               <Link
-                                to={`/product/${prod.slug || prod._id || prod.id}`}
+                                key={brandName}
+                                to={`/products?category=${encodeURIComponent(targetSlug)}&brand=${encodeURIComponent(brandName)}`}
                                 onClick={() => setOpenCategoryId(null)}
-                                className="block px-4 py-2 text-[13px] font-medium text-[#222222] hover:text-[#2F941B] hover:bg-[#F7F7F7] transition-colors truncate"
+                                className="group min-h-[48px] flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-[#EAF6E9] transition-colors"
                               >
-                                {prod.name}
+                                <span className="text-[13px] font-medium text-[#222222] group-hover:text-[#278A24] leading-snug">
+                                  {brandName}
+                                </span>
+                                <ChevronRight className="w-3.5 h-3.5 text-[#278A24] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
                               </Link>
-                            </li>
-                          ))}
-                          <li className="border-t border-[#E5E5E5] mt-1 pt-1">
-                            <Link
-                              to={`/products?category=${targetSlug}`}
-                              onClick={() => setOpenCategoryId(null)}
-                              className="block px-4 py-2 text-[13px] font-bold text-[#2F941B] hover:bg-[#F7F7F7] transition-colors"
-                            >
-                              View All →
-                            </Link>
-                          </li>
-                        </ul>
-                      ) : (
-                        <div className="px-4 py-2.5 text-xs text-[#777777]">
-                          No products available
-                        </div>
-                      )}
-                    </div>
-                  )}
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="px-4 py-5 text-center text-[13px] text-[#777777]">
+                            No brands available
+                          </div>
+                        )}
+                        <Link
+                          to={`/products?category=${targetSlug}`}
+                          onClick={() => setOpenCategoryId(null)}
+                          className="flex items-center justify-between px-3.5 py-2.5 bg-[#F8FAF7] hover:bg-[#EAF6E9] border-t border-[#E5E7EB] text-[12.5px] font-semibold text-[#278A24] transition-colors"
+                        >
+                          <span>View All Products</span>
+                          <ChevronRight className="w-4 h-4" />
+                        </Link>
+                      </div>
+                    );
+                  })()}
                 </div>
               );
             })}
 
-            {/* Contact Us Tab */}
-            <NavLink
-              to="/contact"
-              onClick={() => setOpenCategoryId(null)}
-              className={({ isActive }) =>
-                `px-3 py-2 sm:px-3.5 sm:py-2.5 transition-all border-b-2 flex items-center whitespace-nowrap flex-shrink-0 cursor-pointer ${
-                  isActive
-                    ? 'border-[#2F941B] text-[#2F941B] font-bold bg-white'
-                    : 'border-transparent text-[#222222] hover:text-[#2F941B] hover:border-[#CCCCCC]'
-                }`
-              }
-            >
-              <span>Contact Us</span>
-            </NavLink>
           </div>
         </div>
+
+        {/* HomeRun-Style All Categories Left Drawer (Portaled to body above all headers) */}
+        {drawerOpen && createPortal(
+          <div className="fixed inset-0 z-[9999] flex h-[100dvh] w-screen">
+            <div
+              className="fixed inset-0 bg-black/50 transition-opacity"
+              onClick={() => setDrawerOpen(false)}
+              aria-hidden="true"
+            />
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="All Categories"
+              className="relative z-10 w-[92vw] sm:w-[480px] max-w-full h-[100dvh] bg-white shadow-2xl flex flex-col overflow-hidden"
+            >
+              <div className="flex items-center justify-between px-5 py-4 border-b border-[#E5E7EB] shrink-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  {selectedDrawerCategory && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDrawerCategory(null)}
+                      className="p-1.5 -ml-1.5 rounded-lg text-[#555555] hover:text-[#278A24] hover:bg-[#EAF6E9] cursor-pointer transition-colors"
+                      aria-label="Back to All Categories"
+                    >
+                      <ArrowLeft className="w-5 h-5" />
+                    </button>
+                  )}
+                  <h2 className="text-[17px] font-bold text-[#222222] truncate">
+                    {selectedDrawerCategory ? selectedDrawerCategory.name : 'All Categories'}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(false)}
+                  className="p-1.5 rounded-lg text-[#555555] hover:text-[#222222] hover:bg-[#F3F4F6] cursor-pointer transition-colors"
+                  aria-label="Close categories menu"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="px-5 py-3 border-b border-[#E5E7EB] bg-[#FAFAFA] shrink-0">
+                <div className="relative">
+                  <Search className="w-4 h-4 text-[#777777] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={drawerSearch}
+                    onChange={e => setDrawerSearch(e.target.value)}
+                    placeholder="Search for products or categories"
+                    className="w-full h-[40px] pl-9 pr-3 bg-white border border-[#E5E7EB] rounded-lg text-[13.5px] text-[#222222] placeholder-[#9CA3AF] focus:outline-none focus:border-[#278A24]"
+                  />
+                </div>
+              </div>
+
+              <div className="flex-1 overflow-y-auto divide-y divide-[#E5E7EB]">
+                {!selectedDrawerCategory ? (
+                  (() => {
+                    const q = drawerSearch.trim().toLowerCase();
+                    const filtered = categories.filter(cat => {
+                      if (!q) return true;
+                      const nameMatch = (cat.name || '').toLowerCase().includes(q);
+                      const subMatch = Array.isArray(cat.subcategories) &&
+                        cat.subcategories.some(s => String(typeof s === 'string' ? s : s?.name || '').toLowerCase().includes(q));
+                      return nameMatch || subMatch;
+                    });
+                    if (filtered.length === 0) {
+                      return (
+                        <div className="px-5 py-12 text-center text-[13.5px] text-[#777777]">
+                          No categories found matching "{drawerSearch}".
+                        </div>
+                      );
+                    }
+                    return filtered.map(cat => {
+                      const catKey = String(cat._id || cat.slug || cat.name);
+                      const targetSlug = cat.slug || encodeURIComponent(cat.name);
+                      const hasSubs = Array.isArray(cat.subcategories) && cat.subcategories.length > 0;
+                      const active = isCategoryActive(cat);
+                      return (
+                        <button
+                          key={catKey}
+                          type="button"
+                          onClick={() => {
+                            if (hasSubs) {
+                              setSelectedDrawerCategory(cat);
+                              setDrawerSearch('');
+                            } else {
+                              setDrawerOpen(false);
+                              navigate(`/products?category=${targetSlug}`);
+                            }
+                          }}
+                          className={`w-full flex items-center justify-between gap-3 px-5 py-3.5 text-left transition-colors cursor-pointer ${active ? 'bg-[#EAF6E9] text-[#278A24]' : 'bg-white hover:bg-[#F3F8F2] text-[#222222]'
+                            }`}
+                        >
+                          <div className="flex items-center gap-3.5 min-w-0">
+                            <div className="w-11 h-11 rounded-lg bg-[#F7F8F7] border border-[#E5E7EB] flex items-center justify-center overflow-hidden shrink-0">
+                              {cat.image ? (
+                                <img src={cat.image} alt={cat.name} className="w-full h-full object-cover" />
+                              ) : (
+                                <Package className="w-5 h-5 text-[#278A24]" />
+                              )}
+                            </div>
+                            <span className="text-[14px] font-semibold truncate">{cat.name}</span>
+                          </div>
+                          <ChevronRight className="w-4 h-4 text-[#777777] shrink-0" />
+                        </button>
+                      );
+                    });
+                  })()
+                ) : (
+                  (() => {
+                    const targetSlug = selectedDrawerCategory.slug || encodeURIComponent(selectedDrawerCategory.name);
+                    const q = drawerSearch.trim().toLowerCase();
+                    const subs = (selectedDrawerCategory.subcategories || []).filter(s => {
+                      const sName = String(typeof s === 'string' ? s : s?.name || '');
+                      return !q || sName.toLowerCase().includes(q);
+                    });
+                    return (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDrawerOpen(false);
+                            navigate(`/products?category=${targetSlug}`);
+                          }}
+                          className="w-full flex items-center justify-between gap-3 px-5 py-3.5 text-left bg-[#EAF6E9]/60 hover:bg-[#EAF6E9] text-[#176B20] font-semibold text-[13.5px] cursor-pointer transition-colors"
+                        >
+                          <span>View all in {selectedDrawerCategory.name}</span>
+                          <ChevronRight className="w-4 h-4 shrink-0" />
+                        </button>
+                        {subs.length === 0 ? (
+                          <div className="px-5 py-10 text-center text-[13.5px] text-[#777777]">
+                            No subcategories found.
+                          </div>
+                        ) : (
+                          subs.map((sub, idx) => {
+                            const subName = typeof sub === 'string' ? sub : sub?.name || '';
+                            const subImage = typeof sub === 'object' ? sub?.image : '';
+                            return (
+                              <button
+                                key={idx}
+                                type="button"
+                                onClick={() => {
+                                  setDrawerOpen(false);
+                                  navigate(`/products?category=${targetSlug}&subcategory=${encodeURIComponent(subName)}`);
+                                }}
+                                className="w-full flex items-center justify-between gap-3 px-5 py-3.5 text-left bg-white hover:bg-[#F3F8F2] text-[#222222] transition-colors cursor-pointer"
+                              >
+                                <div className="flex items-center gap-3.5 min-w-0">
+                                  <div className="w-10 h-10 rounded-lg bg-[#F7F8F7] border border-[#E5E7EB] flex items-center justify-center overflow-hidden shrink-0">
+                                    {subImage ? (
+                                      <img src={subImage} alt={subName} className="w-full h-full object-cover" />
+                                    ) : (
+                                      <Package className="w-4 h-4 text-[#278A24]" />
+                                    )}
+                                  </div>
+                                  <span className="text-[14px] font-medium truncate">{subName}</span>
+                                </div>
+                                <ChevronRight className="w-4 h-4 text-[#777777] shrink-0" />
+                              </button>
+                            );
+                          })
+                        )}
+                      </>
+                    );
+                  })()
+                )}
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
       </div>
     </nav>
   );

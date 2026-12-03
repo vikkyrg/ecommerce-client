@@ -5,6 +5,7 @@ import {
   X,
   RotateCcw,
   Check,
+  ChevronDown,
   ChevronRight,
   ShieldCheck,
   Truck,
@@ -13,7 +14,7 @@ import {
   Search,
   ArrowUpDown
 } from 'lucide-react';
-import { fetchProducts, fetchProductsByCategory, fetchCategories, fetchBrands } from '../services/api';
+import { fetchProducts, fetchProductsByCategory, fetchCategoryFilters, fetchCategories, fetchBrands } from '../services/api';
 import ProductCard from '../components/products/ProductCard';
 import ProductGridSkeleton from '../components/products/ProductGridSkeleton';
 import StaggerContainer from '../components/common/StaggerContainer';
@@ -23,6 +24,9 @@ export default function Products() {
   const [searchParams, setSearchParams] = useSearchParams();
   const routeParams = useParams();
   const [products, setProducts] = useState([]);
+  const [dynamicFilters, setDynamicFilters] = useState({ brands: [], attributes: [] });
+  const [selectedVariantFilters, setSelectedVariantFilters] = useState({});
+  const [openFilterDropdown, setOpenFilterDropdown] = useState(null);
   const [categoriesList, setCategoriesList] = useState([]);
   const [brandsList, setBrandsList] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -31,6 +35,7 @@ export default function Products() {
 
   // Filter states initialized from URL params (search params or /categories/:slug route)
   const categoryParam = searchParams.get('category') || routeParams.slug || 'All Categories';
+  const subcategoryParam = searchParams.get('subcategory') || '';
   const brandParam = searchParams.get('brand') || 'All Brands';
   const searchParam = searchParams.get('search') || '';
   const sortParam = searchParams.get('sort') || 'featured';
@@ -115,6 +120,10 @@ export default function Products() {
         if (searchParam) params.search = searchParam;
         if (sortParam) params.sort = sortParam;
         if (inStockParam) params.inStock = 'true';
+        const activeVariantEntries = Object.entries(selectedVariantFilters).filter(([, vals]) => Array.isArray(vals) && vals.length > 0);
+        if (activeVariantEntries.length > 0) {
+          params.variantFilters = JSON.stringify(Object.fromEntries(activeVariantEntries));
+        }
 
         const data = selectedCategory
           ? await fetchProductsByCategory(selectedCategory, params)
@@ -138,7 +147,34 @@ export default function Products() {
     return () => {
       isCancelled = true;
     };
-  }, [categoryParam, activeCategoryObj?.slug, brandParam, searchParam, sortParam, inStockParam]);
+  }, [categoryParam, activeCategoryObj?.slug, brandParam, searchParam, sortParam, inStockParam, selectedVariantFilters]);
+
+  // Load dynamic category filters from MongoDB product variants
+  useEffect(() => {
+    let isCancelled = false;
+    setSelectedVariantFilters({});
+    setOpenFilterDropdown(null);
+
+    const isAllSelected = !categoryParam || categoryParam === 'All Categories' || categoryParam === 'All Products' || categoryParam === 'All';
+    const selectedCategory = !isAllSelected ? (activeCategoryObj?.slug || categoryParam) : '';
+
+    fetchCategoryFilters(selectedCategory)
+      .then(data => {
+        if (!isCancelled && data) {
+          setDynamicFilters({
+            brands: Array.isArray(data.brands) ? data.brands : [],
+            attributes: Array.isArray(data.attributes) ? data.attributes : []
+          });
+        }
+      })
+      .catch(() => {
+        if (!isCancelled) setDynamicFilters({ brands: [], attributes: [] });
+      });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [categoryParam, activeCategoryObj?.slug]);
 
   const updateFilters = newParams => {
     const current = Object.fromEntries(searchParams.entries());
@@ -265,8 +301,33 @@ export default function Products() {
                 />
               </span>
             )}
+            {Object.entries(selectedVariantFilters).flatMap(([attrName, vals]) =>
+              (vals || []).map(val => (
+                <span
+                  key={`${attrName}-${val}`}
+                  className="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-[#16803C] px-2.5 py-1 rounded-full font-medium text-[11px]"
+                >
+                  {attrName}: {val}
+                  <X
+                    className="w-3 h-3 cursor-pointer hover:text-black"
+                    onClick={() =>
+                      setSelectedVariantFilters(prev => {
+                        const nextVals = (prev[attrName] || []).filter(v => v !== val);
+                        const next = { ...prev };
+                        if (nextVals.length > 0) next[attrName] = nextVals;
+                        else delete next[attrName];
+                        return next;
+                      })
+                    }
+                  />
+                </span>
+              ))
+            )}
             <button
-              onClick={handleResetFilters}
+              onClick={() => {
+                setSelectedVariantFilters({});
+                handleResetFilters();
+              }}
               className="text-xs text-rose-600 hover:underline font-semibold ml-auto cursor-pointer"
             >
               Clear All
@@ -274,89 +335,139 @@ export default function Products() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-          
-          {/* Desktop Filter Sidebar (4 cols on lg, hidden on mobile/tablet) */}
-          <aside className="hidden lg:block lg:col-span-3 bg-white p-5 rounded-2xl border border-[#e2e3e1] shadow-2xs space-y-6 sticky top-24">
-            <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
-              <h3 className="font-['Manrope'] font-bold text-sm text-black uppercase tracking-wider flex items-center gap-2">
-                <SlidersHorizontal className="w-4 h-4 text-amber-700" />
-                <span>Filters</span>
-              </h3>
-              {activeFiltersCount > 0 && (
-                <button
-                  onClick={handleResetFilters}
-                  className="text-[11px] text-neutral-500 hover:text-black font-semibold flex items-center gap-1 cursor-pointer"
-                >
-                  <RotateCcw className="w-3 h-3" />
-                  <span>Reset</span>
-                </button>
-              )}
-            </div>
+        {/* Dynamic Variant Filter Bar (HomeRun-style horizontal dropdowns) */}
+        {(dynamicFilters.brands.length > 0 || dynamicFilters.attributes.length > 0) && (
+          <div className="mb-5 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+            <span className="text-xs font-semibold text-neutral-500 flex-shrink-0 mr-1">Filter:</span>
 
-            {/* Categories Filter */}
-            <div>
-              <h4 className="font-semibold text-xs text-black mb-2.5">Categories</h4>
-              <div className="space-y-1">
-                {categories.map(c => {
-                  const isCatSelected =
-                    (c.slug === 'All Categories' && (categoryDisplayName === 'All Categories' || !categoryParam)) ||
-                    (c.slug !== 'All Categories' && (categoryParam === c.slug || categoryParam === c.name || activeCategoryObj?.slug === c.slug));
-
-                  return (
-                    <button
-                      key={c.slug}
-                      onClick={() => updateFilters({ category: c.slug })}
-                      className={`w-full text-left px-2.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer flex items-center justify-between ${
-                        isCatSelected
-                          ? 'bg-black text-[#ffdf9c] font-bold'
-                          : 'text-neutral-700 hover:bg-neutral-100'
-                      }`}
-                    >
-                      <span className="truncate">{c.name}</span>
-                      {isCatSelected && <Check className="w-3.5 h-3.5 flex-shrink-0" />}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Brands Filter */}
-            <div className="pt-4 border-t border-neutral-100">
-              <h4 className="font-semibold text-xs text-black mb-2.5">Brands</h4>
-              <div className="grid grid-cols-2 gap-1.5">
-                {brands.map(b => (
+            {/* Dynamic Brand Dropdown */}
+            {dynamicFilters.brands.length > 0 && (() => {
+              const selectedBrands = brandParam && brandParam !== 'All Brands'
+                ? brandParam.split(',').map(b => b.trim()).filter(Boolean)
+                : [];
+              const isBrandOpen = openFilterDropdown === '__brand__';
+              return (
+                <div className="relative flex-shrink-0">
                   <button
-                    key={b}
-                    onClick={() => updateFilters({ brand: b })}
-                    className={`px-2 py-1.5 rounded-lg text-xs font-medium border text-center transition-colors cursor-pointer truncate ${
-                      brandParam === b
-                        ? 'bg-black text-[#ffdf9c] border-black font-bold'
-                        : 'bg-neutral-50 text-neutral-700 border-neutral-200 hover:border-black'
+                    type="button"
+                    onClick={() => setOpenFilterDropdown(isBrandOpen ? null : '__brand__')}
+                    className={`px-3.5 py-2 rounded-xl border text-xs sm:text-[13px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
+                      selectedBrands.length > 0
+                        ? 'bg-emerald-50 border-[#16803C] text-[#16803C] font-semibold'
+                        : 'bg-white border-neutral-200 text-[#171717] hover:border-neutral-300'
                     }`}
                   >
-                    {b}
+                    <span>Brand</span>
+                    {selectedBrands.length > 0 && (
+                      <span className="bg-[#16803C] text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">
+                        {selectedBrands.length}
+                      </span>
+                    )}
+                    <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isBrandOpen ? 'rotate-180' : ''}`} />
                   </button>
-                ))}
-              </div>
-            </div>
 
-            {/* Stock Filter Checkbox */}
-            <div className="pt-4 border-t border-neutral-100">
-              <label className="flex items-center gap-2 text-xs font-medium text-neutral-800 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={inStockParam}
-                  onChange={e => updateFilters({ inStock: e.target.checked ? 'true' : 'false' })}
-                  className="rounded w-4 h-4 cursor-pointer"
-                />
-                <span>In Stock Products Only</span>
-              </label>
-            </div>
-          </aside>
+                  {isBrandOpen && (
+                    <div className="absolute left-0 mt-1.5 w-52 bg-white border border-neutral-200 rounded-xl shadow-lg p-2 z-30 max-h-60 overflow-y-auto space-y-1">
+                      {dynamicFilters.brands.map(b => {
+                        const checked = selectedBrands.includes(b);
+                        return (
+                          <label
+                            key={b}
+                            className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-neutral-50 text-xs text-[#171717] cursor-pointer"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => {
+                                const nextBrands = checked
+                                  ? selectedBrands.filter(item => item !== b)
+                                  : [...selectedBrands, b];
+                                updateFilters({ brand: nextBrands.length > 0 ? nextBrands.join(',') : 'All Brands' });
+                              }}
+                              className="rounded border-neutral-300 text-[#16803C] focus:ring-[#16803C]"
+                            />
+                            <span className="truncate">{b}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
 
-          {/* Main Product Grid (9 cols on lg, full width on mobile) */}
-          <main className="lg:col-span-9">
+            {dynamicFilters.attributes.map(attr => {
+              const selectedVals = selectedVariantFilters[attr.name] || [];
+              const isOpen = openFilterDropdown === attr.key;
+              return (
+                <div key={attr.key} className="relative flex-shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setOpenFilterDropdown(isOpen ? null : attr.key)}
+                    className={`px-3.5 py-2 rounded-xl border text-xs sm:text-[13px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
+                      selectedVals.length > 0
+                        ? 'bg-emerald-50 border-[#16803C] text-[#16803C] font-semibold'
+                        : 'bg-white border-neutral-200 text-[#171717] hover:border-neutral-300'
+                    }`}
+                  >
+                    <span>{attr.name}</span>
+                    {selectedVals.length > 0 && (
+                      <span className="bg-[#16803C] text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">
+                        {selectedVals.length}
+                      </span>
+                    )}
+                    <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                  </button>
+
+                  {isOpen && (
+                    <div className="absolute left-0 mt-1.5 w-52 bg-white border border-neutral-200 rounded-xl shadow-lg p-2 z-30 max-h-60 overflow-y-auto space-y-1">
+                      {attr.values.map(val => {
+                        const checked = selectedVals.includes(val);
+                        return (
+                          <label
+                            key={val}
+                            className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-neutral-50 text-xs text-[#171717] cursor-pointer"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() =>
+                                setSelectedVariantFilters(prev => {
+                                  const current = prev[attr.name] || [];
+                                  const nextVals = checked
+                                    ? current.filter(v => v !== val)
+                                    : [...current, val];
+                                  const next = { ...prev };
+                                  if (nextVals.length > 0) next[attr.name] = nextVals;
+                                  else delete next[attr.name];
+                                  return next;
+                                })
+                              }
+                              className="rounded border-neutral-300 text-[#16803C] focus:ring-[#16803C]"
+                            />
+                            <span className="truncate">{val}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+            {Object.keys(selectedVariantFilters).length > 0 && (
+              <button
+                type="button"
+                onClick={() => setSelectedVariantFilters({})}
+                className="text-xs text-rose-600 hover:underline font-semibold px-2 flex-shrink-0 cursor-pointer"
+              >
+                Clear All
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Main Product Grid (full width) */}
+        <main className="w-full">
             {loading ? (
               <ProductGridSkeleton count={8} />
             ) : loadError ? (
@@ -387,15 +498,14 @@ export default function Products() {
             ) : (
               <div
                 key={`${categoryParam}-${brandParam}-${sortParam}`}
-                className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-3 gap-3 sm:gap-5"
+                className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5"
               >
                 {products.map(product => (
                   <ProductCard key={product.id || product._id || product.sku} product={product} />
                 ))}
               </div>
             )}
-          </main>
-        </div>
+        </main>
 
       </div>
 

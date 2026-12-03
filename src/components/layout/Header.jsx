@@ -47,32 +47,51 @@ export default function Header({ onOpenMobileMenu, onOpenAccountModal }) {
         {/* Top Navbar Row */}
         <div className="flex items-center justify-between h-14 sm:h-16 lg:h-20 gap-1 sm:gap-2.5 lg:gap-4">
           
-          {/* Left: Mobile hamburger menu & Brand */}
+          {/* Left: Brand */}
           <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
-            <button
-              onClick={onOpenMobileMenu}
-              className="lg:hidden p-1 text-neutral-800 hover:text-black hover:bg-neutral-100 rounded-lg transition-colors cursor-pointer flex-shrink-0"
-              aria-label="Toggle navigation menu"
-            >
-              <Menu className="w-5 h-5 sm:w-6 sm:h-6" />
-            </button>
 
-            <Link to="/" className="flex items-center gap-1.5 sm:gap-2.5 group select-none flex-shrink-0">
-              <img
-                src={logoImg}
-                alt={businessConfig.companyName}
-                className="h-9 w-9 sm:h-11 sm:w-11 lg:h-14 lg:w-14 object-contain rounded-md transition-transform duration-300 group-hover:scale-105 flex-shrink-0"
-              />
-              <div className="flex flex-col justify-center">
-                <span className="font-headline font-bold text-xs xs:text-sm sm:text-base lg:text-lg tracking-tight text-[#222222] leading-tight group-hover:text-[#2F941B] transition-colors whitespace-nowrap">
-                  {businessConfig.companyName}
-                </span>
-                {/* Always visible tagline, sized responsively */}
-                <span className="font-body text-[7px] xs:text-[8px] sm:text-[9px] lg:text-[10px] tracking-wider uppercase text-[#777777] font-semibold leading-tight whitespace-nowrap block">
-                  {businessConfig.tagline}
-                </span>
+            <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+              <Link to="/" className="flex items-center gap-1.5 sm:gap-2.5 group select-none flex-shrink-0">
+                <img
+                  src={logoImg}
+                  alt={businessConfig.companyName}
+                  className="h-9 w-9 sm:h-11 sm:w-11 lg:h-14 lg:w-14 object-contain rounded-md transition-transform duration-300 group-hover:scale-105 flex-shrink-0"
+                />
+              </Link>
+              <div className="flex flex-col justify-center min-w-0">
+                <Link to="/" className="group select-none">
+                  <span className="font-headline font-bold text-xs xs:text-sm sm:text-base lg:text-lg tracking-tight text-[#222222] leading-tight group-hover:text-[#2F941B] transition-colors whitespace-nowrap block truncate">
+                    {businessConfig.companyName}
+                  </span>
+                  <span className="hidden sm:block font-body text-[9px] lg:text-[10px] tracking-wider uppercase text-[#777777] font-semibold leading-tight whitespace-nowrap">
+                    {businessConfig.tagline}
+                  </span>
+                </Link>
+
+                {/* Mobile Compact Delivery Location integrated into First Header */}
+                <button
+                  type="button"
+                  onClick={() => setIsLocationModalOpen(true)}
+                  className="sm:hidden flex items-center gap-1 text-left cursor-pointer mt-0.5 min-w-0"
+                  title="Change delivery location"
+                >
+                  <MapPin className="w-3 h-3 text-[#2F941B] flex-shrink-0" />
+                  <span className="text-[10.5px] leading-tight truncate">
+                    <span className={`font-bold ${location?.serviceable !== false ? 'text-[#2F941B]' : 'text-[#D9304F]'}`}>
+                      {location?.serviceable !== false
+                        ? (location?.estimatedDelivery || 'Delivery in 60–90 mins')
+                        : 'Unavailable'}
+                    </span>
+                    {location?.pincode && (
+                      <span className="text-[#555555] font-medium">
+                        {' · '}{location.city || 'Bangalore'} {location.pincode}
+                      </span>
+                    )}
+                  </span>
+                  <ChevronDown className="w-3 h-3 text-[#777777] flex-shrink-0" />
+                </button>
               </div>
-            </Link>
+            </div>
 
             {/* HomeRun-style Delivery Location Selector */}
             <button

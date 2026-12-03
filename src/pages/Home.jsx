@@ -30,31 +30,43 @@ export default function Home() {
   const [bestSellersLoading, setBestSellersLoading] = useState(false);
   const [loadError, setLoadError] = useState('');
 
-  useEffect(() => {
-    const loadData = async () => {
-      try {
-        const [cats, prodsData, featured] = await Promise.all([
-          fetchCategories(),
-          fetchProducts({ limit: 500 }),
-          fetchFeaturedProducts()
-        ]);
+  const loadData = async () => {
+    setLoadError('');
+    try {
+      const [catsRes, prodsRes, featuredRes] = await Promise.allSettled([
+        fetchCategories(),
+        fetchProducts({ limit: 500 }),
+        fetchFeaturedProducts()
+      ]);
+
+      const errors = [];
+
+      if (catsRes.status === 'fulfilled') {
+        const cats = catsRes.value;
+        setCategories(Array.isArray(cats) ? cats : (cats?.categories || []));
+      } else {
+        errors.push(catsRes.reason?.message || 'Failed to load categories');
+      }
+
+      if (prodsRes.status === 'fulfilled') {
+        const prodsData = prodsRes.value;
         const productList = Array.isArray(prodsData)
           ? prodsData
           : (prodsData?.products || []);
+        setAllProducts(productList);
+      } else {
+        errors.push(prodsRes.reason?.message || 'Failed to load products');
+      }
+
+      if (featuredRes.status === 'fulfilled') {
+        const featured = featuredRes.value;
         const rawFeaturedList = Array.isArray(featured)
           ? featured
           : (featured?.products || []);
-        // Only include products that strictly have isBestSeller === true
         const bestSellerList = rawFeaturedList.filter(p => p.isBestSeller === true);
-
-        setCategories(Array.isArray(cats) ? cats : (cats?.categories || []));
-        setAllProducts(productList);
-
         if (bestSellerList.length > 0) {
-          // Products are confirmed to exist. Set confirmed products and trigger card loading state briefly
           setFeaturedProducts(bestSellerList);
           setBestSellersLoading(true);
-          // Allow skeleton placeholders for confirmed products to show smoothly before final card reveal
           setTimeout(() => {
             setBestSellersLoading(false);
           }, 300);
@@ -62,21 +74,30 @@ export default function Home() {
           setFeaturedProducts([]);
           setBestSellersLoading(false);
         }
-      } catch (err) {
-        setLoadError(err.message || 'Store data is currently unavailable.');
-        console.error('Error loading home data:', err);
+      } else {
         setFeaturedProducts([]);
         setBestSellersLoading(false);
-      } finally {
-        setLoading(false);
       }
-    };
+
+      if (errors.length > 0 && catsRes.status === 'rejected' && prodsRes.status === 'rejected') {
+        setLoadError(errors[0]);
+      }
+    } catch (err) {
+      setLoadError(err.message || 'Store data is currently unavailable.');
+      console.error('Error loading home data:', err);
+      setBestSellersLoading(false);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
     loadData();
   }, []);
 
   return (
     <div className="bg-white min-h-screen overflow-x-hidden">
-      
+
       {/* =========================================================================
           SECTION 1: HERO PROMOTIONAL BANNER SECTION
           Mobile-first responsive architecture:
@@ -86,7 +107,7 @@ export default function Home() {
       <section className="site-container pt-3 sm:pt-6 pb-4 sm:pb-6">
         <ScrollReveal direction="fade" duration={700}>
           <div className="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-md sm:shadow-[0_8px_30px_rgba(0,0,0,0.12)] border border-neutral-800 bg-[#0d0f12]">
-            
+
             {/* Desktop / Tablet Background Image */}
             <div
               className="hidden md:block absolute inset-0 bg-cover bg-no-repeat bg-right"
@@ -154,7 +175,7 @@ export default function Home() {
             {/* Tablet & Desktop Content Overlay (>= 768px) */}
             <div className="hidden md:flex relative z-10 w-full p-8 lg:p-14 min-h-[440px] lg:min-h-[500px] items-center">
               <div className="max-w-lg lg:max-w-[540px] flex flex-col justify-center space-y-4 lg:space-y-5">
-                
+
                 {/* Badge */}
                 <ScrollReveal direction="up" delay={100} duration={600} distance={15}>
                   <span className="inline-flex items-center gap-1.5 bg-[#FFD000] text-[#222222] px-3.5 py-1 rounded-full font-body text-[11px] font-bold tracking-wider uppercase shadow-xs">
@@ -209,7 +230,7 @@ export default function Home() {
         <ScrollReveal direction="up" delay={150} duration={600} distance={20}>
           <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#e2e3e1] shadow-2xs">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
-              
+
               <div className="flex items-center gap-2.5 sm:gap-3 p-1">
                 <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center flex-shrink-0 text-emerald-700">
                   <ShieldCheck className="w-4 h-4" />
@@ -282,35 +303,12 @@ export default function Home() {
       {/* =========================================================================
           SECTION 2: SHOP BY CATEGORY
           ========================================================================= */}
-      <section id="shop-by-category-section" className="py-6 sm:py-12">
-        <div className="site-container">
-          <ScrollReveal direction="up" duration={600} distance={20}>
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 sm:mb-8 gap-2 sm:gap-3">
-              <div>
-                <span className="font-['Inter'] text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-amber-700 block mb-1">
-                  Store Catalog
-                </span>
-                <h2 className="font-['Manrope'] font-bold text-xl sm:text-3xl lg:text-4xl text-black tracking-tight">
-                  Shop by Category
-                </h2>
-                <p className="font-['Inter'] text-xs sm:text-sm text-neutral-600 mt-1 max-w-lg">
-                  Specialized materials, diamond tools, and chemicals tailored for stone surface care.
-                </p>
-              </div>
-              <Link
-                to="/products"
-                className="text-xs font-semibold text-black hover:text-amber-700 inline-flex items-center gap-1 uppercase tracking-wider font-['Inter'] transition-colors group self-start sm:self-auto pt-1 sm:pt-0"
-              >
-                <span>View All Categories</span>
-                <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
-            </div>
-          </ScrollReveal>
-
-          {/* Category Grid: Responsive 2-col on small mobile, 3-col on desktop (6 items total) */}
-          <div className="max-w-4xl mx-auto">
+      <section id="shop-by-category-section" className="pt-6 sm:pt-10 pb-8 sm:pb-12">
+        <div className="site-container px-3 sm:px-0">
+          {/* Category Grid: 4-col mobile, 3-col tablet & desktop (2 rows) */}
+          <div className="max-w-[900px] mx-auto">
             {loading ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-6 md:gap-8 justify-center items-start">
+              <div className="grid grid-cols-4 sm:grid-cols-3 gap-x-2 gap-y-3.5 sm:gap-5 items-start">
                 {[0, 1, 2, 3, 4, 5].map(idx => (
                   <CategorySkeletonCard key={idx} keyIndex={idx} />
                 ))}
@@ -318,7 +316,7 @@ export default function Home() {
             ) : (
               <StaggerContainer
                 staggerDelay={50}
-                className="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-6 md:gap-8 justify-center items-start"
+                className="grid grid-cols-4 sm:grid-cols-3 gap-x-2 gap-y-3.5 sm:gap-5 items-start"
               >
                 {categories.slice(0, 6).map(cat => (
                   <CategoryCard key={cat.id || cat.slug || cat._id} category={cat} />

@@ -27,6 +27,14 @@ export default function AdminDashboard() {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [brands, setBrands] = useState([]);
+  const [pricingEdits, setPricingEdits] = useState({});
+  const [pricingFilter, setPricingFilter] = useState('missing');
+  const [pricingSearch, setPricingSearch] = useState('');
+  const [savingPricing, setSavingPricing] = useState(false);
+  const [assigningBrand, setAssigningBrand] = useState(false);
+  const [showQuickBrandAdd, setShowQuickBrandAdd] = useState(false);
+  const [quickBrandName, setQuickBrandName] = useState('');
+  const [brandToAssign, setBrandToAssign] = useState('');
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -80,6 +88,46 @@ export default function AdminDashboard() {
       .finally(() => setLoading(false));
   }, [isAdmin, navigate]);
 
+  const handleAssignBrandToCategory = async (brandObj, categorySlug) => {
+    if (!brandObj || !categorySlug) return;
+    setAssigningBrand(true);
+    try {
+      const nextCategories = Array.from(new Set([...(brandObj.categories || []), categorySlug]));
+      const { data } = await api.put(`/brands/${brandObj._id}`, {
+        categories: nextCategories
+      });
+      setBrands(prev => prev.map(b => (b._id === data._id ? data : b)));
+      setNewProduct(prev => ({ ...prev, brand: data.slug }));
+      setBrandToAssign('');
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to assign brand to category');
+    } finally {
+      setAssigningBrand(false);
+    }
+  };
+
+  const handleCreateBrandForCategory = async (e) => {
+    e.preventDefault();
+    const trimmed = quickBrandName.trim();
+    if (!trimmed || !newProduct.category) return;
+    setAssigningBrand(true);
+    try {
+      const { data } = await api.post('/brands', {
+        name: trimmed,
+        categories: [newProduct.category],
+        isActive: true
+      });
+      setBrands(prev => [...prev, data].sort((a, b) => a.name.localeCompare(b.name)));
+      setNewProduct(prev => ({ ...prev, brand: data.slug }));
+      setQuickBrandName('');
+      setShowQuickBrandAdd(false);
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to create brand');
+    } finally {
+      setAssigningBrand(false);
+    }
+  };
+
   const handleCreateProduct = async e => {
     e.preventDefault();
     setFormMsg('');
@@ -105,24 +153,27 @@ export default function AdminDashboard() {
         : null;
 
       const { data } = await api.post('/products', {
-          ...newProduct,
-          image: '',
-          originalPrice: Number(newProduct.price),
-          price: Number(newProduct.price),
-          discountPrice: newProduct.discountPrice === '' ||
-            newProduct.discountPrice === null ||
-            newProduct.discountPrice === undefined ||
-            Number(newProduct.discountPrice) <= 0 ||
-            Number(newProduct.discountPrice) === Number(newProduct.price)
-            ? null
-            : Number(newProduct.discountPrice),
-          discountPercentage: calculatedDiscount,
-          mrp: newProduct.mrp === '' ? (newProduct.discountPrice ? Number(newProduct.price) : null) : Number(newProduct.mrp),
-          stock: newProduct.stock === '' ? null : Number(newProduct.stock)
+        ...newProduct,
+        image: '',
+        originalPrice: Number(newProduct.price),
+        price: Number(newProduct.price),
+        discountPrice: newProduct.discountPrice === '' ||
+          newProduct.discountPrice === null ||
+          newProduct.discountPrice === undefined ||
+          Number(newProduct.discountPrice) <= 0 ||
+          Number(newProduct.discountPrice) === Number(newProduct.price)
+          ? null
+          : Number(newProduct.discountPrice),
+        discountPercentage: calculatedDiscount,
+        mrp: newProduct.mrp === '' ? (newProduct.discountPrice ? Number(newProduct.price) : null) : Number(newProduct.mrp),
+        stock: newProduct.stock === '' ? null : Number(newProduct.stock)
       });
 
       setProducts(prev => [data, ...prev]);
       setShowAddModal(false);
+      setShowQuickBrandAdd(false);
+      setQuickBrandName('');
+      setBrandToAssign('');
       setNewProduct({
         name: '',
         brand: '',
@@ -138,7 +189,7 @@ export default function AdminDashboard() {
         image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCSXCIJPEceZGNuZyqKbhC8_BQArcQi3WMXEc0P1DzHrfhrQ3TAanwLtSHf3WCpP5t5jzjixohSK2FmRJXb0xDrW1BJr5WPP7Rce_dYV-5Q8wfaBDnS8Gq0HO83ki9DIQB9bzdanqfEYyU4zAgyMTbGdGs-wJu61xNxNbQPEvIN0wqzXv2_eVGH1lslY0QvOmjIkfsX0weN7Qp_4kELbQkg0tyCMS_Xi-Wx8DneX7w'
       });
     } catch (err) {
-      setFormMsg(err.message);
+      setFormMsg(err.response?.data?.message || err.message || 'Failed to create product');
     }
   };
 
@@ -148,9 +199,9 @@ export default function AdminDashboard() {
       ...product,
       attributes: Array.isArray(product.attributes)
         ? product.attributes.map(a => ({
-            ...a,
-            options: Array.isArray(a.options) ? a.options.map(o => ({ ...o })) : []
-          }))
+          ...a,
+          options: Array.isArray(a.options) ? a.options.map(o => ({ ...o })) : []
+        }))
         : [],
       variants: Array.isArray(product.variants)
         ? product.variants.map(v => ({ ...v }))
@@ -326,7 +377,240 @@ export default function AdminDashboard() {
           >
             Customer Orders ({orders.length})
           </button>
+          <button
+            onClick={() => setActiveTab('pricing')}
+            className={`pb-3 px-4 text-xs sm:text-sm font-bold border-b-2 cursor-pointer transition-colors ${activeTab === 'pricing' ? 'border-black text-black' : 'border-transparent text-neutral-500 hover:text-black'
+              }`}
+          >
+            Manage Prices & Stock
+          </button>
         </div>
+
+        {/* Tab 3: Manage Prices & Stock */}
+        {activeTab === 'pricing' && (() => {
+          const getProductStatus = p => {
+            const regPrice = p.originalPrice ?? p.price;
+            const priceMissing = regPrice === null || regPrice === undefined || Number(regPrice) <= 0;
+            const stockMissing = p.stock === null || p.stock === undefined || p.stock === '';
+            if (priceMissing && stockMissing) return 'Price & Stock Missing';
+            if (priceMissing) return 'Price Missing';
+            if (stockMissing) return 'Stock Missing';
+            return 'Completed';
+          };
+
+          const counts = products.reduce(
+            (acc, p) => {
+              const st = getProductStatus(p);
+              acc.total += 1;
+              if (st === 'Price & Stock Missing') acc.both += 1;
+              else if (st === 'Price Missing') acc.price += 1;
+              else if (st === 'Stock Missing') acc.stock += 1;
+              else acc.completed += 1;
+              return acc;
+            },
+            { total: 0, price: 0, stock: 0, both: 0, completed: 0 }
+          );
+
+          const filtered = products.filter(p => {
+            const st = getProductStatus(p);
+            if (pricingFilter === 'missing' && st === 'Completed') return false;
+            if (pricingFilter === 'price-missing' && st !== 'Price Missing' && st !== 'Price & Stock Missing') return false;
+            if (pricingFilter === 'stock-missing' && st !== 'Stock Missing' && st !== 'Price & Stock Missing') return false;
+            if (pricingFilter === 'completed' && st !== 'Completed') return false;
+            if (pricingSearch.trim()) {
+              const q = pricingSearch.trim().toLowerCase();
+              return (p.name || '').toLowerCase().includes(q) || (p.sku || '').toLowerCase().includes(q);
+            }
+            return true;
+          });
+
+          const saveBulkEdits = async (idsToSave = null) => {
+            const entries = Object.entries(pricingEdits).filter(([id]) => !idsToSave || idsToSave.includes(id));
+            if (entries.length === 0) return;
+            setSavingPricing(true);
+            try {
+              const updates = entries.map(([id, vals]) => {
+                const payload = { id };
+                if (vals.price !== undefined && vals.price !== '') {
+                  payload.originalPrice = Number(vals.price);
+                  payload.price = Number(vals.price);
+                }
+                if (vals.discountPrice !== undefined) {
+                  payload.discountPrice = vals.discountPrice === '' ? null : Number(vals.discountPrice);
+                }
+                if (vals.stock !== undefined && vals.stock !== '') {
+                  payload.stock = Number(vals.stock);
+                }
+                return payload;
+              });
+              await api.patch('/products/bulk-pricing-stock', { updates });
+              const { data: refreshed } = await api.get('/products', { params: { limit: 500, activeOnly: false } });
+              setProducts(Array.isArray(refreshed?.products) ? refreshed.products : []);
+              setPricingEdits(prev => {
+                const next = { ...prev };
+                entries.forEach(([id]) => delete next[id]);
+                return next;
+              });
+            } catch (err) {
+              alert(err.response?.data?.message || 'Failed to save pricing/stock updates');
+            } finally {
+              setSavingPricing(false);
+            }
+          };
+
+          return (
+            <div className="space-y-4">
+              {/* Summary Report */}
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
+                <div className="bg-white p-3 rounded-xl border border-neutral-200">
+                  <div className="text-neutral-500">Total Products</div>
+                  <div className="text-lg font-bold text-black">{counts.total}</div>
+                </div>
+                <div className="bg-amber-50 p-3 rounded-xl border border-amber-200">
+                  <div className="text-amber-800">Price Missing</div>
+                  <div className="text-lg font-bold text-amber-900">{counts.price}</div>
+                </div>
+                <div className="bg-orange-50 p-3 rounded-xl border border-orange-200">
+                  <div className="text-orange-800">Stock Missing</div>
+                  <div className="text-lg font-bold text-orange-900">{counts.stock}</div>
+                </div>
+                <div className="bg-rose-50 p-3 rounded-xl border border-rose-200">
+                  <div className="text-rose-800">Price & Stock Missing</div>
+                  <div className="text-lg font-bold text-rose-900">{counts.both}</div>
+                </div>
+                <div className="bg-emerald-50 p-3 rounded-xl border border-emerald-200">
+                  <div className="text-emerald-800">Completed</div>
+                  <div className="text-lg font-bold text-emerald-900">{counts.completed}</div>
+                </div>
+              </div>
+
+              {/* Filter & Save All */}
+              <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-neutral-200 text-xs">
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="text"
+                    value={pricingSearch}
+                    onChange={e => setPricingSearch(e.target.value)}
+                    placeholder="Search product or SKU..."
+                    className="bg-[#f9f9f7] px-3 py-1.5 rounded-lg border border-neutral-300 w-56"
+                  />
+                  <select
+                    value={pricingFilter}
+                    onChange={e => setPricingFilter(e.target.value)}
+                    className="bg-[#f9f9f7] px-3 py-1.5 rounded-lg border border-neutral-300 font-semibold"
+                  >
+                    <option value="missing">Missing Price or Stock</option>
+                    <option value="price-missing">Price Missing</option>
+                    <option value="stock-missing">Stock Missing</option>
+                    <option value="completed">Completed</option>
+                    <option value="all">All Products</option>
+                  </select>
+                </div>
+                {Object.keys(pricingEdits).length > 0 && (
+                  <button
+                    type="button"
+                    disabled={savingPricing}
+                    onClick={() => saveBulkEdits()}
+                    className="px-4 py-2 rounded-lg bg-[#2F941B] hover:bg-[#267a15] text-white font-semibold cursor-pointer disabled:opacity-50"
+                  >
+                    {savingPricing ? 'Saving...' : `Save All Changed (${Object.keys(pricingEdits).length})`}
+                  </button>
+                )}
+              </div>
+
+              {/* Editable Table */}
+              <div className="bg-white rounded-2xl border border-[#e2e3e1] shadow-2xs overflow-x-auto">
+                <table className="w-full text-left text-xs font-['Inter']">
+                  <thead className="bg-neutral-50 border-b border-neutral-200 text-neutral-500 uppercase tracking-wider text-[10px]">
+                    <tr>
+                      <th className="p-3.5">Product</th>
+                      <th className="p-3.5">Status</th>
+                      <th className="p-3.5">Regular Price (₹)</th>
+                      <th className="p-3.5">Discount Price (₹)</th>
+                      <th className="p-3.5">Discount %</th>
+                      <th className="p-3.5">Stock Qty</th>
+                      <th className="p-3.5 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-neutral-100">
+                    {filtered.map(p => {
+                      const id = String(p._id || p.id);
+                      const status = getProductStatus(p);
+                      const edit = pricingEdits[id] || {};
+                      const regVal = edit.price !== undefined ? edit.price : (p.originalPrice ?? p.price ?? '');
+                      const discVal = edit.discountPrice !== undefined ? edit.discountPrice : (p.discountPrice ?? '');
+                      const stockVal = edit.stock !== undefined ? edit.stock : (p.stock ?? '');
+                      const discPct = regVal && discVal && Number(regVal) > Number(discVal)
+                        ? Math.round(((Number(regVal) - Number(discVal)) / Number(regVal)) * 100)
+                        : 0;
+                      const isDirty = Boolean(pricingEdits[id]);
+
+                      return (
+                        <tr key={id} className="hover:bg-neutral-50/70">
+                          <td className="p-3.5 font-medium text-[#171717] max-w-[240px] truncate">{p.name}</td>
+                          <td className="p-3.5">
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap ${
+                              status === 'Completed'
+                                ? 'bg-emerald-50 text-emerald-700'
+                                : status === 'Price & Stock Missing'
+                                  ? 'bg-rose-50 text-rose-700'
+                                  : 'bg-amber-50 text-amber-800'
+                            }`}>
+                              {status}
+                            </span>
+                          </td>
+                          <td className="p-3.5">
+                            <input
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value={regVal}
+                              onChange={e => setPricingEdits(prev => ({ ...prev, [id]: { ...prev[id], price: e.target.value } }))}
+                              className="w-24 bg-[#f9f9f7] px-2 py-1 rounded border border-neutral-300"
+                            />
+                          </td>
+                          <td className="p-3.5">
+                            <input
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value={discVal}
+                              onChange={e => setPricingEdits(prev => ({ ...prev, [id]: { ...prev[id], discountPrice: e.target.value } }))}
+                              className="w-24 bg-[#f9f9f7] px-2 py-1 rounded border border-neutral-300"
+                            />
+                          </td>
+                          <td className="p-3.5 text-[#16803C] font-semibold">
+                            {discPct > 0 ? `${discPct}%` : '—'}
+                          </td>
+                          <td className="p-3.5">
+                            <input
+                              type="number"
+                              min="0"
+                              step="1"
+                              value={stockVal}
+                              onChange={e => setPricingEdits(prev => ({ ...prev, [id]: { ...prev[id], stock: e.target.value } }))}
+                              className="w-20 bg-[#f9f9f7] px-2 py-1 rounded border border-neutral-300"
+                            />
+                          </td>
+                          <td className="p-3.5 text-right">
+                            <button
+                              type="button"
+                              disabled={!isDirty || savingPricing}
+                              onClick={() => saveBulkEdits([id])}
+                              className="px-3 py-1 rounded bg-[#2F941B] text-white font-semibold disabled:opacity-40 cursor-pointer"
+                            >
+                              Save
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Tab 1: Products Table */}
         {activeTab === 'products' && (
@@ -362,8 +646,8 @@ export default function AdminDashboard() {
                     <td className="p-4 text-neutral-600 line-clamp-1 max-w-[160px]">{p.categoryName || p.category || '—'}</td>
                     <td className="p-4 font-bold text-black">
                       {p.discountPrice != null &&
-                      Number(p.discountPrice) > 0 &&
-                      Number(p.discountPrice) < Number(p.originalPrice ?? p.price) ? (
+                        Number(p.discountPrice) > 0 &&
+                        Number(p.discountPrice) < Number(p.originalPrice ?? p.price) ? (
                         <div className="flex items-center gap-2 flex-wrap">
                           <span>₹{Number(p.discountPrice).toLocaleString('en-IN')}</span>
                           <span className="text-[10px] text-neutral-400 line-through">
@@ -520,6 +804,91 @@ export default function AdminDashboard() {
                     />
                   </div>
                 </div>
+
+                {/* Brand-Category Assignment Helper */}
+                {newProduct.category && (() => {
+                  const selectedBrandObj = brands.find(b => b.slug === newProduct.brand);
+                  const isSelectedBrandAssigned = !selectedBrandObj || (selectedBrandObj.categories || []).includes(newProduct.category);
+                  const unassignedBrands = brands.filter(b => !(b.categories || []).includes(newProduct.category));
+
+                  return (
+                    <div className="space-y-2">
+                      {!isSelectedBrandAssigned && selectedBrandObj && (
+                        <div className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900">
+                          <span>
+                            <strong>{selectedBrandObj.name}</strong> is not assigned to this category yet.
+                          </span>
+                          <button
+                            type="button"
+                            disabled={assigningBrand}
+                            onClick={() => handleAssignBrandToCategory(selectedBrandObj, newProduct.category)}
+                            className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white font-semibold cursor-pointer disabled:opacity-50 flex-shrink-0"
+                          >
+                            {assigningBrand ? 'Assigning...' : 'Assign to Category'}
+                          </button>
+                        </div>
+                      )}
+
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-neutral-600">
+                        {unassignedBrands.length > 0 && (
+                          <div className="flex items-center gap-1.5">
+                            <select
+                              value={brandToAssign}
+                              onChange={e => setBrandToAssign(e.target.value)}
+                              className="bg-[#f9f9f7] px-2 py-1 rounded border border-neutral-300 text-[11px]"
+                            >
+                              <option value="">Assign existing brand...</option>
+                              {unassignedBrands.map(b => (
+                                <option key={b._id} value={b._id}>{b.name}</option>
+                              ))}
+                            </select>
+                            {brandToAssign && (
+                              <button
+                                type="button"
+                                disabled={assigningBrand}
+                                onClick={() => {
+                                  const b = unassignedBrands.find(item => item._id === brandToAssign);
+                                  if (b) handleAssignBrandToCategory(b, newProduct.category);
+                                }}
+                                className="px-2 py-1 rounded bg-[#2F941B] text-white font-semibold cursor-pointer disabled:opacity-50"
+                              >
+                                {assigningBrand ? '...' : 'Assign'}
+                              </button>
+                            )}
+                          </div>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => setShowQuickBrandAdd(prev => !prev)}
+                          className="text-[#2F941B] hover:underline font-semibold cursor-pointer"
+                        >
+                          {showQuickBrandAdd ? 'Cancel new brand' : '+ Create new brand'}
+                        </button>
+                      </div>
+
+                      {showQuickBrandAdd && (
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            value={quickBrandName}
+                            onChange={e => setQuickBrandName(e.target.value)}
+                            placeholder="New brand name"
+                            className="flex-1 bg-[#f9f9f7] px-2.5 py-1.5 rounded-lg border border-neutral-300 text-xs"
+                          />
+                          <button
+                            type="button"
+                            disabled={assigningBrand || !quickBrandName.trim()}
+                            onClick={handleCreateBrandForCategory}
+                            className="px-3 py-1.5 rounded-lg bg-[#2F941B] text-white font-semibold text-xs cursor-pointer disabled:opacity-50"
+                          >
+                            {assigningBrand ? 'Saving...' : 'Create & Assign'}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 <div>
                   <label className="block font-semibold mb-1">Category *</label>
@@ -691,7 +1060,7 @@ export default function AdminDashboard() {
                             ...prev,
                             attributes: [
                               ...(prev.attributes || []),
-                              { name: '', displayOrder: (prev.attributes || []).length, options: [{ label: '', colorHex: '' }] }
+                              { name: '', displayOrder: (prev.attributes || []).length, isFilterable: true, options: [{ label: '', colorHex: '' }] }
                             ]
                           }))
                         }
@@ -742,6 +1111,20 @@ export default function AdminDashboard() {
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
+
+                        <label className="inline-flex items-center gap-2 text-[11px] text-neutral-700 font-medium cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={attr.isFilterable !== false}
+                            onChange={e => {
+                              const next = [...(editingProduct.attributes || [])];
+                              next[aIdx] = { ...next[aIdx], isFilterable: e.target.checked };
+                              setEditingProduct({ ...editingProduct, attributes: next });
+                            }}
+                            className="rounded border-neutral-300 text-[#2F941B] focus:ring-[#2F941B]"
+                          />
+                          <span>Show this variant as a category filter</span>
+                        </label>
 
                         <div className="flex flex-wrap items-center gap-2">
                           {(attr.options || []).map((opt, oIdx) => (

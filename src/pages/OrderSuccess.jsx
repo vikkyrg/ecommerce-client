@@ -128,12 +128,15 @@ export default function OrderSuccess() {
               {order.orderItems?.map((item, idx) => (
                 <div key={idx} className="py-4 flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="w-16 h-16 rounded-xl bg-[#fbfbfa] border border-neutral-200/90 p-1 flex-shrink-0 flex items-center justify-center overflow-hidden">
-                      {item.image ? (
+                    <div className="w-[76px] h-[76px] rounded-xl bg-[#fbfbfa] border border-neutral-200/90 p-1.5 flex-shrink-0 flex items-center justify-center overflow-hidden">
+                      {item.image && !String(item.image).includes('placeholder') ? (
                         <img
                           src={item.image}
                           alt={item.name}
                           className="w-full h-full object-contain"
+                          onError={e => {
+                            e.target.style.display = 'none';
+                          }}
                         />
                       ) : (
                         <Package className="w-6 h-6 text-neutral-300" />

@@ -119,6 +119,21 @@ export default function ProductDetail() {
       ? Number(selectedVariant.price)
       : null;
   const displayedPrice = variantPrice ?? effectivePrice;
+  const variantOriginalPrice =
+    selectedVariant &&
+    selectedVariant.originalPrice != null &&
+    Number.isFinite(Number(selectedVariant.originalPrice)) &&
+    Number(selectedVariant.originalPrice) > 0
+      ? Number(selectedVariant.originalPrice)
+      : null;
+  const displayedOriginalPrice = variantOriginalPrice ?? originalPrice;
+  const displayedDiscountPercent =
+    displayedOriginalPrice != null &&
+    displayedPrice != null &&
+    displayedOriginalPrice > displayedPrice &&
+    displayedOriginalPrice > 0
+      ? Math.round(((displayedOriginalPrice - displayedPrice) / displayedOriginalPrice) * 100)
+      : discountPercent;
   const displayedHasPrice = variantPrice !== null || hasPrice;
 
   const variantStock =
@@ -245,7 +260,7 @@ export default function ProductDetail() {
             {product.categoryName || product.category}
           </Link>
           <ChevronRight className="w-4 h-4 text-[#CCCCCC]" />
-          <span className="text-[#222222] font-bold truncate max-w-[200px] sm:max-w-[300px]">
+          <span className="text-[#222222] font-semibold truncate max-w-[200px] sm:max-w-[300px]">
             {product.name}
           </span>
         </nav>
@@ -375,25 +390,6 @@ export default function ProductDetail() {
                 </>
               );
             })()}
-
-            {/* Trust Badges Bar beneath image */}
-            <div className="grid grid-cols-3 gap-2 sm:gap-3 pt-2">
-              <div className="p-2.5 rounded-xl bg-neutral-50 border border-neutral-200 text-center">
-                <ShieldCheck className="w-4 h-4 text-emerald-600 mx-auto mb-1" />
-                <span className="text-[10px] font-bold text-neutral-800 block">100% Genuine</span>
-                <span className="text-[9px] text-neutral-500 block leading-tight">Direct from Brand</span>
-              </div>
-              <div className="p-2.5 rounded-xl bg-neutral-50 border border-neutral-200 text-center">
-                <Truck className="w-4 h-4 text-neutral-700 mx-auto mb-1" />
-                <span className="text-[10px] font-bold text-neutral-800 block">All India Express</span>
-                <span className="text-[9px] text-neutral-500 block leading-tight">Doorstep Delivery</span>
-              </div>
-              <div className="p-2.5 rounded-xl bg-neutral-50 border border-neutral-200 text-center">
-                <RotateCcw className="w-4 h-4 text-amber-700 mx-auto mb-1" />
-                <span className="text-[10px] font-bold text-neutral-800 block">7-Day Returns</span>
-                <span className="text-[9px] text-neutral-500 block leading-tight">Easy Policy</span>
-              </div>
-            </div>
           </div>
 
           {/* Right Column: Product Information & Purchase CTAs */}
@@ -408,19 +404,27 @@ export default function ProductDetail() {
                   </span>
                 )}
                 {product.brand && <span>•</span>}
-                <span className={availableStock > 0 ? 'text-emerald-700 font-semibold' : 'text-neutral-500'}>
+                <span
+                  className={`text-[13px] sm:text-[14px] font-semibold ${
+                    availableStock > 0
+                      ? (availableStock <= 5 || String(availability).toLowerCase().includes('left')
+                          ? 'text-orange-600'
+                          : 'text-[#16803C]')
+                      : 'text-[#888888] font-normal'
+                  }`}
+                >
                   {availability}
                 </span>
                 {product.sku && (
                   <>
                     <span>•</span>
-                    <span className="font-mono text-neutral-400">SKU: {product.sku}</span>
+                    <span className="font-mono text-[#888888]">SKU: {product.sku}</span>
                   </>
                 )}
               </div>
 
               {/* Title */}
-              <h1 className="font-['Manrope'] font-bold text-xl sm:text-2xl lg:text-3xl text-black tracking-tight leading-snug">
+              <h1 className="font-['Inter',sans-serif] font-bold text-[24px] sm:text-[36px] text-[#171717] tracking-[-0.02em] leading-[1.3] break-words">
                 {product.name}
               </h1>
 
@@ -440,34 +444,34 @@ export default function ProductDetail() {
 
               {/* Price & Tax details */}
               <div className="p-4 bg-neutral-50 rounded-xl border border-neutral-200 space-y-1">
-                <div className="flex items-baseline gap-3 flex-wrap">
+                <div className="flex items-baseline gap-3 flex-wrap font-['Inter',sans-serif]">
                   {hasPrice ? (
-                    <span className="font-['Manrope'] font-extrabold text-2xl sm:text-3xl text-black">
-                      ₹{Number(effectivePrice).toLocaleString('en-IN')}
+                    <span className="font-bold text-[24px] sm:text-[28px] text-[#171717]">
+                      ₹{Number(displayedPrice).toLocaleString('en-IN')}
                     </span>
                   ) : (
-                    <span className="font-['Manrope'] font-extrabold text-2xl sm:text-3xl text-black">Price unavailable</span>
+                    <span className="font-bold text-[24px] sm:text-[28px] text-[#171717]">Price unavailable</span>
                   )}
-                  {hasPrice && originalPrice != null && originalPrice > effectivePrice && (
-                    <span className="text-sm sm:text-base text-neutral-400 line-through">
-                      ₹{Number(originalPrice).toLocaleString('en-IN')}
+                  {hasPrice && displayedOriginalPrice != null && displayedOriginalPrice > displayedPrice && (
+                    <span className="text-[16px] sm:text-[17px] font-normal text-[#888888] line-through">
+                      ₹{Number(displayedOriginalPrice).toLocaleString('en-IN')}
                     </span>
                   )}
-                  {hasPrice && originalPrice != null && originalPrice > effectivePrice && (
-                    <span className="text-xs font-bold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded">
-                      Save ₹{(originalPrice - effectivePrice).toLocaleString('en-IN')}{discountPercent ? ` (${discountPercent}% OFF)` : ''}
+                  {hasPrice && displayedOriginalPrice != null && displayedOriginalPrice > displayedPrice && (
+                    <span className="text-[13px] sm:text-[14px] font-semibold text-[#16803C] bg-emerald-50 px-2 py-0.5 rounded">
+                      Save ₹{(displayedOriginalPrice - displayedPrice).toLocaleString('en-IN')}{displayedDiscountPercent ? ` (${displayedDiscountPercent}% OFF)` : ''}
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] text-neutral-500 font-['Inter']">
+                <p className="text-[12px] sm:text-[13px] text-[#888888] font-['Inter'] font-normal">
                   Price inclusive of all taxes. Free shipping on orders over ₹1,999.
                 </p>
 
                 {/* Dynamic Pincode Delivery Estimate */}
-                <div className="mt-2.5 flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-[#e2e3e1] text-xs">
+                <div className="mt-2.5 flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-[#e2e3e1] text-[14px]">
                   <div className="flex items-center gap-2 min-w-0">
-                    <Truck className={`w-4 h-4 flex-shrink-0 ${deliveryLocation?.serviceable ? 'text-emerald-700' : 'text-rose-600'}`} />
-                    <span className={`font-medium truncate ${deliveryLocation?.serviceable ? 'text-neutral-800' : 'text-rose-700'}`}>
+                    <Truck className={`w-4 h-4 flex-shrink-0 ${deliveryLocation?.serviceable ? 'text-[#16803C]' : 'text-rose-600'}`} />
+                    <span className={`font-medium truncate ${deliveryLocation?.serviceable ? 'text-[#171717]' : 'text-rose-700'}`}>
                       {deliveryLocation?.serviceable
                         ? `${deliveryLocation.estimatedDelivery} to ${deliveryLocation.city} (${deliveryLocation.pincode})`
                         : `Currently unavailable at ${deliveryLocation?.pincode}`}
@@ -768,12 +772,12 @@ export default function ProductDetail() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                       <button
                         onClick={handleAddToCart}
-                        className="w-full bg-[#328F1B] hover:bg-[#287515] text-white font-semibold text-sm py-3.5 px-4 rounded-lg flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98 shadow-xs"
+                        className="w-full bg-[#328F1B] hover:bg-[#287515] text-white font-semibold text-[16px] py-3.5 px-4 rounded-lg flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98 shadow-xs"
                       >
                         {addedNotice ? (
                           <>
                             <Check className="w-4 h-4 text-white" />
-                            <span className="font-bold">Added to Cart!</span>
+                            <span className="font-semibold">Added to Cart!</span>
                           </>
                         ) : (
                           <>
@@ -785,7 +789,7 @@ export default function ProductDetail() {
 
                       <button
                         onClick={handleBuyNow}
-                        className="w-full bg-white hover:bg-[#F7F7F7] text-[#222222] border border-[#E5E5E5] hover:border-[#CCCCCC] font-bold text-sm py-3.5 px-4 rounded-lg flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98"
+                        className="w-full bg-white hover:bg-[#F7F7F7] text-[#222222] border border-[#E5E5E5] hover:border-[#CCCCCC] font-semibold text-[16px] py-3.5 px-4 rounded-lg flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98"
                       >
                         <ShoppingCart className="w-4 h-4 text-[#2F941B]" />
                         <span>Buy Now</span>
@@ -980,19 +984,19 @@ export default function ProductDetail() {
                             [section.key]: !prev[section.key]
                           }))
                         }
-                        className="w-full px-5 sm:px-7 py-4 sm:py-5 flex items-center justify-between text-left hover:bg-neutral-50/70 transition-colors cursor-pointer"
+                        className="w-full min-h-[50px] sm:min-h-[56px] px-4 sm:px-5 py-3 flex items-center justify-between gap-3 text-left hover:bg-neutral-50/70 transition-colors cursor-pointer"
                         aria-expanded={isExpanded}
                       >
-                        <span className="font-['Manrope'] font-semibold text-[16px] sm:text-[18px] text-[#171717]">
+                        <span className="font-['Inter',sans-serif] font-medium sm:font-semibold text-[14px] sm:text-[15px] text-[#222222] leading-snug truncate">
                           {section.title}
                         </span>
                         <ChevronDown
-                          className={`w-5 h-5 text-neutral-500 transition-transform duration-200 flex-shrink-0 ${isExpanded ? 'rotate-180 text-black' : ''
+                          className={`w-4 h-4 text-neutral-500 transition-transform duration-200 flex-shrink-0 ${isExpanded ? 'rotate-180 text-[#222222]' : ''
                             }`}
                         />
                       </button>
                       {isExpanded && (
-                        <div className="px-5 sm:px-7 pb-5 pt-1 font-['Inter']">
+                        <div className="px-4 sm:px-5 pb-4 pt-2 font-['Inter',sans-serif] text-[14px] leading-[1.55] text-neutral-700 border-t border-[#E5E5E5]/60">
                           {section.render()}
                         </div>
                       )}
