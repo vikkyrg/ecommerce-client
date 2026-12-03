@@ -3,7 +3,29 @@ import { resolveImageUrl } from '../services/apiClient';
 import { fetchProductById } from '../services/api';
 import { getProductPricing } from '../utils/productPricing';
 
-const CartContext = createContext();
+const DEFAULT_CART_CONTEXT = {
+  cartItems: [],
+  cart: [],
+  cartCount: 0,
+  cartSubtotal: 0,
+  cartTotal: 0,
+  cartPricingLoading: false,
+  cartPricingError: '',
+  cartStockError: '',
+  cartStockMessage: '',
+  couponCode: '',
+  couponDiscount: 0,
+  isCartOpen: false,
+  setIsCartOpen: () => {},
+  addToCart: () => false,
+  removeFromCart: () => {},
+  updateQuantity: () => {},
+  clearCart: () => {},
+  applyCoupon: () => ({ success: false, message: 'Cart is unavailable' }),
+  removeCoupon: () => {}
+};
+
+const CartContext = createContext(DEFAULT_CART_CONTEXT);
 
 export const CartProvider = ({ children }) => {
   const [cartItems, setCartItems] = useState(() => {
@@ -258,4 +280,4 @@ export const CartProvider = ({ children }) => {
   );
 };
 
-export const useCart = () => useContext(CartContext);
+export const useCart = () => useContext(CartContext) || DEFAULT_CART_CONTEXT;

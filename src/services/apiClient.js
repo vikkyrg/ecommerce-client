@@ -31,6 +31,9 @@ export const resolveImageUrl = imageUrl => {
   if (typeof imageUrl !== 'string') return imageUrl;
   if (imageUrl.startsWith('data:')) return imageUrl;
   if (imageUrl.startsWith('/api/images/')) return `${API_ORIGIN}${imageUrl}`;
+  if (imageUrl.startsWith('/api/categories/') && imageUrl.endsWith('/image')) {
+    return `${API_ORIGIN}${imageUrl}`;
+  }
 
   if (/^https?:\/\//i.test(imageUrl)) {
     try {
@@ -60,7 +63,7 @@ const normalizeImageUrls = value => {
 
 const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 30000,
+  timeout: 60000,
   withCredentials: true,
   headers: { 'Content-Type': 'application/json' }
 });

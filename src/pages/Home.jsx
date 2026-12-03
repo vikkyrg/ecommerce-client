@@ -35,7 +35,7 @@ export default function Home() {
     try {
       const [catsRes, prodsRes, featuredRes] = await Promise.allSettled([
         fetchCategories(),
-        fetchProducts({ limit: 500 }),
+        fetchProducts({ limit: 50, fields: 'card' }),
         fetchFeaturedProducts()
       ]);
 

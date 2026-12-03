@@ -43,7 +43,7 @@ export default function Navbar() {
   useEffect(() => {
     Promise.allSettled([
       fetchCategories(),
-      fetchProducts({ limit: 500, fields: 'summary' })
+      fetchProducts({ limit: 100, fields: 'summary' })
     ]).then(([catsRes, prodsRes]) => {
       if (catsRes.status === 'fulfilled') {
         const catsData = catsRes.value;
