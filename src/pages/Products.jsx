@@ -237,22 +237,8 @@ export default function Products() {
             </div>
           )}
 
-          {/* Mobile Filter Toggle & Sort Dropdown */}
+          {/* Sort Dropdown */}
           <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
-            {/* Mobile Filter Trigger Button */}
-            <button
-              onClick={() => setIsMobileFilterOpen(true)}
-              className="lg:hidden flex-1 sm:flex-none flex items-center justify-center gap-2 px-3.5 py-2.5 bg-white border border-neutral-300 rounded-xl text-xs font-semibold text-black shadow-2xs hover:border-black transition-colors cursor-pointer"
-            >
-              <SlidersHorizontal className="w-4 h-4" />
-              <span>Filters</span>
-              {activeFiltersCount > 0 && (
-                <span className="w-4 h-4 bg-black text-[#ffdf9c] rounded-full text-[10px] flex items-center justify-center font-bold">
-                  {activeFiltersCount}
-                </span>
-              )}
-            </button>
-
             {/* Sort Select */}
             <div className="relative flex-1 sm:flex-none">
               <select
@@ -271,47 +257,51 @@ export default function Products() {
 
 
 
-        {/* Mobile Horizontal Category Strip */}
-        {categories.length > 0 && (
-          <div className="lg:hidden flex items-center gap-2.5 overflow-x-auto pb-3 mb-4 scrollbar-hide">
-            {categories.map(cat => {
-              const isSelected = activeCategoryObj?.slug === cat.slug || categoryParam === cat.slug;
-              const imgSrc = cat.image
-                ? resolveImageUrl(cat.image)
-                : cat.imageId
-                  ? resolveImageUrl(`/api/images/${cat.imageId}`)
-                  : '';
-              return (
-                <button
-                  key={cat._id || cat.slug}
-                  type="button"
-                  onClick={() => updateFilters({ category: cat.slug })}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-left flex-shrink-0 transition-all cursor-pointer ${
-                    isSelected
-                      ? 'bg-[#EAF6E9] border-[#16803C] text-[#16803C] font-semibold shadow-2xs'
-                      : 'bg-white border-[#e2e3e1] text-[#222222] hover:bg-[#F3F8F2]'
-                  }`}
-                >
-                  <div className="w-10 h-10 rounded-lg bg-white border border-neutral-200/70 overflow-hidden flex items-center justify-center flex-shrink-0 p-1">
-                    {imgSrc ? (
-                      <img
-                        src={imgSrc}
-                        alt={cat.name}
-                        className="w-full h-full object-contain"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <Package className="w-4 h-4 text-neutral-400" />
-                    )}
-                  </div>
-                  <span className="text-xs whitespace-nowrap">{cat.name}</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
+        <div className="flex flex-row items-start gap-2.5 sm:gap-4 lg:gap-6">
+          {/* Mobile Vertical Category Sidebar (HomeRun Style) */}
+          {categories.length > 0 && (
+            <aside className="lg:hidden w-[92px] sm:w-[100px] flex-shrink-0 bg-white border-r border-[#e2e3e1] sticky top-16 self-start max-h-[calc(100vh-72px)] overflow-y-auto scrollbar-hide">
+              <div className="divide-y divide-neutral-100">
+                {categories.map(cat => {
+                  const isSelected = activeCategoryObj?.slug === cat.slug || categoryParam === cat.slug;
+                  const imgSrc = cat.image
+                    ? resolveImageUrl(cat.image)
+                    : cat.imageId
+                      ? resolveImageUrl(`/api/images/${cat.imageId}`)
+                      : '';
+                  return (
+                    <button
+                      key={cat._id || cat.slug}
+                      type="button"
+                      onClick={() => updateFilters({ category: cat.slug })}
+                      className={`w-full flex flex-col items-center justify-center gap-1.5 px-1.5 py-3 text-center transition-colors cursor-pointer ${
+                        isSelected
+                          ? 'bg-[#EAF6E9] text-[#16803C] font-semibold border-r-4 border-[#16803C]'
+                          : 'bg-white text-[#222222] hover:bg-[#F3F8F2]'
+                      }`}
+                    >
+                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-white border border-neutral-200/70 overflow-hidden flex items-center justify-center flex-shrink-0 p-1">
+                        {imgSrc ? (
+                          <img
+                            src={imgSrc}
+                            alt={cat.name}
+                            className="w-full h-full object-contain"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <Package className="w-5 h-5 text-neutral-400" />
+                        )}
+                      </div>
+                      <span className="text-[11px] leading-tight line-clamp-2 break-words w-full">
+                        {cat.name}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </aside>
+          )}
 
-        <div className="flex flex-col lg:flex-row lg:items-start gap-6">
           {/* Desktop Left Category Sidebar (HomeRun Style) */}
           {categories.length > 0 && (
             <aside className="hidden lg:block w-[300px] flex-shrink-0 bg-white rounded-2xl border border-[#e2e3e1] shadow-2xs overflow-hidden sticky top-24">
@@ -388,7 +378,7 @@ export default function Products() {
             ) : (
               <div
                 key={`${categoryParam}-${brandParam}-${sortParam}`}
-                className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5"
+                className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4 lg:gap-5"
               >
                 {products.map(product => (
                   <ProductCard key={product.id || product._id || product.sku} product={product} />

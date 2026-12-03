@@ -95,7 +95,7 @@ export default function ProductCard({ product }) {
       </Link>
 
       {/* Product Details Section */}
-      <div className="p-2.5 sm:p-4 flex-1 flex flex-col justify-between bg-white min-w-0">
+      <div className="p-2 sm:p-4 flex-1 flex flex-col justify-between bg-white min-w-0">
         <div className="space-y-1">
           {/* Metadata Row: Brand & Stock Status */}
           <div className="flex items-center gap-1 font-body text-[11px] sm:text-[12px] text-[#888888] flex-wrap">
@@ -116,7 +116,7 @@ export default function ProductCard({ product }) {
 
           {/* Product Title with PDP Link */}
           <Link to={`/product/${productId}`}>
-            <h3 className="font-body font-semibold text-[13.5px] sm:text-[17px] text-[#171717] leading-[1.4] line-clamp-2 min-h-[38px] sm:min-h-[48px] group-hover:text-[#16803C] transition-colors">
+            <h3 className="font-body font-semibold text-[12px] sm:text-[17px] text-[#171717] leading-[1.35] line-clamp-2 min-h-[33px] sm:min-h-[48px] group-hover:text-[#16803C] transition-colors">
               {product.name}
             </h3>
           </Link>
@@ -148,7 +148,7 @@ export default function ProductCard({ product }) {
           <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
             {hasPrice ? (
               <>
-                <span className="font-body text-[19px] sm:text-[24px] font-bold text-[#111111] tracking-tight leading-none">
+                <span className="font-body text-[15px] sm:text-[24px] font-bold text-[#111111] tracking-tight leading-none">
                   ₹{Number(effectivePrice).toLocaleString('en-IN')}
                 </span>
                 {originalPrice != null && originalPrice > effectivePrice && (
@@ -173,22 +173,22 @@ export default function ProductCard({ product }) {
           </p>
 
           {canPurchase ? (
-            <div className="grid grid-cols-2 gap-1.5 sm:gap-2 mt-2.5">
+            <div className="grid grid-cols-2 gap-1 sm:gap-2 mt-2">
               <button
                 onClick={handleAddToCart}
-                className={`w-full font-body text-xs sm:text-[13px] font-semibold py-2 px-1 rounded-lg flex items-center justify-center gap-1 transition-all duration-150 border cursor-pointer active:scale-95 ${addedAnimation
+                className={`w-full font-body text-[11px] sm:text-[13px] font-semibold py-1.5 sm:py-2 px-1 rounded-lg flex items-center justify-center gap-1 transition-all duration-150 border cursor-pointer active:scale-95 ${addedAnimation
                   ? 'bg-[#16834A] text-white border-[#16834A]'
                   : 'bg-[#328F1B] hover:bg-[#287515] text-white border-[#328F1B]'
                   }`}
               >
                 {addedAnimation ? (
                   <>
-                    <Check className="w-3.5 h-3.5" />
+                    <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                     <span className="truncate">Added</span>
                   </>
                 ) : (
                   <>
-                    <ShoppingBag className="w-3.5 h-3.5 flex-shrink-0" />
+                    <ShoppingBag className="w-3 h-3 sm:w-3.5 sm:h-3.5 flex-shrink-0" />
                     <span className="truncate">Add</span>
                   </>
                 )}
@@ -196,9 +196,9 @@ export default function ProductCard({ product }) {
 
               <button
                 onClick={handleBuyNow}
-                className="w-full bg-white hover:bg-[#F7F7F7] text-[#222222] border border-[#E5E5E5] hover:border-[#CCCCCC] font-body text-xs sm:text-[13px] font-semibold py-2 px-1 rounded-lg flex items-center justify-center gap-1 transition-all duration-150 cursor-pointer active:scale-95"
+                className="w-full bg-white hover:bg-[#F7F7F7] text-[#222222] border border-[#E5E5E5] hover:border-[#CCCCCC] font-body text-[11px] sm:text-[13px] font-semibold py-1.5 sm:py-2 px-1 rounded-lg flex items-center justify-center gap-1 transition-all duration-150 cursor-pointer active:scale-95"
               >
-                <ShoppingCart className="w-3.5 h-3.5 text-[#2F941B] flex-shrink-0" />
+                <ShoppingCart className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#2F941B] flex-shrink-0" />
                 <span>Buy</span>
               </button>
             </div>
