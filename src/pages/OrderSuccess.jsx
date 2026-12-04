@@ -12,7 +12,7 @@ import {
   Download,
   Printer
 } from 'lucide-react';
-import { fetchOrderById } from '../services/api';
+import { fetchOrderById, resolveImageUrl } from '../services/api';
 
 export default function OrderSuccess() {
   const { orderId } = useParams();
@@ -131,7 +131,7 @@ export default function OrderSuccess() {
                     <div className="w-[76px] h-[76px] rounded-xl bg-[#fbfbfa] border border-neutral-200/90 p-1.5 flex-shrink-0 flex items-center justify-center overflow-hidden">
                       {item.image && !String(item.image).includes('placeholder') ? (
                         <img
-                          src={item.image}
+                          src={resolveImageUrl(item.image)}
                           alt={item.name}
                           className="w-full h-full object-contain"
                           onError={e => {

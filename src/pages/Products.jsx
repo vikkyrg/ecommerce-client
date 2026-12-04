@@ -109,7 +109,7 @@ export default function Products() {
       setLoading(true);
       setLoadError('');
       try {
-        const params = { limit: 500 };
+        const params = { limit: 500, fields: 'card' };
         const isAllSelected = !categoryParam || categoryParam === 'All Categories' || categoryParam === 'All Products' || categoryParam === 'All';
         
         const selectedCategory = !isAllSelected

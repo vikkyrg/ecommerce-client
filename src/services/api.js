@@ -4,6 +4,45 @@ export { API_BASE_URL, resolveImageUrl } from './apiClient';
 
 const responseData = response => response.data;
 
+const apiCache = new Map();
+const inFlightRequests = new Map();
+
+export const invalidateCatalogCache = () => {
+  apiCache.clear();
+};
+
+const cachedGet = (key, fetcher, ttlMs = 30000) => {
+  const cached = apiCache.get(key);
+  if (cached && Date.now() < cached.expiresAt) {
+    return Promise.resolve(cached.data);
+  }
+  if (inFlightRequests.has(key)) {
+    return inFlightRequests.get(key);
+  }
+  const promise = fetcher()
+    .then(data => {
+      apiCache.set(key, { data, expiresAt: Date.now() + ttlMs });
+      inFlightRequests.delete(key);
+      return data;
+    })
+    .catch(err => {
+      inFlightRequests.delete(key);
+      throw err;
+    });
+  inFlightRequests.set(key, promise);
+  return promise;
+};
+
+const stableKey = (prefix, params = {}) => {
+  const sorted = Object.keys(params)
+    .sort()
+    .reduce((acc, k) => {
+      if (params[k] !== undefined && params[k] !== '') acc[k] = params[k];
+      return acc;
+    }, {});
+  return `${prefix}:${JSON.stringify(sorted)}`;
+};
+
 export const loginUserApi = (email, password) =>
   api.post('/auth/login', { email, password }).then(responseData);
 
@@ -17,22 +56,22 @@ export const submitEnquiryApi = enquiryData =>
   api.post('/enquiries', enquiryData).then(responseData);
 
 export const fetchProducts = (params = {}) =>
-  api.get('/products', { params }).then(responseData);
+  cachedGet(stableKey('products', params), () => api.get('/products', { params }).then(responseData), 30000);
 
 export const fetchCategoryFilters = (category = '') =>
-  api.get('/products/filters', { params: category ? { category } : {} }).then(responseData);
+  cachedGet(`filters:${category || 'all'}`, () => api.get('/products/filters', { params: category ? { category } : {} }).then(responseData), 60000);
 
 export const fetchProductsByCategory = (category, params = {}) =>
-  api.get(`/products/category/${encodeURIComponent(category)}`, { params }).then(responseData);
+  cachedGet(stableKey(`catProducts:${category}`, params), () => api.get(`/products/category/${encodeURIComponent(category)}`, { params }).then(responseData), 30000);
 
 export const fetchFeaturedProducts = () =>
-  api.get('/products/featured').then(responseData);
+  cachedGet('featuredProducts', () => api.get('/products/featured').then(responseData), 30000);
 
 export const fetchProductById = id =>
   api.get(`/products/${encodeURIComponent(id)}`).then(responseData);
 
 export const fetchCategories = () =>
-  api.get('/categories').then(responseData);
+  cachedGet('categories', () => api.get('/categories').then(responseData), 60000);
 
 export const fetchPriceLists = () =>
   api.get('/price-lists').then(responseData);
@@ -41,7 +80,7 @@ export const fetchPriceListBySlug = slug =>
   api.get(`/price-lists/${encodeURIComponent(slug)}`).then(responseData);
 
 export const fetchBrands = (params = {}) =>
-  api.get('/brands', { params }).then(responseData);
+  cachedGet(stableKey('brands', params), () => api.get('/brands', { params }).then(responseData), 60000);
 
 export const createOrder = orderData =>
   api.post('/orders', orderData).then(responseData);
