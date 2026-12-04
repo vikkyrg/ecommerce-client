@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import Header from './components/layout/Header';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
+import FloatingContactButtons from './components/common/FloatingContactButtons';
 import MobileMenu from './components/layout/MobileMenu';
 import CartDrawer from './components/cart/CartDrawer';
 import CheckoutModal from './components/checkout/CheckoutModal';
@@ -136,6 +137,7 @@ export default function App() {
               </main>
 
               <Footer />
+              <FloatingContactButtons />
 
               <MobileMenu
                 isOpen={mobileMenuOpen}

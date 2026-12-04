@@ -727,12 +727,13 @@ export default function ProductDetail() {
                 </p>
               )}
 
-              {/* Product Features Checklist (Highlights) */}
-              {Array.isArray(product.features) && product.features.length > 0 && (
+              {/* Product Highlights (Top 5 Key Features) */}
+              {((Array.isArray(product.keyFeatures) && product.keyFeatures.length > 0) ||
+                (Array.isArray(product.features) && product.features.length > 0)) && (
                 <div className="space-y-1.5 pt-1">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-700 block">Key Features</span>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-700 block">Product Highlights</span>
                   <ul className="space-y-1">
-                    {product.features.map((feat, i) => (
+                    {(product.keyFeatures?.length ? product.keyFeatures : product.features).slice(0, 5).map((feat, i) => (
                       <li key={i} className="flex items-start gap-2 text-xs text-neutral-700">
                         <Check className="w-3.5 h-3.5 text-emerald-600 mt-0.5 flex-shrink-0" />
                         <span>{feat}</span>
@@ -908,8 +909,14 @@ export default function ProductDetail() {
                         return <p className="text-[14px] text-neutral-500">Information not available</p>;
                       }
                       return (
-                        <div className="overflow-hidden border border-neutral-200 rounded-lg">
+                        <div className="overflow-x-auto border border-neutral-200 rounded-lg">
                           <table className="w-full text-left border-collapse text-xs sm:text-[13px]">
+                            <thead>
+                              <tr className="bg-neutral-100 border-b border-neutral-200">
+                                <th className="py-2.5 px-3.5 font-semibold text-neutral-700 w-2/5">Specification</th>
+                                <th className="py-2.5 px-3.5 font-semibold text-[#111111]">Details</th>
+                              </tr>
+                            </thead>
                             <tbody className="divide-y divide-neutral-200">
                               {specs.map((spec, idx) => (
                                 <tr key={idx} className={idx % 2 === 0 ? 'bg-neutral-50/70' : 'bg-white'}>
