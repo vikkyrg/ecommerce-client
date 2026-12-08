@@ -19,7 +19,7 @@ export default function FloatingContactButtons() {
         href={businessConfig.phoneTel}
         aria-label="Call Us"
         title="Call Us"
-        className="group relative w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#16803C] hover:bg-[#126830] text-white shadow-lg hover:shadow-xl flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#16803C]/50"
+        className="group relative w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-[#16803C] hover:bg-[#126830] text-white shadow-lg hover:shadow-xl flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#16803C]/50"
       >
         <Phone className="w-5 h-5 sm:w-5.5 sm:h-5.5" />
         <span className="hidden sm:block pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute right-14 bg-neutral-900 text-white text-xs font-medium px-2.5 py-1 rounded-md whitespace-nowrap shadow-md">
@@ -34,7 +34,7 @@ export default function FloatingContactButtons() {
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"
         title="Chat on WhatsApp"
-        className="group relative w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#25D366] hover:bg-[#20BD5A] text-white shadow-lg hover:shadow-xl flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#25D366]/50"
+        className="group relative w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-[#25D366] hover:bg-[#20BD5A] text-white shadow-lg hover:shadow-xl flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#25D366]/50"
       >
         <svg
           viewBox="0 0 32 32"
